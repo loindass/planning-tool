@@ -57,6 +57,17 @@ Before starting the application ensure that:
    npm run dev
    ```
 
+ codex/document-installation-and-setup-process
+   This runs the Next.js app in development mode on port `3000` by default.
+
+## Installing Dependencies
+
+Run `npm install` in the project root to install all Node.js dependencies. If you update or remove packages, re-run this command to keep `node_modules` in sync.
+
+## Running Tests
+
+The project uses Jest for unit testing. Execute the following command to run all tests:
+=======
 This runs the Next.js app in development mode on port `3000` by default.
 
 ## Installing Dependencies
@@ -74,15 +85,34 @@ For convenience you can execute `./scripts/setup.sh` to automatically run
 ## Running Tests
 
 After installing dependencies, run the Jest test suite with:
+main
 
 ```bash
 npm test
 ```
+codex/document-installation-and-setup-process
+## Building
 
+Create a production build of the Next.js app with:
+=======
 ## Building the Application
 
 Create an optimized production build of the Next.js app using:
+main
 
 ```bash
 npm run build
 ```
+codex/document-installation-and-setup-process
+
+The compiled output is written to the `out` directory.
+
+### Automated Setup
+
+A `setup.sh` script is provided to automate installing dependencies, running tests and building the project. Run it from the project root with:
+
+```bash
+bash setup.sh
+```
+=======
+main
