@@ -1,31 +1,15 @@
 // pages/index.js
 
-import Link from 'next/link';
+import Tabs from '../components/Tabs';
 
-export default function HomePage() {
+export default function Home() {
   return (
     <div style={{ padding: '1rem' }}>
-      <h1>Welcome to The Shift Planning Tool</h1>
-      <ul>
-        <li>
-          <Link href="/instructions">Instructions</Link>
-        </li>
-        <li>
-          <Link href="/shiftdata">Shift Data</Link>
-        </li>
-        <li>
-          <Link href="/roster">Roster</Link>
-        </li>
-        <li>
-          <Link href="/shiftassignments">Shift Assignments</Link>
-        </li>
-        <li>
-          <Link href="/groceryheatmap">Grocery Heat Map</Link>
-        </li>
-        <li>
-          <Link href="/reports">Reports</Link>
-        </li>
-      </ul>
+      <h1>Shift Planning Tool</h1>
+      {/* You can add the welcome message here */}
+      <p></p>
+      {/* The Tabs component provides your Excel-style navigation */}
+      <Tabs />
     </div>
   );
 }
