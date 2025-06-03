@@ -5,7 +5,7 @@ on:
     branches:
       - main
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
 
@@ -36,6 +36,9 @@ jobs:
       - name: Build Next.js frontend
         run: npm run build
 
+      - name: Export static site
+        run: npm run export
+
       - name: Set permissions for .git/config
         run: chmod +w .git/config
 
@@ -47,7 +50,19 @@ jobs:
           action: "upload"
           app_location: "/"                        # Location of frontend app
           api_location: "."                        # Express API folder
-          app_artifact_location: ".next"           # Next.js build output
+          output_location: "out"                   # Next.js export output
           skip_app_build: true                     # Already built above
           skip_api_build: false                    # Azure will build API
-          is_static_export: true                   # For optimized Next.js export
+        env:
+          IS_STATIC_EXPORT: true
+
+  close_pull_request_job:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    name: Close Pull Request Job
+    steps:
+      - name: Close Pull Request
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: "close"
