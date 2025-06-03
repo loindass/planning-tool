@@ -18,19 +18,18 @@ jobs:
       - uses: actions/checkout@v3
         with:
           submodules: true
-          lfs: false
+          lfs: false # Set to true if you use Git LFS
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }} # Ensure this secret name matches the one in your GitHub repo
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
           action: "upload"
-          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "./frontend" # App source code path
-          api_location: "" # Api source code path - optional
-          output_location: "build" # Built app content directory - optional
+          ###### Repository/Build Configurations ######
+          app_location: "/" # Adjusted: Your Next.js app is at the root
+          api_location: "" # Api source code path - optional (leave as "" if no Azure Functions API)
+          output_location: ".next" # Adjusted: Next.js build output directory
           ###### End of Repository/Build Configurations ######
 
   close_pull_request_job:
@@ -42,5 +41,5 @@ jobs:
         id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }} # Ensure this secret name matches
           action: "close"
