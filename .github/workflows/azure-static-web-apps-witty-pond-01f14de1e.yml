@@ -45,9 +45,9 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # for PR builds
           action: "upload"
-          app_location: "/"                            # Location of frontend app (root)
-          api_location: "."           # Express API folder
-          app_artifact_location: ".next"               # Output from `next build`
-          skip_app_build: true                         # Prevent Azure from re-building app
-          skip_api_build: false                        # Let Azure build the API
-          is_static_export: true                       # For optimized Next.js deploy
+          app_location: "/"                        # Location of frontend app
+          api_location: "."                        # Express API folder
+          app_artifact_location: ".next"           # Next.js build output
+          skip_app_build: true                     # Already built above
+          skip_api_build: false                    # Azure will build API
+          is_static_export: true                   # For optimized Next.js export
