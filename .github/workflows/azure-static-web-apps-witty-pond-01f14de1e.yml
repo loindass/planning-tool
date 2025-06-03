@@ -25,7 +25,7 @@ jobs:
           submodules: true
           fetch-depth: 0
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -33,21 +33,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Next.js App
+      - name: Build Next.js frontend
         run: npm run build
 
-      - name: Set permissions on .git directory
-        run: chmod -R u+w .git
+      - name: Set permissions for .git/config
+        run: chmod +w .git/config
 
-      - name: Azure Static Web Apps Deploy
-        uses: Azure/static-web-apps-deploy@v2
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }} # for PR builds
           action: "upload"
-          app_location: "/"                            # Root of the frontend
-          api_location: "swa-db-connections"           # Path to Express API folder
-          app_artifact_location: ".next"               # Build output directory
-          skip_app_build: true                         # Because we already built it
-          skip_api_build: false                        # Let Azure build the API backend
-          is_static_export: true                       # Enables optimized deploy for Next.js
+          app_location: "/"                            # Location of frontend app (root)
+          api_location: "swa-db-connections"           # Express API folder
+          app_artifact_location: ".next"               # Output from `next build`
+          skip_app_build: true                         # Prevent Azure from re-building app
+          skip_api_build: false                        # Let Azure build the API
+          is_static_export: true                       # For optimized Next.js deploy
