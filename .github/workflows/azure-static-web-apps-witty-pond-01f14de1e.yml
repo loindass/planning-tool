@@ -14,48 +14,46 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
+
+    env:
+      ACTIONS_STEP_DEBUG: true
+
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v3
         with:
           submodules: true
-          lfs: false # Set to true if you use Git LFS
+          fetch-depth: 0
 
-      - name: Configure Git Permissions
-        run: chmod +w .git/config
-
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x' # Or your project's specific Node.js version e.g. from .nvmrc or package.json engines
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Next.js application
+      - name: Build Next.js frontend
         run: npm run build
 
-      - name: Check build output size
-        run: |
-          echo "Listing contents of .next directory:"
-          ls -la .next
-          echo "Size of .next directory:"
-          du -sh .next
+      - name: Export static site
+        run: npm run export
 
-      - name: Build And Deploy
-        id: builddeploy
+      - name: Set permissions for .git/config
+        run: chmod +w .git/config
+
+      - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }} # Ensure this secret name matches
-          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }} # for PR builds
           action: "upload"
-          ###### Repository/Build Configurations ######
-          app_location: "/" # Source code path (root for your app)
-          # api_location: "" # No API in this setup
-          # output_location: ".next" # SWA will now use the app_artifact_location
-          app_artifact_location: ".next" # Location of the pre-built app artifact
-          skip_app_build: true # Skip the build within SWA as we've built it already
-          ###### End of Repository/Build Configurations ######
+          app_location: "out"                      # Output of `next export`
+          api_location: "."                        # Path to Express API (or leave empty if unused)
+          skip_app_build: true                     # Already built above
+          skip_api_build: false                    # Azure will build the API
+        env:
+          IS_STATIC_EXPORT: true
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
@@ -63,8 +61,7 @@ jobs:
     name: Close Pull Request Job
     steps:
       - name: Close Pull Request
-        id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }} # Ensure this secret name matches
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: "close"
