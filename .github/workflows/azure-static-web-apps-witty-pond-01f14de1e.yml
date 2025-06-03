@@ -48,11 +48,10 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # for PR builds
           action: "upload"
-          app_location: "/"                        # Location of frontend app
-          api_location: "."                        # Express API folder
-          output_location: "out"                   # Next.js export output
+          app_location: "out"                      # Output of `next export`
+          api_location: "."                        # Path to Express API (or leave empty if unused)
           skip_app_build: true                     # Already built above
-          skip_api_build: false                    # Azure will build API
+          skip_api_build: false                    # Azure will build the API
         env:
           IS_STATIC_EXPORT: true
 
