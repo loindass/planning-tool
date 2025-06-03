@@ -1,4 +1,4 @@
-ame: Azure Static Web Apps Deployment # Renamed for clearer purpose
+name: Azure Static Web Apps Deployment # Renamed for clearer purpose
 
 on:
   push:
