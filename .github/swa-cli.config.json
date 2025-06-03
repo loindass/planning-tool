@@ -2,7 +2,7 @@
   "$schema": "https://aka.ms/azure/static-web-apps-cli/schema",
   "configurations": {
     ".github": {
-      "appLocation": "Shift_Planning_Tool2",
+      "appLocation": "..",
       "outputLocation": ".next",
       "appBuildCommand": "npm run build",
       "run": "npm run dev",
