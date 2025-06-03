@@ -35,14 +35,13 @@ jobs:
       - name: Build Next.js application
         run: npm run build
 
-      - name: Check build output size and Zip artifact
+      - name: Check build output size
         run: |
-          echo "Size of .next directory before zipping:"
+          echo "Size of .next directory:"
           du -sh .next
-          echo "Zipping .next directory to artifact.zip..."
-          zip -r artifact.zip .next
-          echo "Size of artifact.zip:"
-          ls -lh artifact.zip
+          echo "Listing contents of .next directory:"
+          ls -la .next
+
 
       - name: Build And Deploy
         id: builddeploy
@@ -54,8 +53,8 @@ jobs:
           ###### Repository/Build Configurations ######
           app_location: "/" # Source code path (root for your app)
           # api_location: "" # No API in this setup
-          app_artifact_location: "artifact.zip" # Location of the pre-built and zipped app artifact
-          skip_app_build: true # Skip the build within SWA as we've built and zipped it already
+          app_artifact_location: ".next" # Location of the pre-built app artifact (the .next folder itself)
+          skip_app_build: true # Skip the build within SWA as we've built it already
           ###### End of Repository/Build Configurations ######
 
   close_pull_request_job:
