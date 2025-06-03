@@ -8,6 +8,8 @@ on:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
+env:
+  ACTIONS_STEP_DEBUG: true
 
 jobs:
   build_and_deploy_job:
@@ -51,7 +53,8 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
           action: "upload"
           ###### Repository/Build Configurations ######
-          app_location: "/" # Source code path (root for your app)
+          app_location: "/"
+          api_location "swa-db-connections" # Source code path (root for your app)
           # api_location: "" # No API in this setup
           app_artifact_location: ".next" # Location of the pre-built app artifact (the .next folder itself)
           skip_app_build: true # Skip the build within SWA as we've built it already
@@ -64,7 +67,7 @@ jobs:
     steps:
       - name: Close Pull Request
         id: closepullrequest
-        uses: Azure/static-web-apps-deploy@v1
+        uses: Azure/static-web-apps-deploy@v2
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_POND_01F14DE1E }} # Ensure this secret name matches
           action: "close"
