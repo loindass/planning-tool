@@ -1,102 +1,94 @@
-Shift Planning Tool
-A full-stack application for managing employee scheduling and reporting.
-Built with Next.js (static export) + Express API + Azure Cosmos DB.
-Deployed via Azure Static Web Apps.
+# 🧠 Shift Planning Tool
 
-📁 Project Structure
-bash
-Copy
-Shift_Planning_Tool2/
-├── api/                # Express backend (Cosmos DB connection, routes, etc.)
-├── pages/              # Next.js frontend pages
-├── out/                # Static export output (after `npm run export`)
-├── .github/workflows/  # GitHub Actions CI/CD config
-🌐 Environment Variables
-Create a .env file in the root directory with the following variables:
+> A full-stack scheduling and reporting tool built with **Next.js**, **Express**, and **Azure Cosmos DB**.  
+> Deployed using **Azure Static Web Apps** and **GitHub Actions**.
 
-ini
-Copy
+---
+
+## 📁 Project Structure
+
+Shift_Planning_Tool/
+├── api/ # Express backend (Cosmos DB, routes)
+├── pages/ # Next.js frontend pages
+├── out/ # Static export output (npm run export)
+├── .github/workflows/ # GitHub Actions CI/CD pipeline
+
+---
+
+## 🔐 Environment Variables
+
+Create a `.env` file in the **root** of the project with:
+
+```env
 COSMOS_ENDPOINT=<your-endpoint>
 COSMOS_KEY=<your-key>
 DATABASE_ID=ShiftPlanningDB
 CONTAINER_ID=ShiftPlanning
 PORT=3000  # Optional, defaults to 3000
-✅ This file is .gitignored and should never be committed.
 
-🧪 Local Development
-Step 1: Install dependencies
-bash
-Copy
-npm install
-cd api && npm install --omit=dev
-The frontend and backend have their own dependencies.
+✅ .env is gitignored and should not be committed.
 
-Step 2: Start local servers (Dev Mode)
-Start the Express API:
-bash
-Copy
+💻 Local Development
+
+1. Install dependencies
+npm install    # Installs frontend dependencies
+cd api && npm install --omit=dev  # Installs backend (Express) deps
+
+2. Run in development mode
+Start the Express API
 node api/server.js
-Start the Next.js dev server:
-bash
-Copy
+
+In a second terminal, start the Next.js dev server
 npm run dev
-By default, both will run on http://localhost:3000 unless overridden by the PORT env variable.
+By default, both will run on http://localhost:3000, unless you override PORT in your .env.
 
-🚀 Building for Production
-Generate a static export of the Next.js frontend:
-
-bash
-Copy
+🚀 Production Build
 npm run build
 npm run export
-Output is written to the out/ directory.
 
-This is what Azure uses to serve the frontend.
+Output is written to /out
+This is deployed by Azure as a static site
 
-🔧 Automated Setup
-You can run the helper script:
-
-bash
-Copy
+🛠 Automated Setup Script
+Run the setup helper:
 bash setup.sh
-This will:
+This script will:
 
-Run npm install
+Install frontend and backend dependencies
 
-Install backend dependencies
+Remind you how to build and test the project
 
-Show instructions for testing and building
-
-✅ Running Tests
-Run the test suite using:
-
-bash
-Copy
+🧪 Running Tests
+To run all unit tests using Jest:
 npm test
-Jest is used for unit testing frontend components.
+Tests are located in __tests__/ and use React Testing Library.
 
-🌍 Deployment
-This app is deployed via GitHub Actions to Azure Static Web Apps.
+☁️ Deployment
+Deployed via GitHub Actions to Azure Static Web Apps.
 
-✨ Features:
-Static frontend hosted from out/
+Features
+🔹 Static frontend hosted from /out
 
-Express API deployed from /api
+🔹 Express API served from /api
 
-Cosmos DB connection secured via environment variables
+🔹 Cosmos DB access secured via environment variables
 
-HTTPS & custom domains via Azure
+🔹 HTTPS + automatic SSL
 
-🛠 Custom Domains (Optional)
+🔹 CI/CD via .github/workflows
+
+🌐 Custom Domains
 To add a custom domain:
 
-Go to your Static Web App in the Azure Portal
+Open your Static Web App in the Azure Portal
 
-Click Custom domains > + Add
+Go to Custom domains
 
-Follow the DNS setup (TXT or CNAME) as instructed
+Click + Add
 
-Azure will automatically provision an SSL cert
+Follow instructions to add a TXT or CNAME record at your domain registrar
+
+Azure provisions the SSL cert for you
 
 🧩 Tech Stack
 Next.js
@@ -109,7 +101,7 @@ Azure Cosmos DB
 
 GitHub Actions
 
+Jest
+
 👤 Author
 James “RipBeeVos” Grant
-Cybersecurity student & builder of things
-
