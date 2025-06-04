@@ -1,116 +1,115 @@
-# Shift Planning Tool
+Shift Planning Tool
+A full-stack application for managing employee scheduling and reporting.
+Built with Next.js (static export) + Express API + Azure Cosmos DB.
+Deployed via Azure Static Web Apps.
 
-Under Construction
+📁 Project Structure
+bash
+Copy
+Shift_Planning_Tool2/
+├── api/                # Express backend (Cosmos DB connection, routes, etc.)
+├── pages/              # Next.js frontend pages
+├── out/                # Static export output (after `npm run export`)
+├── .github/workflows/  # GitHub Actions CI/CD config
+🌐 Environment Variables
+Create a .env file in the root directory with the following variables:
 
-## Environment Variables
-
-The application requires several environment variables to connect to Cosmos DB.  
-When developing locally, create a `.env` file in the project root or provide
-these values through your deployment configuration.
-
-Required variables:
-
-- `COSMOS_ENDPOINT`
-- `COSMOS_KEY`
-- `DATABASE_ID`
-- `CONTAINER_ID`
-
-The Express server optionally respects a `PORT` variable to control which port
-it listens on. When not provided it defaults to `3000`.
-
-Example `.env` file:
-
-```
+ini
+Copy
 COSMOS_ENDPOINT=<your-endpoint>
 COSMOS_KEY=<your-key>
 DATABASE_ID=ShiftPlanningDB
 CONTAINER_ID=ShiftPlanning
-```
+PORT=3000  # Optional, defaults to 3000
+✅ This file is .gitignored and should never be committed.
 
-The `.env` file is listed in `.gitignore` and should not be committed to the
-repository.
+🧪 Local Development
+Step 1: Install dependencies
+bash
+Copy
+npm install
+cd api && npm install --omit=dev
+The frontend and backend have their own dependencies.
 
-## Running Locally
+Step 2: Start local servers (Dev Mode)
+Start the Express API:
+bash
+Copy
+node api/server.js
+Start the Next.js dev server:
+bash
+Copy
+npm run dev
+By default, both will run on http://localhost:3000 unless overridden by the PORT env variable.
 
-Before starting the application ensure that:
+🚀 Building for Production
+Generate a static export of the Next.js frontend:
 
-- You are using **Node.js 20** (run `nvm use` to match the version in
-  `.nvmrc`).
-- A `.env` file exists with the variables from the [Environment Variables](#environment-variables)
-  section.
-- All dependencies are installed via `npm install`.
-
-### Start the servers
-
-1. Start the Express API server:
-
-   ```bash
-   node backend/server.js
-   ```
-
-   The server listens on the port defined by the `PORT` environment variable or
-   defaults to `3000`.
-
-2. In a separate terminal, start the Next.js development server:
-
-   ```bash
-   npm run dev
-   ```
-
- codex/document-installation-and-setup-process
-   This runs the Next.js app in development mode on port `3000` by default.
-
-## Installing Dependencies
-
-Run `npm install` in the project root to install all Node.js dependencies. If you update or remove packages, re-run this command to keep `node_modules` in sync.
-
-## Running Tests
-
-The project uses Jest for unit testing. Execute the following command to run all tests:
-=======
-This runs the Next.js app in development mode on port `3000` by default.
-
-## Installing Dependencies
-
-Run `npm install` from the project root to install all required runtime and
-development dependencies. The command reads the `package.json` file and
-downloads everything needed for both building and testing the application.
-
-If you have `nvm` installed, the included `.nvmrc` file specifies Node.js 20.
-Running `nvm use` before installing ensures the correct version is active.
-
-For convenience you can execute `./scripts/setup.sh` to automatically run
-`npm install` and see reminders for how to test and build the project.
-
-## Running Tests
-
-After installing dependencies, run the Jest test suite with:
-main
-
-```bash
-npm test
-```
-codex/document-installation-and-setup-process
-## Building
-
-Create a production build of the Next.js app with:
-=======
-## Building the Application
-
-Create an optimized production build of the Next.js app using:
-main
-
-```bash
+bash
+Copy
 npm run build
-```
-codex/document-installation-and-setup-process
+npm run export
+Output is written to the out/ directory.
 
-The compiled output is written to the `out` directory.
+This is what Azure uses to serve the frontend.
 
-### Automated Setup
+🔧 Automated Setup
+You can run the helper script:
 
-A `setup.sh` script is provided to automate installing dependencies, running tests and building the project. Run it from the project root with:
-
-```bash
+bash
+Copy
 bash setup.sh
-```
+This will:
+
+Run npm install
+
+Install backend dependencies
+
+Show instructions for testing and building
+
+✅ Running Tests
+Run the test suite using:
+
+bash
+Copy
+npm test
+Jest is used for unit testing frontend components.
+
+🌍 Deployment
+This app is deployed via GitHub Actions to Azure Static Web Apps.
+
+✨ Features:
+Static frontend hosted from out/
+
+Express API deployed from /api
+
+Cosmos DB connection secured via environment variables
+
+HTTPS & custom domains via Azure
+
+🛠 Custom Domains (Optional)
+To add a custom domain:
+
+Go to your Static Web App in the Azure Portal
+
+Click Custom domains > + Add
+
+Follow the DNS setup (TXT or CNAME) as instructed
+
+Azure will automatically provision an SSL cert
+
+🧩 Tech Stack
+Next.js
+
+Express
+
+Azure Static Web Apps
+
+Azure Cosmos DB
+
+GitHub Actions
+
+👤 Author
+James “RipBeeVos” Grant
+Cybersecurity student & builder of things
+
