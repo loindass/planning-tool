@@ -7,11 +7,23 @@
 
 ## 📁 Project Structure
 
-Shift_Planning_Tool/
-├── api/ # Express backend (Cosmos DB, routes)
-├── pages/ # Next.js frontend pages
-├── out/ # Static export output (npm run export)
-├── .github/workflows/ # GitHub Actions CI/CD pipeline
+Shift_Planning_Tool2/
+├── api/                # Express backend
+│   ├── server.js
+│   └── package.json
+├── pages/              # Next.js pages
+├── out/                # Static export output
+├── public/             # Static assets (if any)
+├── components/         # React components
+├── node_modules/
+├── .env
+├── .gitignore
+├── next.config.js
+├── package.json
+├── README.md
+└── .github/
+    └── workflows/
+        └── deploy.yml
 
 ---
 
@@ -28,6 +40,8 @@ PORT=3000  # Optional, defaults to 3000
 
 ✅ .env is gitignored and should not be committed.
 
+---
+
 💻 Local Development
 
 1. Install dependencies
@@ -41,6 +55,8 @@ node api/server.js
 In a second terminal, start the Next.js dev server
 npm run dev
 By default, both will run on http://localhost:3000, unless you override PORT in your .env.
+
+---
 
 🚀 Production Build
 npm run build
@@ -58,10 +74,14 @@ Install frontend and backend dependencies
 
 Remind you how to build and test the project
 
+---
+
 🧪 Running Tests
 To run all unit tests using Jest:
 npm test
 Tests are located in __tests__/ and use React Testing Library.
+
+---
 
 ☁️ Deployment
 Deployed via GitHub Actions to Azure Static Web Apps.
@@ -77,6 +97,8 @@ Features
 
 🔹 CI/CD via .github/workflows
 
+---
+
 🌐 Custom Domains
 To add a custom domain:
 
@@ -90,6 +112,8 @@ Follow instructions to add a TXT or CNAME record at your domain registrar
 
 Azure provisions the SSL cert for you
 
+---
+
 🧩 Tech Stack
 Next.js
 
@@ -102,6 +126,8 @@ Azure Cosmos DB
 GitHub Actions
 
 Jest
+
+---
 
 👤 Author
 James “RipBeeVos” Grant
