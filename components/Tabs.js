@@ -7,7 +7,6 @@ const tabData = [
   { label: "Assignments", content: <div></div> },
   { label: "Grocery Heat Map", content: <div></div> },
   { label: "Shift Summary", content: <div></div> },
-  { label: "Volume & Hours Tracker", content: <div></div> },
   { label: "Head Count", content: <div></div> },
 ];
 
