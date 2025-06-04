@@ -1,11 +1,11 @@
 
-import pandas as pd
-import uuid
-from azure.cosmos import CosmosClient, exceptions
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 # === CONFIG ===
 COSMOS_ENDPOINT = "https://shiftplannng-db.documents.azure.com:443/"
-COSMOS_KEY = "pFkieSXquxWKXjQDNCMT4xc0521E1Be6z3IaTqSeuKIZrnFnUV5FkdtBZtK7Dj56LCFZ0J1mnfZkACDb53wMfA=="
+COSMOS_KEY  = os.getenv("COSMOS_KEY")
 DATABASE_ID = "shiftplanningdb"
 CONTAINER_ID = "shiftplanning"
 EXCEL_FILE = "tool.xlsm"
