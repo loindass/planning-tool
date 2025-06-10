@@ -1,10 +1,14 @@
+// pages/roster.jsx
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+import Tabs from '../components/Tabs';
 
-export default function Roster() {
+// RosterPage component to manage and display associate hours
+export default function RosterPage() {
   const router = useRouter();
+  const baseHours = 6;
 
-  // Example: track each associate with checkboxes
+  // State: list of associates with their checkboxes and final hours
   const [roster, setRoster] = useState([
     {
       name: '',
@@ -16,86 +20,70 @@ export default function Roster() {
       lc2: false,
       lc3: false,
       lc4: false,
-      finalHours: 6, // base
+      finalHours: baseHours,
     },
   ]);
 
-  const baseHours = 6;
-
-  const handleCheckboxChange = (idx, field, value) => {
-    const updated = [...roster];
-    updated[idx][field] = value;
-    updated[idx].finalHours = calculateHours(updated[idx]);
-    setRoster(updated);
-  };
-
-  const calculateHours = (associate) => {
-    // This mirrors your formula:
-    // base 6 + (2 if earlyIn8 = true) + etc...
+  // Compute final hours based on which checkboxes are checked
+  const calculateHours = (assoc) => {
     let hours = baseHours;
-    if (associate.earlyIn8) hours += 2;
-    if (associate.earlyIn830) hours += 1.5;
-    if (associate.earlyIn9) hours += 1;
-    if (associate.callOut) hours -= 6;
-    if (associate.lc1) hours -= 2.1;
-    if (associate.lc2) hours -= 1.5;
-    if (associate.lc3) hours -= 0.9;
-    if (associate.lc4) hours -= 0.3;
+    if (assoc.earlyIn8)   hours += 2;
+    if (assoc.earlyIn830) hours += 1.5;
+    if (assoc.earlyIn9)   hours += 1;
+    if (assoc.callOut)    hours -= baseHours;
+    if (assoc.lc1)        hours -= 2.1;
+    if (assoc.lc2)        hours -= 1.5;
+    if (assoc.lc3)        hours -= 0.9;
+    if (assoc.lc4)        hours -= 0.3;
     return hours;
   };
 
-  const addAssociate = () => {
+  // Handler to toggle a checkbox and recalc hours
+  const handleCheckboxChange = (idx, field, checked) => {
+    const copy = [...roster];
+    copy[idx][field] = checked;
+    copy[idx].finalHours = calculateHours(copy[idx]);
+    setRoster(copy);
+  };
+
+  // Add and remove rows
+  const addAssociate = () =>
     setRoster([
       ...roster,
-      {
-        name: '',
-        earlyIn8: false,
-        earlyIn830: false,
-        earlyIn9: false,
-        callOut: false,
-        lc1: false,
-        lc2: false,
-        lc3: false,
-        lc4: false,
-        finalHours: baseHours,
-      },
+      { name: '', earlyIn8: false, earlyIn830: false, earlyIn9: false, callOut: false, lc1: false, lc2: false, lc3: false, lc4: false, finalHours: baseHours },
     ]);
-  };
+  const removeAssociate = (idx) =>
+    setRoster(roster.filter((_, i) => i !== idx));
 
-  const removeAssociate = (index) => {
-    const updated = [...roster];
-    updated.splice(index, 1);
-    setRoster(updated);
-  };
-
-  // Totals
+  // Totals for summary
   const totalCount = roster.length;
-  const hoursWorkedByAssociate = totalCount * baseHours;
-  const associateExtraHours = roster.reduce(
-    (sum, assoc) => sum + (assoc.finalHours - baseHours),
-    0
-  );
-  const finalTotalHours = hoursWorkedByAssociate - associateExtraHours;
+  const extraHours = roster.reduce((sum, a) => sum + (a.finalHours - baseHours), 0);
+  const finalTotal = totalCount * baseHours - extraHours;
 
   return (
-    <div className="bg-white p-4 shadow-md rounded">
-      {/* Back button at the top */}
+    <div className="p-4 bg-white shadow-md rounded">
+      {/* Shared tab bar */}
+      <Tabs />
+
+      {/* Back button */}
       <button
         onClick={() => router.back()}
         className="mb-4 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
       >
-       ← Back to Previous Page
+        ← Back to Previous Page
       </button>
 
+      {/* Page header */}
       <h2 className="text-xl font-bold mb-4 text-blue-700">Roster</h2>
 
+      {/* Data table */}
       <table className="min-w-full border-collapse mb-4">
         <thead>
           <tr className="bg-gray-200">
-            <th className="border p-2">Associate Name</th>
-            <th className="border p-2">Early In 8</th>
-            <th className="border p-2">Early In 8:30</th>
-            <th className="border p-2">Early In 9</th>
+            <th className="border p-2">Name</th>
+            <th className="border p-2">Early 8:00</th>
+            <th className="border p-2">Early 8:30</th>
+            <th className="border p-2">Early 9:00</th>
             <th className="border p-2">Call Out</th>
             <th className="border p-2">LC1</th>
             <th className="border p-2">LC2</th>
@@ -107,99 +95,27 @@ export default function Roster() {
         </thead>
         <tbody>
           {roster.map((assoc, idx) => (
-            <tr key={idx}>
+            <tr key={idx} className={idx % 2 ? 'bg-white' : 'bg-gray-50'}>
               <td className="border p-2 bg-yellow-100">
                 <input
                   type="text"
-                  className="border p-1"
+                  className="border p-1 w-full"
                   value={assoc.name}
-                  onChange={(e) => {
-                    const updated = [...roster];
-                    updated[idx].name = e.target.value;
-                    setRoster(updated);
-                  }}
+                  onChange={(e) => handleCheckboxChange(idx, 'name', e.target.value)}
                 />
               </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.earlyIn8}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'earlyIn8', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.earlyIn830}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'earlyIn830', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.earlyIn9}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'earlyIn9', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.callOut}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'callOut', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.lc1}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'lc1', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.lc2}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'lc2', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.lc3}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'lc3', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-yellow-100 text-center">
-                <input
-                  type="checkbox"
-                  checked={assoc.lc4}
-                  onChange={(e) =>
-                    handleCheckboxChange(idx, 'lc4', e.target.checked)
-                  }
-                />
-              </td>
-              <td className="border p-2 bg-blue-100 text-center">
-                {assoc.finalHours.toFixed(2)}
-              </td>
+              {['earlyIn8','earlyIn830','earlyIn9','callOut','lc1','lc2','lc3','lc4'].map((field) => (
+                <td key={field} className="border p-2 bg-yellow-100 text-center">
+                  <input
+                    type="checkbox"
+                    checked={assoc[field]}
+                    onChange={(e) => handleCheckboxChange(idx, field, e.target.checked)}
+                  />
+                </td>
+              ))}
+              <td className="border p-2 bg-blue-100 text-center">{assoc.finalHours.toFixed(2)}</td>
               <td className="border p-2 text-center">
-                <button
-                  onClick={() => removeAssociate(idx)}
-                  className="px-2 py-1 bg-red-500 text-white rounded"
-                >
+                <button onClick={() => removeAssociate(idx)} className="px-2 py-1 bg-red-500 text-white rounded">
                   Remove
                 </button>
               </td>
@@ -207,10 +123,7 @@ export default function Roster() {
           ))}
           <tr>
             <td colSpan={11} className="text-center p-2">
-              <button
-                onClick={addAssociate}
-                className="px-4 py-2 bg-blue-600 text-white rounded"
-              >
+              <button onClick={addAssociate} className="px-4 py-2 bg-blue-600 text-white rounded">
                 + Add Associate
               </button>
             </td>
@@ -218,27 +131,11 @@ export default function Roster() {
         </tbody>
       </table>
 
-      <div className="mb-4">
-        <p>
-          <strong>Total Count: </strong>
-          {totalCount}
-        </p>
-        <p>
-          <strong>Hours Worked by Associate: </strong>
-          {hoursWorkedByAssociate.toFixed(2)}
-        </p>
-        <p
-          style={{
-            color: associateExtraHours < 0 ? 'red' : 'green',
-          }}
-        >
-          <strong>Associate Extra Hours: </strong>
-          {associateExtraHours.toFixed(2)}
-        </p>
-        <p>
-          <strong>Final Total Hours: </strong>
-          {finalTotalHours.toFixed(2)}
-        </p>
+      {/* Totals summary */}
+      <div className="space-y-1">
+        <p><strong>Total Count:</strong> {totalCount}</p>
+        <p><strong>Associate Extra Hours:</strong> {extraHours.toFixed(2)}</p>
+        <p><strong>Final Total Hours:</strong> {finalTotal.toFixed(2)}</p>
       </div>
     </div>
   );

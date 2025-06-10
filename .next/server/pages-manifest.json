@@ -2,5 +2,11 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/": "pages/index.js"
+  "/shift-assignments": "pages/shift-assignments.js",
+  "/shift-summary": "pages/shift-summary.js",
+  "/roster": "pages/roster.js",
+  "/grocery-heat-map": "pages/grocery-heat-map.js",
+  "/shift-data": "pages/shift-data.js",
+  "/instructions": "pages/instructions.js",
+  "/headcount": "pages/headcount.js"
 }
