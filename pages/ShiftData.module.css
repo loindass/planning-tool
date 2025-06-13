@@ -1,0 +1,248 @@
+/* pages/ShiftData.module.css */
+
+.shiftDataContainer {
+  padding: 16px;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  border-radius: 4px;
+  position: relative;
+}
+
+.pageHeading {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: #1c64f2;
+}
+
+/* --- Color Classes --- */
+/* Refined: cphEntryContainer now only defines border and basic padding, no background */
+.cphEntryContainer {
+  border: 1px solid #d1d5db; /* Border for the outer box */
+  padding: 4px; /* Matches the padding that was on the inputYellow div */
+  border-radius: 4px; /* Small rounding */
+  /* NO background-color here */
+}
+
+/* NEW: Alternating row backgrounds for CPH/BCPH entries */
+.cphRowEven {
+  background-color: #ffffff; /* White background for even rows */
+}
+
+.cphRowOdd {
+  background-color: #f9f9f9; /* Very light gray/cream for odd rows, matching table stripes */
+}
+
+/* Refined: inputYellow now specifically targets only the input field */
+.inputYellow {
+  background-color: #fef3c7; /* yellow-100 */
+  border: 1px solid #d1d5db; /* border */
+  padding: 3px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: right;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.inputBlue {
+  background-color: #dbeafe;
+  border: 1px solid #d1d5db;
+  padding: 4px;
+  width: 100%;
+}
+
+.displayGreen {
+  background-color: #d1fae5;
+  border: 1px solid #d1d5db;
+  padding: 4px;
+  font-weight: bold;
+}
+
+.displayBlue {
+  background-color: #dbeafe;
+  border: 1px solid #d1d5db;
+  padding: 4px;
+  font-weight: bold;
+}
+
+.displayRed {
+  background-color: #fee2e2;
+  font-weight: bold;
+}
+
+/* --- Layout Classes --- */
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.topHeaderSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding: 0 16px;
+}
+
+.cphSection {
+  display: flex;
+  gap: 16px;
+  flex-grow: 1;
+}
+
+.cphColumn {
+  width: 50%;
+}
+
+.gridCols2Gap2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.flexItemsCenterJustifyBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.textRight {
+  text-align: right;
+}
+
+.w24 {
+  width: 96px; /* 6rem */
+}
+
+.labelSmall {
+  font-size: 0.875rem; /* 14px */
+}
+
+.buttonRed {
+  padding: 8px 16px;
+  background-color: #ef4444;
+  color: white;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+}
+.buttonRed:hover {
+  background-color: #dc2626;
+}
+
+.resetButtonBig {
+  padding: 1rem 2rem;
+  font-size: 1.25rem;
+  background-color: #ef4444;
+  color: white;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: 20px;
+  min-width: 180px;
+  align-self: flex-start;
+}
+.resetButtonBig:hover {
+  background-color: #dc2626;
+}
+
+.buttonGreen {
+  padding: 8px 16px;
+  background-color: #22c55e;
+  color: white;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+}
+.buttonGreen:hover {
+  background-color: #16a34a;
+}
+
+.selfEnd {
+  align-self: flex-end;
+}
+
+.mainContentGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  padding: 0 16px;
+  margin-bottom: 24px;
+}
+
+.gridCols3Gap4 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 0 16px;
+}
+
+.overflowXAuto {
+  overflow-x: auto;
+}
+
+.minWFull {
+  min-width: 100%;
+}
+
+.tableContainer {
+  background-color: white;
+  border: 1px solid #d1d5db;
+}
+
+.tableHeaderCell {
+  padding: 8px 16px;
+  border-bottom: 1px solid #d1d5db;
+  background-color: #bfdbfe;
+}
+
+.textLeft {
+  text-align: left;
+}
+.textCenter {
+  text-align: center;
+}
+
+.tableRowHover {
+  transition: background-color 0.1s ease;
+}
+.tableRowHover:hover {
+  background-color: #f9fafb;
+}
+
+.tableCell {
+  padding: 8px 16px;
+  border-bottom: 1px solid #d1d5db;
+}
+
+.flexEnd {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px;
+}
+
+.saveButtonTop {
+  padding: 8px 15px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: absolute;
+  top: 26px;
+  right: 25px;
+  z-index: 10;
+}
+.saveButtonTop:hover {
+  background-color: #218838;
+}

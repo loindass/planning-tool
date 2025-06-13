@@ -1,0 +1,183 @@
+/* ShiftSummary.css */
+
+.shift-summary-container {
+  padding: 16px; /* p-4 */
+  background-color: white; /* bg-white */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24); /* shadow */
+  border-radius: 4px; /* rounded */
+}
+
+.shift-summary-tabs {
+  /* If Tabs component itself has styling, you might need to adjust or remove this */
+}
+
+.shift-summary-title {
+  font-size: 20px; /* text-xl */
+  font-weight: bold; /* font-bold */
+  margin-bottom: 16px; /* mb-4 */
+  color: #1c64f2; /* text-blue-700 - adjusted to a standard blue for plain CSS */
+}
+
+.main-content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* grid-cols-2 */
+  gap: 16px; /* gap-4 */
+}
+
+/* Left Column Styling */
+.section-box-green {
+  background-color: #d1fae5; /* bg-green-200 */
+  padding: 8px; /* p-2 */
+  margin-bottom: 8px; /* mb-2 */
+}
+
+.section-box-label {
+  font-weight: bold; /* font-bold */
+}
+
+.section-box-value-display {
+  background-color: white;
+  padding: 4px; /* p-1 */
+  border: 1px solid #d1d5db; /* border */
+}
+
+.departments-section {
+  margin-bottom: 16px; /* mb-4 */
+}
+
+.departments-label {
+  display: block; /* block */
+  font-weight: bold; /* font-bold */
+  margin-bottom: 4px; /* mb-1 */
+}
+
+.departments-list-box {
+  border: 1px solid #93c5fd; /* border-blue-300 */
+  background-color: #dbeafe; /* bg-blue-100 */
+  min-height: 150px; /* min-h-[150px] */
+  padding: 8px; /* p-2 */
+  margin-bottom: 8px; /* mb-2 */
+  overflow-y: auto; /* To handle many departments */
+}
+
+.department-item {
+  background-color: #bfdbfe; /* bg-blue-200 */
+  padding: 4px; /* p-1 */
+  margin-bottom: 4px; /* mb-1 */
+  border-radius: 2px; /* slight border-radius for items */
+}
+
+.department-select {
+  border: 1px solid #d1d5db; /* border */
+  padding: 8px; /* p-2 */
+  background-color: #fef3c7; /* bg-yellow-100 */
+  width: 100%; /* w-full */
+}
+
+.add-department-button {
+  margin-top: 8px; /* mt-2 */
+  padding: 8px 16px; /* px-4 py-2 */
+  background-color: #3b82f6; /* bg-blue-500 */
+  color: white; /* text-white */
+  border-radius: 4px; /* rounded */
+  cursor: pointer;
+  transition: background-color 0.2s; /* hover:bg-blue-600 */
+  width: 100%;
+  border: none;
+}
+
+.add-department-button:hover {
+  background-color: #2563eb; /* Darker blue on hover */
+}
+
+/* Right Column Styling */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* grid-cols-2 */
+  gap: 16px; /* gap-4 */
+  margin-bottom: 16px; /* mb-4 */
+}
+
+.metric-item-box {
+  background-color: #fef3c7; /* bg-yellow-100 */
+  padding: 8px; /* p-2 */
+}
+
+.metric-input {
+  border: 1px solid #d1d5db; /* border */
+  width: 100%; /* w-full */
+  padding: 4px; /* p-1 */
+  background-color: white; /* bg-white */
+}
+
+.shift-notes-section {
+  background-color: #fef3c7; /* bg-yellow-100 */
+  padding: 16px; /* p-4 */
+  border-radius: 4px; /* rounded */
+  min-height: 400px; /* min-h-[400px] */
+  display: flex; /* Using flex to help control inner textarea layout */
+  flex-direction: column;
+}
+
+.shift-notes-label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.shift-notes-content-box {
+  position: relative;
+  border: 1px solid #fde68a; /* border-yellow-300 */
+  background-color: white; /* bg-white */
+  padding: 8px; /* p-2 */
+  flex-grow: 1; /* Allows it to expand within flex container */
+}
+
+.note-entry {
+  margin-bottom: 8px; /* mb-2 */
+}
+
+.note-label {
+  font-weight: bold;
+}
+
+.note-textarea {
+  width: 100%;
+  padding: 4px;
+  border: none; /* border-none */
+  background-color: transparent; /* bg-transparent */
+  resize: none; /* resize-none */
+  overflow: hidden; /* overflow-hidden */
+  box-sizing: border-box; /* Ensures padding/border are inside width */
+}
+
+/* Email Button Styling */
+.email-button-container {
+  display: flex;
+  justify-content: center; /* justify-center */
+  margin-top: 24px; /* mt-6 */
+}
+
+.email-shift-summary-button {
+  padding: 12px 32px; /* px-8 py-3 */
+  background-color: #d1d5db; /* bg-gray-300 */
+  color: black; /* text-black */
+  border-radius: 4px; /* rounded */
+  cursor: pointer;
+  transition: background-color 0.2s; /* hover:bg-gray-400 */
+  font-weight: bold; /* font-bold */
+  border: none;
+}
+
+.email-shift-summary-button:hover {
+  background-color: #9ca3af; /* Darker gray on hover */
+}
+
+/* Specific styling for the gap text color */
+.gap-positive {
+    color: green;
+}
+
+.gap-negative {
+    color: red;
+}

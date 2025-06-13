@@ -2,6 +2,10 @@
 import '../styles/globals.css';
 import Head from 'next/head';
 
+// --- 1. Add these imports for the toast notifications ---
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 export default function MyApp({ Component, pageProps }) {
   return (
     <>
@@ -12,13 +16,7 @@ export default function MyApp({ Component, pageProps }) {
         {/* Header */}
         <header className="bg-[#0072CE] text-white p-4 flex items-center justify-between shadow">
           <div className="flex items-center space-x-2">
-            {/* Optional icon - you can remove this SVG too if you want */}
-            {/* 
-            <svg width="32" height="32" fill="currentColor" viewBox="0 0 24 24">
-              <path d="Under Construction" />
-            </svg> 
-            */}
-            {/* Title removed */}
+            {/* Optional icon */}
           </div>
           {/* Potential Nav or sign in */}
           <nav>
@@ -36,6 +34,21 @@ export default function MyApp({ Component, pageProps }) {
           {/* Footer text removed */}
         </footer>
       </div>
+
+      {/* --- 2. Add the ToastContainer here --- */}
+      {/* This component will render all your pop-up notifications */}
+      <ToastContainer
+        position="bottom-right"
+        autoClose={4000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="light"
+      />
     </>
   );
 }

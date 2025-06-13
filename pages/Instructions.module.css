@@ -1,0 +1,75 @@
+/* pages/Instructions.module.css */
+
+.instructionsContainer {
+  padding: 20px;
+  background-color: #f8f9fa; /* Light gray background for the page content */
+  min-height: calc(100vh - 80px); /* Adjust based on your header/footer height */
+  color: #343a40; /* Darker text color */
+}
+
+.pageTitle {
+  font-size: 2.5em; /* Larger heading */
+  color: #007bff; /* A nice blue color */
+  margin-bottom: 30px;
+  text-align: center;
+  border-bottom: 2px solid #e9ecef; /* Subtle underline */
+  padding-bottom: 10px;
+}
+
+.section {
+  background-color: #ffffff; /* White background for each section box */
+  border: 1px solid #dee2e6; /* Light gray border */
+  border-radius: 8px; /* Slightly rounded corners */
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); /* Soft shadow */
+}
+
+.sectionTitle {
+  font-size: 1.8em;
+  color: #28a745; /* Green for section titles */
+  margin-bottom: 15px;
+  border-bottom: 1px dashed #ced4da; /* Dashed underline */
+  padding-bottom: 8px;
+}
+
+.section p {
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.instructionList,
+.troubleshootingList {
+  list-style-type: none; /* Remove default bullet points */
+  padding-left: 0;
+  margin-left: 0;
+}
+
+.instructionList li,
+.troubleshootingList li {
+  margin-bottom: 10px;
+  padding-left: 25px; /* Indent list items */
+  position: relative; /* For custom bullets */
+}
+
+.instructionList li:before {
+  content: "•"; /* Custom bullet point */
+  color: #007bff; /* Blue bullet */
+  font-weight: bold;
+  display: inline-block;
+  width: 1em;
+  margin-left: -1em; /* Pull bullet outside */
+}
+
+.troubleshootingList li:before {
+  content: "!"; /* Custom bullet point */
+  color: #dc3545; /* Red exclamation */
+  font-weight: bold;
+  display: inline-block;
+  width: 1em;
+  margin-left: -1em;
+}
+
+.instructionList li strong {
+    color: #0056b3; /* Darker blue for strong text */
+}

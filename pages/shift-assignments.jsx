@@ -1,129 +1,192 @@
 // pages/shift-assignments.jsx
-import React, { useState } from 'react';
-import { useRouter } from 'next/router';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { toast } from 'react-toastify';
 import Tabs from '../components/Tabs';
-import BackButton from '../components/BackButton';
+import styles from './ShiftAssignments.module.css';
 
-export default function ShiftAssignments() {
-  const router = useRouter();
-
-  const [assignments, setAssignments] = useState([
-    { associateName: 'John Doe', assignment1: '', assignment2: '', assignment3: '' },
-  ]);
-
-const departments = [
-  'Foods',
-  'Liquids',
-  'Frozen',
-  'Dairy',
-  '97 Wall',
-  'Infants',
-  'Pets',
-  'Chem',
-  'Paper',
-  'Toys',
-  'Auto',
-  'Hardware',
-  'Sporting',
-  'Auto/Hardware',
-  'Lawn and Garden',
-  'Seasonal',
-  'HBA',
-  'Cosmetics',
-  'OTC',
-  'Apparel',
-  'Housewares',
-  'Middle',
-  'Clean Up',
-  'Seasonal Candy',
-  'Candy Aisle',
-  'Backroom'
+// --- A master config for the Area Breakdown table's structure and order ---
+const BREAKDOWN_CONFIG = [
+    { name: 'Foods', departments: ['Foods'] },
+    { name: 'Liquids', departments: ['Liquids'] },
+    { name: 'Candy', departments: ['Candy'] },
+    { name: 'Wine', departments: ['Wine'] },
+    { name: 'Dairy/97 Wall', departments: ['Dairy', '97 Wall'] },
+    { name: 'Frozen', departments: ['Frozen'] },
+    { name: 'Infants', departments: ['Infants'] },
+    { name: 'Paper', departments: ['Paper'] },
+    { name: 'Chem', departments: ['Chem'] },
+    { name: 'Pets', departments: ['Pets'] },
+    { name: 'OTC', departments: ['OTC'] },
+    { name: 'HBA', departments: ['HBA'] },
+    { name: 'Beauty', departments: ['Beauty'] },
+    { name: 'Middle', departments: ['Stationary', 'Crafts', 'Celebration', 'Home Decor', 'Bath & Shower', 'Bedding', 'Closet Organization'] },
+    { name: 'Auto/Hardware/Sporting', departments: ['Auto', 'Hardware', 'Motor Oil', 'Paint', 'Sporting'] },
+    { name: 'Housewares', departments: ['Kitchen & Dining', 'Furniture & Luggage', 'Housewares'] },
+    { name: 'Toys', departments: ['Toys'] },
+    { name: 'L&G', departments: ['Lawn and Garden'] },
+    { name: 'Seasonal', departments: ['Seasonal'] },
+    { name: 'Apparel', departments: ['Apparel'] },
 ];
-  
-  const addRow = () => {
-    setAssignments(prev => [
-      ...prev,
-      { associateName: '', assignment1: '', assignment2: '', assignment3: '' },
-    ]);
+
+// --- NEW: This is the list that will now populate your dropdowns ---
+const ASSIGNABLE_AREAS = [
+    ...BREAKDOWN_CONFIG.map(group => group.name), // All the groups from the breakdown
+    'Clean Up', // Other assignable areas not in the breakdown
+    'Backroom'
+].sort(); // Sort alphabetically for easy selection
+
+
+export default function ShiftAssignmentsPage() {
+  const [assignments, setAssignments] = useState([]);
+  const [workloadData, setWorkloadData] = useState({});
+  const [areaBreakdown, setAreaBreakdown] = useState([]);
+
+  // --- FETCH DATA & SYNC WITH ROSTER ---
+  useEffect(() => {
+    const fetchAndSyncData = async () => {
+      try {
+        const response = await axios.get('/api/app-data');
+        const activeRoster = response.data.roster?.filter(a => a.name.trim() !== '') || [];
+        const savedAssignments = response.data.shiftAssignments || [];
+        const fetchedWorkload = response.data.shiftData?.workloadData || {};
+
+        setWorkloadData(fetchedWorkload);
+
+        const syncedAssignments = activeRoster.map(rosterAssociate => {
+          const saved = savedAssignments.find(sa => sa.associateName === rosterAssociate.name);
+          return {
+            associateName: rosterAssociate.name,
+            primary: saved?.primary || '',
+            secondary: saved?.secondary || '',
+            tertiary: saved?.tertiary || ''
+          };
+        });
+        setAssignments(syncedAssignments);
+      } catch (error) {
+        console.error("Failed to fetch data for assignments:", error);
+        toast.error("Could not load initial data.");
+      }
+    };
+    fetchAndSyncData();
+  }, []);
+
+  // --- CALCULATE AREA BREAKDOWN using the config ---
+  useEffect(() => {
+    if (Object.keys(workloadData).length === 0) return;
+
+    const newBreakdown = BREAKDOWN_CONFIG.map(group => {
+      const totalHours = group.departments.reduce((sum, deptName) => {
+        return sum + (workloadData[deptName]?.hours || 0);
+      }, 0);
+
+      return {
+        area: group.name,
+        hours: totalHours,
+        suggestedStaffing: totalHours / 6
+      };
+    });
+
+    setAreaBreakdown(newBreakdown);
+
+  }, [workloadData]);
+
+  // --- HANDLERS ---
+  const handleAssignmentChange = (associateName, assignmentType, department) => {
+    setAssignments(currentAssignments =>
+      currentAssignments.map(assoc =>
+        assoc.associateName === associateName
+          ? { ...assoc, [assignmentType]: department }
+          : assoc
+      )
+    );
   };
 
-  const removeRow = (idx) => {
-    setAssignments(prev => prev.filter((_, i) => i !== idx));
-  };
-
-  const handleChange = (idx, field, val) => {
-    const updated = [...assignments];
-    updated[idx][field] = val;
-    setAssignments(updated);
+  const handleSaveAssignments = async () => {
+    try {
+      const response = await axios.post('/api/app-data', {
+        type: 'shiftAssignments',
+        data: { assignments }
+      });
+      if (response.status === 200) {
+        toast.success("Assignments saved successfully!");
+      } else {
+        toast.error("Failed to save assignments.");
+      }
+    } catch (error) {
+      console.error("Error saving assignments:", error);
+      toast.error("An error occurred while saving assignments.");
+    }
   };
 
   return (
-    <>
-      <Tabs />
-      <div className="p-4">
-        <BackButton label="← Back to Previous Page" />
-        <h2 className="text-xl font-bold text-blue-700 mb-4">Shift Assignments</h2>
-
-        <table className="min-w-full border-collapse mb-4">
-          <thead>
-            <tr className="bg-gray-200">
-              <th className="border p-2">Associate Name</th>
-              <th className="border p-2">Assignment 1</th>
-              <th className="border p-2">Assignment 2</th>
-              <th className="border p-2">Assignment 3</th>
-              <th className="border p-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {assignments.map((row, idx) => (
-              <tr key={idx} className={idx % 2 ? 'bg-white' : 'bg-gray-50'}>
-                <td className="border p-2 bg-yellow-100">
-                  <input
-                    type="text"
-                    className="border w-full p-1"
-                    value={row.associateName}
-                    onChange={e => handleChange(idx, 'associateName', e.target.value)}
-                  />
-                </td>
-                {['assignment1', 'assignment2', 'assignment3'].map(field => (
-                  <td key={field} className="border p-2 bg-yellow-100">
-                    <select
-                      className="border w-full p-1"
-                      value={row[field]}
-                      onChange={e => handleChange(idx, field, e.target.value)}
-                    >
-                      <option value="">-- Select --</option>
-                      {departments.map(dep => (
-                        <option key={dep} value={dep}>{dep}</option>
-                      ))}
-                    </select>
-                  </td>
-                ))}
-                <td className="border p-2 text-center">
-                  <button
-                    onClick={() => removeRow(idx)}
-                    className="px-2 py-1 bg-red-500 text-white rounded"
-                  >
-                    Remove
-                  </button>
-                </td>
+    <div className={styles.assignmentsContainer}>
+      <Tabs onSaveAssignments={handleSaveAssignments} />
+      <h2 className={styles.pageHeading}>Daily Assignments</h2>
+      <div className={styles.mainLayoutGrid}>
+        <div className={styles.tableWrapper}>
+          <table className={styles.assignmentsTable}>
+            <thead>
+              <tr>
+                <th className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associate</th>
+                <th className={styles.tableHeaderCell}>Assignment 1</th>
+                <th className={styles.tableHeaderCell}>Assignment 2</th>
+                <th className={styles.tableHeaderCell}>Assignment 3</th>
               </tr>
-            ))}
-            <tr>
-              <td colSpan={5} className="text-center p-2">
-                <button
-                  onClick={addRow}
-                  className="px-4 py-2 bg-blue-600 text-white rounded"
-                >
-                  + Add Row
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p><strong>Total Count:</strong> {assignments.length}</p>
+            </thead>
+            <tbody>
+              {assignments.map(assoc => (
+                <tr key={assoc.associateName} className={styles.tableRow}>
+                  <td className={`${styles.tableCell} ${styles.nameCell}`}>{assoc.associateName}</td>
+                  {['primary', 'secondary', 'tertiary'].map(type => (
+                    <td key={type} className={styles.tableCell}>
+                      <select
+                        value={assoc[type]}
+                        onChange={(e) => handleAssignmentChange(assoc.associateName, type, e.target.value)}
+                      >
+                        <option value="">-- Select --</option>
+                        {/* MODIFIED: The dropdown now uses the new list of assignable areas */}
+                        {ASSIGNABLE_AREAS.map(area => (
+                          <option key={area} value={area}>{area}</option>
+                        ))}
+                      </select>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className={styles.tableWrapper}>
+          <table className={styles.areaBreakdownTable}>
+            <thead>
+              <tr>
+                <th className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Area Breakdown</th>
+                <th className={`${styles.tableHeaderCell} ${styles.hoursCol}`}>Hours</th>
+                <th className={`${styles.tableHeaderCell} ${styles.hoursCol}`}>Suggested Staffing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {areaBreakdown.map(({ area, hours, suggestedStaffing }) => (
+                <tr key={area} className={styles.tableRow}>
+                  <td className={`${styles.tableCell} ${styles.nameCell}`}>{area}</td>
+                  <td className={`${styles.tableCell} ${styles.outputCell}`}>{hours.toFixed(2)}</td>
+                  <td className={`${styles.tableCell} ${styles.outputCell}`}>{suggestedStaffing.toFixed(2)}</td>
+                </tr>
+              ))}
+              <tr className={styles.totalRow}>
+                  <td className={`${styles.tableCell} ${styles.nameCell}`}>Total</td>
+                  <td className={`${styles.tableCell} ${styles.outputCell}`}>
+                      {areaBreakdown.reduce((sum, area) => sum + area.hours, 0).toFixed(2)}
+                  </td>
+                  <td className={`${styles.tableCell} ${styles.outputCell}`}>
+                      {areaBreakdown.reduce((sum, area) => sum + area.suggestedStaffing, 0).toFixed(2)}
+                  </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

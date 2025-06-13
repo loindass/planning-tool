@@ -1,141 +1,217 @@
 // pages/roster.jsx
-import React, { useState } from 'react';
-import { useRouter } from 'next/router';
+import React, { useState, useEffect } from 'react';
 import Tabs from '../components/Tabs';
+import styles from './Roster.module.css';
+import axios from 'axios';
+import { toast } from 'react-toastify'; // NEW: Import toast notifications
 
-// RosterPage component to manage and display associate hours
+const BASE_HOURS_PER_ASSOCIATE = 6;
+
+// Helper to calculate hours (outside component)
+const calculateHours = (assoc) => {
+    let hoursFromCheckboxes = 0;
+    if (assoc.earlyIn8) hoursFromCheckboxes += 2;
+    if (assoc.earlyIn830) hoursFromCheckboxes += 1.5;
+    if (assoc.earlyIn9) hoursFromCheckboxes += 1;
+    if (assoc.lc1) hoursFromCheckboxes += -3.3;
+    if (assoc.lc2) hoursFromCheckboxes += -1.5;
+    if (assoc.lc3) hoursFromCheckboxes += -0.9;
+    if (assoc.lc4) hoursFromCheckboxes += -0.3;
+
+    let finalHoursCalculated = BASE_HOURS_PER_ASSOCIATE + hoursFromCheckboxes;
+    if (assoc.callOut) {
+      finalHoursCalculated = 0;
+    }
+    return Math.max(0, parseFloat(finalHoursCalculated.toFixed(2)));
+};
+
+
 export default function RosterPage() {
-  const router = useRouter();
-  const baseHours = 6;
+  const [roster, setRoster] = useState([]);
 
-  // State: list of associates with their checkboxes and final hours
-  const [roster, setRoster] = useState([
-    {
-      name: '',
-      earlyIn8: false,
-      earlyIn830: false,
-      earlyIn9: false,
-      callOut: false,
-      lc1: false,
-      lc2: false,
-      lc3: false,
-      lc4: false,
-      finalHours: baseHours,
-    },
-  ]);
+  // --- FETCHING INITIAL DATA (Simplified) ---
+  useEffect(() => {
+    async function fetchInitialRoster() {
+      try {
+        const response = await axios.get('/api/app-data');
+        // Use fetched data or default to an empty array if nothing is there.
+        const fetchedRosterData = response.data.roster || [];
+        setRoster(fetchedRosterData);
+      } catch (error) {
+        console.error('RosterPage: Failed to fetch initial roster data:', error);
+        toast.error("Could not load saved roster.");
+        setRoster([]); // Fallback to an empty roster on error
+      }
+    }
+    fetchInitialRoster();
+  }, []);
 
-  // Compute final hours based on which checkboxes are checked
-  const calculateHours = (assoc) => {
-    let hours = baseHours;
-    if (assoc.earlyIn8)   hours += 2;
-    if (assoc.earlyIn830) hours += 1.5;
-    if (assoc.earlyIn9)   hours += 1;
-    if (assoc.callOut)    hours -= baseHours;
-    if (assoc.lc1)        hours -= 2.1;
-    if (assoc.lc2)        hours -= 1.5;
-    if (assoc.lc3)        hours -= 0.9;
-    if (assoc.lc4)        hours -= 0.3;
-    return hours;
-  };
-
-  // Handler to toggle a checkbox and recalc hours
-  const handleCheckboxChange = (idx, field, checked) => {
+  // --- HANDLERS ---
+  const handleNameChange = (idx, value) => {
     const copy = [...roster];
-    copy[idx][field] = checked;
-    copy[idx].finalHours = calculateHours(copy[idx]);
+    copy[idx].name = value;
     setRoster(copy);
   };
 
-  // Add and remove rows
-  const addAssociate = () =>
-    setRoster([
-      ...roster,
-      { name: '', earlyIn8: false, earlyIn830: false, earlyIn9: false, callOut: false, lc1: false, lc2: false, lc3: false, lc4: false, finalHours: baseHours },
-    ]);
-  const removeAssociate = (idx) =>
-    setRoster(roster.filter((_, i) => i !== idx));
+  const handleCheckboxChange = (idx, field, checked) => {
+    const copy = [...roster];
+    copy[idx][field] = checked;
+    setRoster(copy);
+  };
 
-  // Totals for summary
-  const totalCount = roster.length;
-  const extraHours = roster.reduce((sum, a) => sum + (a.finalHours - baseHours), 0);
-  const finalTotal = totalCount * baseHours - extraHours;
+  const addAssociate = () => {
+    setRoster(prev => [
+        ...prev,
+        { name: '', earlyIn8: false, earlyIn830: false, earlyIn9: false,
+          callOut: false, lc1: false, lc2: false, lc3: false, lc4: false },
+    ]);
+  };
+
+  const removeAssociate = (idx) => {
+    setRoster(roster.filter((_, i) => i !== idx));
+  };
+
+  // --- Totals for Summary Box (Calculated directly in the render phase) ---
+  const activeAssociates = roster.filter(assoc => assoc.name.trim() !== '');
+  const totalCount = activeAssociates.length;
+
+  // FIX: This now calculates as (total associates) * 6
+  const hoursWorkedByAssociatesSummary = totalCount * BASE_HOURS_PER_ASSOCIATE;
+
+  // This calculation remains the same, but now calculates hours on the fly
+  const associateExtraHoursSummary = activeAssociates.reduce((sum, assoc) => {
+    const deviation = calculateHours(assoc) - BASE_HOURS_PER_ASSOCIATE;
+    return sum + deviation;
+  }, 0);
+
+  // SIMPLIFIED: The final total is simply the sum of all individually calculated hours.
+  const finalTotalHoursSummary = activeAssociates.reduce((sum, assoc) => sum + calculateHours(assoc), 0);
+
+  // --- SAVE FUNCTION (Updated with Toast Notifications) ---
+  const handleSaveRoster = async () => {
+    try {
+      // Filter out completely empty rows before saving
+      const rosterToSave = roster.filter(assoc => assoc.name.trim() !== '');
+
+      const response = await axios.post('/api/app-data', {
+        type: 'roster',
+        data: {
+            roster: rosterToSave,
+            finalTotalHoursSummary: finalTotalHoursSummary
+        }
+      });
+
+      if (response.status === 200) {
+        toast.success('Roster data saved successfully!');
+      } else {
+        toast.error('Failed to save roster data.');
+      }
+    } catch (error) {
+      console.error('Error saving roster data:', error);
+      toast.error('An error occurred while saving roster data.');
+    }
+  };
+
 
   return (
-    <div className="p-4 bg-white shadow-md rounded">
-      {/* Shared tab bar */}
-      <Tabs />
+    <div className={styles.rosterContainer}>
+      {/* MODIFIED: Use the correct props for our flexible Tabs component */}
+      <Tabs onSaveRoster={handleSaveRoster} />
 
-      {/* Back button */}
-      <button
-        onClick={() => router.back()}
-        className="mb-4 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
-      >
-        ← Back to Previous Page
-      </button>
+      <h2 className={styles.pageHeading}>Daily Roster</h2>
 
-      {/* Page header */}
-      <h2 className="text-xl font-bold mb-4 text-blue-700">Roster</h2>
-
-      {/* Data table */}
-      <table className="min-w-full border-collapse mb-4">
-        <thead>
-          <tr className="bg-gray-200">
-            <th className="border p-2">Name</th>
-            <th className="border p-2">Early 8:00</th>
-            <th className="border p-2">Early 8:30</th>
-            <th className="border p-2">Early 9:00</th>
-            <th className="border p-2">Call Out</th>
-            <th className="border p-2">LC1</th>
-            <th className="border p-2">LC2</th>
-            <th className="border p-2">LC3</th>
-            <th className="border p-2">LC4</th>
-            <th className="border p-2">Final Hours</th>
-            <th className="border p-2">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {roster.map((assoc, idx) => (
-            <tr key={idx} className={idx % 2 ? 'bg-white' : 'bg-gray-50'}>
-              <td className="border p-2 bg-yellow-100">
-                <input
-                  type="text"
-                  className="border p-1 w-full"
-                  value={assoc.name}
-                  onChange={(e) => handleCheckboxChange(idx, 'name', e.target.value)}
-                />
-              </td>
-              {['earlyIn8','earlyIn830','earlyIn9','callOut','lc1','lc2','lc3','lc4'].map((field) => (
-                <td key={field} className="border p-2 bg-yellow-100 text-center">
-                  <input
-                    type="checkbox"
-                    checked={assoc[field]}
-                    onChange={(e) => handleCheckboxChange(idx, field, e.target.checked)}
-                  />
-                </td>
+      <div className={styles.mainLayoutGrid}>
+        <div className={styles.rosterTableWrapper}>
+          <table className={styles.rosterTable}>
+            <thead>
+              {/* Table headers remain the same */}
+              <tr>
+                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associate</th>
+                <th colSpan="3" className={styles.tableHeaderGroup}>Early In</th>
+                <th rowSpan="2" className={styles.tableHeaderCell}>Call Out / Non-Stocking Hours</th>
+                <th colSpan="4" className={styles.tableHeaderGroup}>LC</th>
+                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.hoursWorkedCol}`}>Hours Worked by Associate</th>
+                <th rowSpan="2" className={styles.tableHeaderCell}>Actions</th>
+              </tr>
+              <tr>
+                <th className={styles.tableHeaderCell}>8:00</th>
+                <th className={styles.tableHeaderCell}>8:30</th>
+                <th className={styles.tableHeaderCell}>9:00</th>
+                <th className={styles.tableHeaderCell}>LC1</th>
+                <th className={styles.tableHeaderCell}>LC2</th>
+                <th className={styles.tableHeaderCell}>LC3</th>
+                <th className={styles.tableHeaderCell}>LC4</th>
+              </tr>
+            </thead>
+            <tbody>
+              {roster.map((assoc, idx) => (
+                <tr key={idx} className={styles.tableRow}>
+                  <td className={`${styles.tableCell} ${styles.nameInputCell}`}>
+                    <input type="text" value={assoc.name} onChange={(e) => handleNameChange(idx, e.target.value)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.earlyIn8} onChange={(e) => handleCheckboxChange(idx, 'earlyIn8', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.earlyIn830} onChange={(e) => handleCheckboxChange(idx, 'earlyIn830', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.earlyIn9} onChange={(e) => handleCheckboxChange(idx, 'earlyIn9', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.callOut} onChange={(e) => handleCheckboxChange(idx, 'callOut', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.lc1} onChange={(e) => handleCheckboxChange(idx, 'lc1', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.lc2} onChange={(e) => handleCheckboxChange(idx, 'lc2', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.lc3} onChange={(e) => handleCheckboxChange(idx, 'lc3', e.target.checked)} />
+                  </td>
+                  <td className={styles.tableCell}>
+                    <input type="checkbox" checked={assoc.lc4} onChange={(e) => handleCheckboxChange(idx, 'lc4', e.target.checked)} />
+                  </td>
+                  <td className={`${styles.tableCell} ${styles.outputHours}`}>
+                    {/* MODIFIED: Hours are now calculated on the fly during render */}
+                    {calculateHours(assoc).toFixed(2)}
+                  </td>
+                  <td className={styles.tableCell}>
+                    <button onClick={() => removeAssociate(idx)} className={styles.removeAssociateButton}>
+                      Remove
+                    </button>
+                  </td>
+                </tr>
               ))}
-              <td className="border p-2 bg-blue-100 text-center">{assoc.finalHours.toFixed(2)}</td>
-              <td className="border p-2 text-center">
-                <button onClick={() => removeAssociate(idx)} className="px-2 py-1 bg-red-500 text-white rounded">
-                  Remove
-                </button>
-              </td>
-            </tr>
-          ))}
-          <tr>
-            <td colSpan={11} className="text-center p-2">
-              <button onClick={addAssociate} className="px-4 py-2 bg-blue-600 text-white rounded">
-                + Add Associate
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </tbody>
+          </table>
+          <div className={styles.buttonRow}>
+             <button onClick={addAssociate} className={styles.addAssociateButton}>
+               + Add Associate
+            </button>
+          </div>
+        </div>
 
-      {/* Totals summary */}
-      <div className="space-y-1">
-        <p><strong>Total Count:</strong> {totalCount}</p>
-        <p><strong>Associate Extra Hours:</strong> {extraHours.toFixed(2)}</p>
-        <p><strong>Final Total Hours:</strong> {finalTotal.toFixed(2)}</p>
+        <div className={styles.summaryBox}>
+          <h3 className={styles.sectionTitle}>Summary</h3>
+          <div className={styles.summaryItem}>
+            <span>Hours Worked by Associate:</span>
+            <span className={styles.summaryValueHoursWorkedByAssociate}>{hoursWorkedByAssociatesSummary.toFixed(2)}</span>
+          </div>
+          <div className={styles.summaryItem}>
+            <span>Associate Extra Hours:</span>
+            <span className={styles.summaryValueExtraHours}>{associateExtraHoursSummary.toFixed(2)}</span>
+          </div>
+          <div className={styles.summaryItem}>
+            <span>Final Total Hours:</span>
+            <span className={styles.summaryValueFinalTotalHours}>{finalTotalHoursSummary.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.totalCountFooter}>
+        Total Associates with Name: {totalCount}
       </div>
     </div>
   );

@@ -1,52 +1,81 @@
+// components/Tabs.js
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import styles from './Tabs.module.css';
 
-// Tab configuration: label for UI, href for routing
 const tabData = [
   { label: 'Instructions', href: '/instructions' },
   { label: 'Shift Data', href: '/shift-data' },
   { label: 'Daily Roster', href: '/roster' },
   { label: 'Daily Assignments', href: '/shift-assignments' },
-  { label: 'Grocery Heat Map', href: '/grocery-heat-map' }, // correctly linked to your existing route
+  { label: 'Grocery Heat Map', href: '/grocery-heat-map' },
   { label: 'Shift Summary', href: '/shift-summary' },
-  { label: 'Head Count', href: '/headcount' },
+  { label: 'Schedules', href: '/headcount' },
 ];
 
-export default function Tabs() {
+// --- MODIFICATION: Added configs for the new pages with save buttons ---
+const pageSaveConfigs = {
+  '/roster': {
+    propName: 'onSaveRoster',
+    buttonText: 'Save Roster',
+  },
+  '/shift-data': {
+    propName: 'onSaveShiftData',
+    buttonText: 'Save Shift Data',
+  },
+  '/shift-assignments': {
+    propName: 'onSaveAssignments',
+    buttonText: 'Save Assignments',
+  },
+  // New entry for Grocery Heat Map
+  '/grocery-heat-map': {
+    propName: 'onSaveHeatMap',
+    buttonText: 'Save Heat Map',
+  },
+  // New entry for Shift Summary
+  '/shift-summary': {
+    propName: 'onSaveShiftSummary',
+    buttonText: 'Save Shift Summary',
+  },
+};
+
+// The component accepts all potential save props
+export default function Tabs(props) {
   const router = useRouter();
   const [hoveredTab, setHoveredTab] = useState(null);
 
+  // Look up the config for the current page
+  const currentConfig = pageSaveConfigs[router.pathname];
+  const onSave = currentConfig ? props[currentConfig.propName] : null;
+
   return (
-    <nav style={{ borderBottom: '1px solid #ccc', marginBottom: '1rem' }}>
-      <ul style={{ display: 'flex', listStyle: 'none', padding: 0, margin: 0 }}>
+    <nav className={styles.nav}>
+      <ul className={styles.navList}>
         {tabData.map(({ label, href }, idx) => {
           const isActive = router.pathname === href;
-
           return (
-            <li key={href} style={{ marginRight: '1rem' }}>
-              <Link href={href} passHref legacyBehavior>
-                <a>
-                  <button
-                    onMouseEnter={() => setHoveredTab(idx)}
-                    onMouseLeave={() => setHoveredTab(null)}
-                    style={{
-                      backgroundColor: isActive ? '#e3e3e3' : hoveredTab === idx ? '#f5f5f5' : '#fff',
-                      border: 'none',
-                      borderBottom: isActive ? '2px solid #0070f3' : '2px solid transparent',
-                      padding: '0.5rem 1rem',
-                      cursor: 'pointer',
-                      fontWeight: isActive ? 'bold' : 'normal'
-                    }}
-                  >
-                    {label}
-                  </button>
-                </a>
+            <li key={href} className={styles.navItem}>
+              <Link href={href}>
+                <div
+                  className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
+                  onMouseEnter={() => setHoveredTab(idx)}
+                  onMouseLeave={() => setHoveredTab(null)}
+                >
+                  {label}
+                </div>
               </Link>
             </li>
           );
         })}
       </ul>
+
+      {/* A single, dynamic block to render the correct button */}
+      {currentConfig && onSave && (
+        <button onClick={onSave} className={styles.saveRosterButton}>
+          {currentConfig.buttonText}
+        </button>
+      )}
     </nav>
   );
 }

@@ -10,8 +10,8 @@ export default function HeadCountPage() {
         {/* Back Button */}
         <BackButton label="← Back to Previous Page" />
 
-        <h2 className="text-xl font-bold text-blue-700 mb-4">Head Count</h2>
-        <p>This page will display head count breakdowns or summaries.</p>
+        <h2 className="text-xl font-bold text-blue-700 mb-4"></h2>
+        <p>This page will display shedules head count with breakdowns and summaries.</p>
         {/* Add your head count logic or data display here */}
       </div>
     </>

@@ -1,0 +1,76 @@
+/* components/Tabs.module.css */
+
+.nav {
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 1rem;
+  background-color: #f0f0f0;
+  padding: 0.5rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 15px;
+}
+
+.navList {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-grow: 1;
+}
+
+.navItem {
+  margin-right: 1rem;
+}
+
+.tabButton {
+  display: block;
+  border: none;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: #333;
+  font-weight: normal;
+  background-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-bottom 0.2s ease;
+  border-bottom: 2px solid transparent;
+  border-radius: 4px 4px 0 0;
+  white-space: nowrap;
+}
+
+.tabButton:hover {
+  background-color: #e9e9e9;
+  color: #0070f3;
+}
+
+.tabButtonActive {
+  background-color: #e3e3e3;
+  border-bottom: 2px solid #0070f3;
+  font-weight: bold;
+  color: #0070f3;
+}
+
+/* Style for the Save Button in the Tabs component (Updated to Blue) */
+.saveRosterButton {
+  padding: 10px 20px;
+  background-color: #0d47a1; /* CHANGED to Dark Blue */
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+
+  /* Positioning within the flex container */
+  margin-left: auto; /* Pushes the button to the far right */
+  margin-right: 0; /* Remove any extra right margin */
+  position: static;  
+  top: auto;
+  right: auto;
+}
+
+.saveRosterButton:hover {
+  background-color: #1565c0; /* CHANGED to a lighter shade of dark blue */
+}
