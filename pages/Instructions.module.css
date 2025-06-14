@@ -2,34 +2,34 @@
 
 .instructionsContainer {
   padding: 20px;
-  background-color: #f8f9fa; /* Light gray background for the page content */
-  min-height: calc(100vh - 80px); /* Adjust based on your header/footer height */
-  color: #343a40; /* Darker text color */
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 80px);
+  color: #343a40;
 }
 
 .pageTitle {
-  font-size: 2.5em; /* Larger heading */
-  color: #007bff; /* A nice blue color */
+  font-size: 2.5em;
+  color: #007bff;
   margin-bottom: 30px;
   text-align: center;
-  border-bottom: 2px solid #e9ecef; /* Subtle underline */
+  border-bottom: 2px solid #e9ecef;
   padding-bottom: 10px;
 }
 
 .section {
-  background-color: #ffffff; /* White background for each section box */
-  border: 1px solid #dee2e6; /* Light gray border */
-  border-radius: 8px; /* Slightly rounded corners */
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
   padding: 25px;
   margin-bottom: 25px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); /* Soft shadow */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
 }
 
 .sectionTitle {
   font-size: 1.8em;
-  color: #28a745; /* Green for section titles */
+  color: #28a745;
   margin-bottom: 15px;
-  border-bottom: 1px dashed #ced4da; /* Dashed underline */
+  border-bottom: 1px dashed #ced4da;
   padding-bottom: 8px;
 }
 
@@ -40,7 +40,7 @@
 
 .instructionList,
 .troubleshootingList {
-  list-style-type: none; /* Remove default bullet points */
+  list-style-type: none;
   padding-left: 0;
   margin-left: 0;
 }
@@ -48,22 +48,22 @@
 .instructionList li,
 .troubleshootingList li {
   margin-bottom: 10px;
-  padding-left: 25px; /* Indent list items */
-  position: relative; /* For custom bullets */
+  padding-left: 25px;
+  position: relative;
 }
 
 .instructionList li:before {
-  content: "•"; /* Custom bullet point */
-  color: #007bff; /* Blue bullet */
+  content: "•";
+  color: #007bff;
   font-weight: bold;
   display: inline-block;
   width: 1em;
-  margin-left: -1em; /* Pull bullet outside */
+  margin-left: -1em;
 }
 
 .troubleshootingList li:before {
-  content: "!"; /* Custom bullet point */
-  color: #dc3545; /* Red exclamation */
+  content: "!";
+  color: #dc3545;
   font-weight: bold;
   display: inline-block;
   width: 1em;
@@ -71,5 +71,75 @@
 }
 
 .instructionList li strong {
-    color: #0056b3; /* Darker blue for strong text */
+  color: #0056b3;
+}
+
+.imageContainer img {
+  max-width: 55%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Instructions page image scaling */
+.imageContainer img {
+  max-width: 50%;
+  height: auto;
+  display: block;
+  margin: 0 0 0 0; /* Align image to the left */
+}
+
+.imageCaption {
+  font-size: 0.9em;
+  font-style: italic;
+  color: #6c757d;
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* Responsive adjustments for tablets and smaller screens */
+@media (max-width: 768px) {
+  .pageTitle {
+    font-size: 1.8em;
+  }
+
+  .section {
+    padding: 15px;
+  }
+
+  .sectionTitle {
+    font-size: 1.4em;
+  }
+
+  .section p {
+    font-size: 0.95em;
+  }
+
+  .imageContainer {
+    width: 100%;
+  }
+}
+
+/* Responsive adjustments for phones */
+@media (max-width: 480px) {
+  .pageTitle {
+    font-size: 1.5em;
+  }
+
+  .sectionTitle {
+    font-size: 1.2em;
+  }
+
+  .section {
+    padding: 10px;
+  }
+
+  .instructionList li,
+  .troubleshootingList li {
+    padding-left: 20px;
+  }
+
+  .imageCaption {
+    font-size: 0.8em;
+  }
 }

@@ -126,11 +126,11 @@ export default function RosterPage() {
             <thead>
               {/* Table headers remain the same */}
               <tr>
-                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associate</th>
+                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associates</th>
                 <th colSpan="3" className={styles.tableHeaderGroup}>Early In</th>
                 <th rowSpan="2" className={styles.tableHeaderCell}>Call Out / Non-Stocking Hours</th>
-                <th colSpan="4" className={styles.tableHeaderGroup}>LC</th>
-                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.hoursWorkedCol}`}>Hours Worked by Associate</th>
+                <th colSpan="4" className={styles.tableHeaderGroup}>Learning Curves</th>
+                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.hoursWorkedCol}`}>Hours Worked by Associates</th>
                 <th rowSpan="2" className={styles.tableHeaderCell}>Actions</th>
               </tr>
               <tr>

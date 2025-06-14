@@ -1,7 +1,6 @@
-// pages/api/app-data.js
 import { CosmosClient } from "@azure/cosmos";
 
-// --- Cosmos DB Configuration ---
+// --- Configuration ---
 const endpoint = process.env.COSMOS_DB_ENDPOINT;
 const key = process.env.COSMOS_DB_KEY;
 const databaseId = process.env.COSMOS_DB_DATABASE_ID;
@@ -10,123 +9,156 @@ const containerIdRoster = "roster";
 const containerIdShiftData = "shiftData";
 const containerIdAssignments = "shiftAssignments";
 const containerIdShiftSummaries = "shift_summaries";
+const containerIdHeatMap = "heat_map_data";
+const containerIdSchedules = "schedules";
 
-const allDepartments = [
-  'Foods', 'Liquids', 'Candy', 'Wine', 'Dairy', '97 Wall', 'Frozen', 'Infants',
-  'Paper', 'Chem', 'Pets', 'OTC', 'HBA', 'Beauty',
-  'Stationary', 'Crafts', 'Celebration', 'Home Decor', 'Bath & Shower',
-  'Bedding', 'Closet Organization', 'Auto', 'Hardware', 'Motor Oil', 'Paint',
-  'Sporting', 'Kitchen & Dining', 'Furniture & Luggage', 'Toys',
-  'L&G', 'Seasonal', 'Apparel',
-];
-
-// --- Default Data Structures (for resetting) ---
-const defaultShiftData = {
-    cph: Object.fromEntries(allDepartments.map(d => [d, 70])),
-    bcph: Object.fromEntries(allDepartments.map(d => [d, 70])),
-    workloadData: Object.fromEntries(allDepartments.map(d => [d, { cases: 0, breakCases: 0, hours: 0 }])),
-    totalAssociateHours: 0,
-    totalWorkLoadHours: 0,
-    associateHoursToWorkLoad: 0,
-    categoryBreakdown: { FoodAndConsumables: { hours: 0, suggestedStaffing: 0 }, GeneralMerchandise: { hours: 0, suggestedStaffing: 0 } }
-};
+// --- Default Data Structures ---
+const defaultShiftData = {};
 const defaultRoster = { data: [] };
-const defaultAssignments = { data: [] };
-const defaultShiftSummary = {
-    metrics: { hoursPVA: '', callOutPercent: '', totalVolume: '', ulearnsCompleted: '' },
-    notes: { wins: '', opportunities: '', barriers: '', otherNotes: '' },
-    selectedDepartmentsNotWorked: []
+const defaultAssignments = { assignments: [] };
+const defaultShiftSummary = {};
+const defaultHeatMapData = { aisleData: [], groupAssignments: {} };
+const defaultScheduleData = {
+  monday: [], tuesday: [], wednesday: [], thursday: [],
+  friday: [], saturday: [], sunday: []
 };
 
-
-// --- Cosmos DB Client Initialization ---
+// --- Cosmos Client Initialization ---
 let cosmosClient = null;
 let useCosmosDb = false;
+
 if (endpoint && key && databaseId) {
-    try {
-        cosmosClient = new CosmosClient({ endpoint, key });
-        useCosmosDb = true;
-    } catch (error) {
-        console.error("Backend API: Failed to initialize Cosmos DB client.", error.message);
-        useCosmosDb = false;
-    }
+  try {
+    cosmosClient = new CosmosClient({ endpoint, key });
+    useCosmosDb = true;
+  } catch (error) {
+    console.error("Backend API: Failed to initialize Cosmos DB client.", error.message);
+  }
 }
 
-// --- Main API Handler ---
 export default async function handler(req, res) {
-    if (!useCosmosDb) {
-        res.status(500).json({ message: "Database not connected." });
-        return;
-    }
+  if (!useCosmosDb) {
+    return res.status(500).json({ message: "Database not connected." });
+  }
 
-    const rosterContainer = cosmosClient.database(databaseId).container(containerIdRoster);
-    const shiftDataContainer = cosmosClient.database(databaseId).container(containerIdShiftData);
-    const assignmentsContainer = cosmosClient.database(databaseId).container(containerIdAssignments);
-    const shiftSummariesContainer = cosmosClient.database(databaseId).container(containerIdShiftSummaries);
+  const getContainer = (id) => cosmosClient.database(databaseId).container(id);
+  const containers = {
+    roster: getContainer(containerIdRoster),
+    shiftData: getContainer(containerIdShiftData),
+    assignments: getContainer(containerIdAssignments),
+    summaries: getContainer(containerIdShiftSummaries),
+    heatMap: getContainer(containerIdHeatMap),
+    schedules: getContainer(containerIdSchedules)
+  };
 
-    if (req.method === 'GET') {
-        try {
-            const { resource: rosterDoc } = await rosterContainer.item('currentRoster', 'currentRoster').read();
-            const { resource: shiftDataDoc } = await shiftDataContainer.item('currentShiftData', 'currentShiftData').read();
-            const { resource: assignmentsDoc } = await assignmentsContainer.item('currentAssignments', 'currentAssignments').read();
-            const { resource: shiftSummaryDoc } = await shiftSummariesContainer.item('currentShiftSummary', 'currentShiftSummary').read();
-            res.status(200).json({
-                roster: rosterDoc.data,
-                shiftData: shiftDataDoc,
-                shiftAssignments: assignmentsDoc.data,
-                shiftSummary: shiftSummaryDoc,
-            });
-        } catch (error) {
-            res.status(500).json({ message: "Failed to fetch app data from DB.", error: error.message });
-        }
-    } else if (req.method === 'POST') {
-        const { type, data } = req.body;
-        try {
-            switch (type) {
-                // --- NEW: Case for resetting all data ---
-                case 'reset_all_data':
-                    await Promise.all([
-                        shiftDataContainer.items.upsert({ id: 'currentShiftData', ...defaultShiftData }),
-                        rosterContainer.items.upsert({ id: 'currentRoster', ...defaultRoster }),
-                        assignmentsContainer.items.upsert({ id: 'currentAssignments', ...defaultAssignments }),
-                        shiftSummariesContainer.items.upsert({ id: 'currentShiftSummary', ...defaultShiftSummary })
-                    ]);
-                    res.status(200).json({ message: 'All shift data has been reset successfully.' });
-                    break;
-                
-                // --- Existing cases ---
-                case 'shiftData':
-                    const { resource: existingShiftData } = await shiftDataContainer.item('currentShiftData', 'currentShiftData').read();
-                    const shiftDataToUpsert = { ...existingShiftData, ...data, id: 'currentShiftData' };
-                    await shiftDataContainer.items.upsert(shiftDataToUpsert);
-                    res.status(200).json({ message: 'Shift Data updated successfully.' });
-                    break;
-                case 'roster':
-                    await rosterContainer.items.upsert({ id: 'currentRoster', data: data.roster });
-                     // Also update total hours in shiftData
-                    const { resource: currentShiftDataForRoster } = await shiftDataContainer.item('currentShiftData', 'currentShiftData').read();
-                    await shiftDataContainer.items.upsert({ ...currentShiftDataForRoster, id: 'currentShiftData', totalAssociateHours: data.finalTotalHoursSummary });
-                    res.status(200).json({ message: 'Roster updated successfully.' });
-                    break;
-                case 'shiftAssignments':
-                    await assignmentsContainer.items.upsert({ id: 'currentAssignments', data: data.assignments });
-                    res.status(200).json({ message: 'Assignments updated successfully.' });
-                    break;
-                case 'shiftSummary':
-                     const { resource: existingSummary } = await shiftSummariesContainer.item('currentShiftSummary', 'currentShiftSummary').read();
-                     const summaryToUpsert = { ...existingSummary, ...data, id: 'currentShiftSummary' };
-                    await shiftSummariesContainer.items.upsert(summaryToUpsert);
-                    res.status(200).json({ message: 'Shift Summary updated successfully.' });
-                    break;
-                default:
-                    res.status(400).json({ message: 'Invalid data type provided.' });
-            }
-        } catch (error) {
-            console.error(`[API] CRITICAL ERROR saving '${type}' data:`, error);
-            res.status(500).json({ message: `Failed to save ${type} data to DB.`, error: error.message });
-        }
-    } else {
-        res.setHeader('Allow', ['POST', 'GET']);
-        res.status(405).end(`Method ${req.method} Not Allowed`);
+  const ensureDoc = async (container, docId, defaultData) => {
+    try {
+      const { resource } = await container.item(docId, docId).read();
+      return resource;
+    } catch (error) {
+      if (error.code === 404) {
+        const { resource } = await container.items.upsert({ id: docId, ...defaultData });
+        return resource;
+      }
+      throw error;
     }
+  };
+
+  if (req.method === 'GET') {
+    try {
+      const [
+        rosterDoc,
+        shiftDataDoc,
+        assignmentsDoc,
+        shiftSummaryDoc,
+        heatMapDoc,
+        scheduleDoc
+      ] = await Promise.all([
+        ensureDoc(containers.roster, 'currentRoster', defaultRoster),
+        ensureDoc(containers.shiftData, 'currentShiftData', defaultShiftData),
+        ensureDoc(containers.assignments, 'currentAssignments', defaultAssignments),
+        ensureDoc(containers.summaries, 'currentShiftSummary', defaultShiftSummary),
+        ensureDoc(containers.heatMap, 'currentHeatMap', defaultHeatMapData),
+        ensureDoc(containers.schedules, 'weeklyTemplate', defaultScheduleData)
+      ]);
+
+      return res.status(200).json({
+        roster: rosterDoc.data,
+        shiftData: shiftDataDoc,
+        shiftAssignments: assignmentsDoc.assignments || [],
+        shiftSummary: shiftSummaryDoc,
+        heatMapData: heatMapDoc,
+        scheduleData: scheduleDoc
+      });
+    } catch (error) {
+      console.error("Backend API GET error:", error.message);
+      return res.status(500).json({ message: "Failed to fetch app data.", error: error.message });
+    }
+  }
+
+  if (req.method === 'POST') {
+    const { type, data } = req.body;
+    try {
+      switch (type) {
+        case 'schedule':
+          await containers.schedules.items.upsert({ id: 'weeklyTemplate', ...data });
+          return res.status(200).json({ message: 'Schedule template saved.' });
+
+        case 'roster':
+          await containers.roster.items.upsert({ id: 'currentRoster', data: data.roster });
+          const { resource: existingShift } = await containers.shiftData
+            .item('currentShiftData', 'currentShiftData')
+            .read();
+          await containers.shiftData.items.upsert({
+            ...existingShift,
+            id: 'currentShiftData',
+            totalAssociateHours: data.finalTotalHoursSummary
+          });
+          return res.status(200).json({ message: 'Roster updated successfully.' });
+
+        case 'reset_all_data':
+          await Promise.all([
+            containers.roster.items.upsert({ id: 'currentRoster', ...defaultRoster }),
+            containers.shiftData.items.upsert({ id: 'currentShiftData', ...defaultShiftData }),
+            containers.assignments.items.upsert({ id: 'currentAssignments', ...defaultAssignments }),
+            containers.summaries.items.upsert({ id: 'currentShiftSummary', ...defaultShiftSummary }),
+            containers.heatMap.items.upsert({ id: 'currentHeatMap', ...defaultHeatMapData })
+            // schedules intentionally preserved
+          ]);
+          return res.status(200).json({ message: 'All data reset to defaults (except schedules).' });
+
+        default: {
+          const containerMap = {
+            shiftData: containers.shiftData,
+            shiftAssignments: containers.assignments,
+            shiftSummary: containers.summaries,
+            heatMapData: containers.heatMap
+          };
+
+          const docIdMap = {
+            shiftData: 'currentShiftData',
+            shiftAssignments: 'currentAssignments',
+            shiftSummary: 'currentShiftSummary',
+            heatMapData: 'currentHeatMap'
+          };
+
+          const containerToUpdate = containerMap[type];
+          if (containerToUpdate) {
+            const docId = docIdMap[type];
+            const { resource: existingDoc } = await containerToUpdate.item(docId, docId).read();
+            await containerToUpdate.items.upsert({ ...existingDoc, ...data, id: docId });
+            return res.status(200).json({ message: `${type} data updated.` });
+          }
+
+          return res.status(400).json({ message: 'Invalid data type.' });
+        }
+      }
+    } catch (error) {
+      console.error(`[API] Error saving '${type}':`, error.message);
+      return res.status(500).json({ message: `Failed to save ${type} data.`, error: error.message });
+    }
+  }
+
+  res.setHeader('Allow', ['GET', 'POST']);
+  return res.status(405).end(`Method ${req.method} Not Allowed`);
 }

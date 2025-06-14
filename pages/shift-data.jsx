@@ -169,7 +169,7 @@ export default function ShiftDataPage() {
           </div>
 
           <div className={styles.cphColumn}>
-            <h3 className={styles.sectionTitle}>BCPH (Break-Pack Cases Per Hour)</h3>
+            <h3 className={styles.sectionTitle}>BCPH (Breakpack Cases Per Hour)</h3>
             <div className={styles.gridCols2Gap2}>
               {allDepartments.map((dep, idx) => (
                 <div key={`bcph-${dep}`} className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd}`}>
@@ -188,8 +188,8 @@ export default function ShiftDataPage() {
 
       <div className={`${styles.gridCols3Gap4}`}>
         <div className={`${styles.displayBlue} ${styles.tableCell}`}><label className={styles.labelSmall}>Total Associate Hours</label><div className={`${styles.textRight} font-bold`}>{formatNumber(totalAssociateHours)}</div></div>
-        <div className={`${styles.displayBlue} ${styles.tableCell}`}><label className={styles.labelSmall}>Total Work Load Hours</label><div className={`${styles.textRight} font-bold`}>{formatNumber(totalWorkLoadHours)}</div></div>
-        <div className={`${styles.displayBlue} ${styles.tableCell}`}><label className={styles.labelSmall}>Associate Hours to Work Load</label><div className={`${styles.textRight} font-bold`}>{formatNumber(associateHoursToWorkLoad)}</div></div>
+        <div className={`${styles.displayBlue} ${styles.tableCell}`}><label className={styles.labelSmall}>Total Workload Hours</label><div className={`${styles.textRight} font-bold`}>{formatNumber(totalWorkLoadHours)}</div></div>
+        <div className={`${styles.displayBlue} ${styles.tableCell}`}><label className={styles.labelSmall}>Associate Hours to Workload</label><div className={`${styles.textRight} font-bold`}>{formatNumber(associateHoursToWorkLoad)}</div></div>
       </div>
 
       <div className={styles.mainContentGrid}>

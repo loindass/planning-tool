@@ -1,0 +1,193 @@
+/* Schedules.module.css */
+
+/* --- General Layout and Container Styles --- */
+.container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto; /* Centers the container on the page */
+}
+
+/* Styles for the main header section (if reactivated) */
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* Styles for the main page title (if reactivated) */
+.title {
+    font-size: 2.5em; /* Larger font size */
+    color: #333;      /* Dark grey color */
+    margin-top: 0;
+    /* font-weight: bold; */ /* Removed/commented out to remove bolding */
+}
+
+/* Styles for each individual team's schedule section */
+.teamSection {
+    background-color: #f9f9f9; /* Light grey background */
+    border: 1px solid #e0e0e0; /* Light grey border */
+    border-radius: 8px;        /* Rounded corners */
+    padding: 20px;
+    margin-bottom: 30px;       /* Space between team sections */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Subtle shadow */
+}
+
+/* Styles for the team-specific schedule table heading (if reactivated) */
+.sectionTitle {
+    font-size: 1.5em;
+    margin-top: 0;    /* Adjust margin for positioning */
+    margin-bottom: 15px;
+    color: #555;
+    /* font-weight: bold; */ /* Removed/commented out to remove bolding */
+}
+
+/* --- Table Specific Styles --- */
+.tableWrapper {
+    overflow-x: auto; /* Horizontal scroll on small screens */
+}
+
+.scheduleTable {
+    width: 100%;               /* Full width of its container */
+    border-collapse: collapse; /* Collapse borders into single lines */
+    margin-bottom: 20px;       /* Space below the table */
+    font-size: 0.9em;          /* Slightly smaller font */
+}
+
+/* Header and data cells */
+.scheduleTable th,
+.scheduleTable td {
+    border: 1px solid #ddd; /* Light grey cell borders */
+    padding: 10px;
+    text-align: center;     /* Center text by default */
+}
+
+/* Header cells only */
+.scheduleTable th {
+    background-color: #eaf1f8; /* Light blue-grey */
+    font-weight: normal;       /* Not bold */
+    color: #333;
+}
+
+/* Data cells only */
+.scheduleTable td {
+    background-color: #fff; /* White */
+}
+
+/* Associate column */
+.associateColumn {
+    text-align: left;
+    width: 150px;   /* Fixed width */
+    min-width: 120px;
+}
+
+/* Actions column */
+.actionCell {
+    width: 80px;
+    min-width: 70px;
+}
+
+/* Row for “Add” / “Load Roster” buttons */
+.buttonRow {
+    text-align: left;
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+
+/* --- Button Styles (General) --- */
+.removeButton,
+.addButton,
+.loadButton,
+.lockButton {
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85em;
+    border: none;
+    transition: background-color 0.2s ease;
+}
+
+/* Remove button */
+.removeButton {
+    background-color: #ff6347; /* Tomato red */
+    color: white;
+}
+.removeButton:hover {
+    background-color: #e55338;
+}
+
+/* Add button */
+.addButton {
+    background-color: #4CAF50; /* Green */
+    color: white;
+}
+.addButton:hover {
+    background-color: #45a049;
+}
+
+/* Load Roster button */
+.loadButton {
+    background-color: #007bff; /* Bootstrap blue */
+    color: white;
+}
+.loadButton:hover {
+    background-color: #0056b3;
+}
+
+/* --- Lock Button Specific Styles --- */
+.lockButtonCell {
+    text-align: right;
+    vertical-align: middle;
+    padding-right: 10px;
+    white-space: nowrap;
+}
+
+.lockButton {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f0f0f0;
+    cursor: pointer;
+    font-size: 0.9em;
+    min-width: 80px;
+}
+.lockButton:hover {
+    background-color: #e0e0e0;
+}
+
+/* Locked state */
+.lockButton.locked {
+    background-color: #dc3545; /* Red */
+    color: white;
+    border-color: #c82333;
+}
+.lockButton.locked:hover {
+    background-color: #c82333;
+}
+
+/* --- Disabled Elements Styles (Global, scoped under .container) --- */
+.container :global(input:disabled),
+.container :global(button:disabled) {
+    cursor: not-allowed; /* No-entry cursor */
+    opacity: 0.6;        /* Faded look */
+}
+
+/* --- Chart Container Styles --- */
+.chartContainer {
+    padding: 20px;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-top: 20px;
+    height: 300px; /* Fixed height */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- Separator between sections --- */
+.sectionSeparator {
+    border: 0;
+    height: 1px;
+    background-color: #eee;
+    margin: 40px 0;
+}
