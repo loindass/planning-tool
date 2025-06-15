@@ -1,154 +1,155 @@
 /* pages/GroceryHeatMap.module.css */
 
 .container {
-  padding: 16px;
-  background-color: white;
-  font-family: Arial, sans-serif;
-  color: #212529;
+    padding: 16px;
+    /* REMOVED: The font-family rule below was removed. */
+    /* font-family: Arial, sans-serif; */
+    /* By removing this, the page avoids setting a conflicting font style, */
+    /* allowing the Tabs component to control its own appearance consistently. */
+    color: #212529;
+    max-width: 1200px;
+    margin: 0 auto 0 5%;
 }
 
 .title {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 16px;
-  color: #1c64f2; /* Blue header like other pages */
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: #1c64f2;
 }
 
 .tableWrapper {
-  overflow-x: auto;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 10px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  max-width: 1200px;
-  margin: 0 auto 0 5%; /* Shifted table left by reducing right margin */
+    overflow-x: auto;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .heatMapTable {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: center;
-  font-size: 0.8rem; /* Scaled down font */
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.8rem;
 }
 
 .heatMapTable th,
 .heatMapTable td {
-  border: 1px solid #ccc;
-  padding: 6px;
-  vertical-align: middle;
-  white-space: nowrap;
+    border: 1px solid #ccc;
+    padding: 6px;
+    vertical-align: middle;
+    white-space: nowrap;
 }
 
 .heatMapTable th {
-  background-color: #bfdbfe;
-  font-weight: bold;
+    background-color: #bfdbfe;
+    font-weight: bold;
 }
 
 .aisleCell {
-  padding: 6px;
-  text-align: left;
-  width: 70px;
+    padding: 6px;
+    text-align: left;
+    width: 70px;
 }
 
 .caseTotalsCell {
-  width: 70px;
+    width: 70px;
 }
 
 .caseTotalsCell input {
-  width: 100%;
-  text-align: center;
-  border: none;
-  background-color: #fef3c7;
-  padding: 6px;
-  box-sizing: border-box;
+    width: 100%;
+    text-align: center;
+    border: none;
+    background-color: #fef3c7;
+    padding: 6px;
+    box-sizing: border-box;
 }
 
 .caseTotalsCell input:focus {
-  outline: 2px solid #3b82f6;
+    outline: 2px solid #3b82f6;
 }
 
 .outputCell {
-  font-weight: bold;
-  padding: 6px;
-  background-color: #dbeafe;
+    font-weight: bold;
+    padding: 6px;
+    background-color: #dbeafe;
 }
 
 .combinedTotalsCell {
-  background-color: #dbeafe;
-  width: 110px;
+    background-color: #dbeafe;
+    width: 110px;
 }
 
 .totalHoursCell {
-  background-color: #bfdbfe;
-  width: 110px;
+    background-color: #bfdbfe;
+    width: 110px;
 }
 
 .assignmentCell {
-  width: 120px;
+    width: 120px;
 }
 
 .assignmentCell select {
-  width: 100%;
-  height: 100%;
-  border: none;
-  background-color: #fef3c7;
-  padding: 6px;
-  box-sizing: border-box;
-  font-size: 0.85rem;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: #fef3c7;
+    padding: 6px;
+    box-sizing: border-box;
+    font-size: 0.85rem;
 }
 
 .tableRow:nth-child(even) {
-  background-color: #f9fafb;
+    background-color: #f9fafb;
 }
 
 .totalsRow td {
-  font-weight: bold;
-  background-color: #e0e0e0;
-  padding: 6px;
+    font-weight: bold;
+    background-color: #e0e0e0;
+    padding: 6px;
 }
 
 .groupStartRow td {
-  border-top: 3px solid #6b7280;
+    border-top: 3px solid #6b7280;
 }
 
-/* Instructions page image scaling */
 .imageContainer img {
-  max-width: 30%; /* Reduced from 40% to 30% for better mobile fit */
-  height: auto;
-  display: block;
-  margin: 0 auto 12px 0; /* Align image to the left with bottom space */
+    max-width: 30%;
+    height: auto;
+    display: block;
+    margin: 0 auto 12px 0;
 }
 
 .imageCaption {
-  font-size: 0.85rem;
-  text-align: center;
-  color: #6c757d;
-  margin-top: 6px;
+    font-size: 0.85rem;
+    text-align: center;
+    color: #6c757d;
+    margin-top: 6px;
 }
 
-/* Responsive adjustments for mobile */
 @media (max-width: 768px) {
-  .tableWrapper {
-    margin: 0 auto;
-    padding: 8px;
-  }
-
-  .heatMapTable {
-    font-size: 0.75rem;
-  }
-
-  .imageContainer img {
-    max-width: 60%;
-  }
+    .container {
+        margin: 0 auto;
+        padding: 8px;
+    }
+    .tableWrapper {
+        margin: 0 auto;
+        padding: 8px;
+    }
+    .heatMapTable {
+        font-size: 0.75rem;
+    }
+    .imageContainer img {
+        max-width: 60%;
+    }
 }
 
 @media (max-width: 480px) {
-  .heatMapTable {
-    font-size: 0.7rem;
-  }
-
-  .imageContainer img {
-    max-width: 80%;
-  }
+    .heatMapTable {
+        font-size: 0.7rem;
+    }
+    .imageContainer img {
+        max-width: 80%;
+    }
 }

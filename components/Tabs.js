@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { useRouter } from 'next/router';
+// components/Tabs.jsx
+import React, { useState } from 'react'; // useEffect is not directly used in this snippet, but common
 import Link from 'next/link';
-import styles from './Tabs.module.css';
+import { useRouter } from 'next/router';
+import styles from './Tabs.module.css'; // Assuming you have a Tabs.module.css for its styles
 
 const tabData = [
   { label: 'Instructions', href: '/instructions' },
@@ -15,7 +16,11 @@ const tabData = [
 
 const pageSaveConfigs = {
   '/roster': { propName: 'onSaveRoster', buttonText: 'Save Roster' },
-  '/shift-data': { propName: 'onSaveShiftData', buttonText: 'Save Shift Data' },
+  '/shift-data': {
+    propName: 'onSaveShiftData',
+    buttonText: 'Save Shift Data',
+    resetProp: 'onResetShiftData' // This tells Tabs to look for onResetShiftData prop
+  },
   '/shift-assignments': { propName: 'onSaveAssignments', buttonText: 'Save Assignments' },
   '/grocery-heat-map': { propName: 'onSaveHeatMap', buttonText: 'Save Heat Map' },
   '/schedules': { propName: 'onSaveSchedule', buttonText: 'Save Template' },
@@ -24,11 +29,12 @@ const pageSaveConfigs = {
 
 export default function Tabs(props) {
   const router = useRouter();
-  const [hoveredTab, setHoveredTab] = useState(null);
+  const [hoveredTab, setHoveredTab] = useState(null); // Keep if you use it for hover effects
 
   const currentConfig = pageSaveConfigs[router.pathname];
   const onSave = currentConfig ? props[currentConfig.propName] : null;
   const buttonText = currentConfig?.buttonText || 'Save';
+  const onReset = currentConfig?.resetProp ? props[currentConfig.resetProp] : null; // Get the reset prop
 
   return (
     <nav className={styles.nav}>
@@ -51,10 +57,23 @@ export default function Tabs(props) {
         })}
       </ul>
 
-      {onSave && (
-        <button onClick={onSave} className={styles.saveRosterButton}>
-          {buttonText}
-        </button>
+      {(onSave || onReset) && ( // Only show the div if there's a save or reset button to display
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {onSave && (
+            <button onClick={onSave} className={styles.saveRosterButton}>
+              {buttonText}
+            </button>
+          )}
+          {onReset && ( // Conditionally render the Reset button
+            <button
+              onClick={onReset}
+              className={styles.saveRosterButton} // Reusing button style
+              style={{ backgroundColor: '#c62828' }} // Specific style for reset button
+            >
+              Reset
+            </button>
+          )}
+        </div>
       )}
     </nav>
   );

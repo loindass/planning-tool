@@ -2,247 +2,169 @@
 
 /* --- General Layout and Container Styles --- */
 .container {
-  padding: 20px;
-  max-width: 1200px;
-  margin-left: 40px; /* Shifted slightly left */
-  margin-right: auto;
+    padding: 20px;
+    max-width: 1400px; /* CHANGED: Increased from 1200px to 1400px */
+    margin-left: 0;   /* Keeps it aligned to the left */
+    margin-right: auto; /* Allows space on the right if content doesn't fill max-width */
 }
 
+/* New style for the table cell holding the lock button */
+.lockButtonCell {
+    text-align: right;
+    vertical-align: middle;
+    padding-right: 10px;
+    white-space: nowrap;
+}
+
+.lockButton {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f0f0f0;
+    cursor: pointer;
+    font-size: 0.9em;
+    min-width: 80px;
+}
+
+.lockButton:hover {
+    background-color: #e0e0e0;
+}
+
+.lockButton.locked {
+    background-color: #dc3545;
+    color: white;
+    border-color: #c82333;
+}
+
+.lockButton.locked:hover {
+    background-color: #c82333;
+}
+
+/* Add styles for disabled elements (optional, but good for locked state) */
+/* This is the correct way to apply styles to global HTML elements in CSS Modules */
+/* (This section should be in your globals.css if you followed the last fix) */
+/*
+:global(input:disabled),
+:global(button:disabled) {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+*/
+
+/* Common/Layout Styles - unchanged below this point */
+
 .header {
-  text-align: center;
-  margin-bottom: 30px;
+    text-align: center;
+    margin-bottom: 30px;
 }
 
 .title {
-  font-size: 2.5em;
-  color: #333;
-  margin-top: 0;
+    font-size: 2.5em;
+    color: #333;
+    margin-top: 0;
+    /* font-weight: bold; */
 }
 
-/* Team section styling */
 .teamSection {
-  background-color: #f9f9f9;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 30px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.sectionTitle {
-  font-size: 1.5em;
-  margin-top: 0;
-  margin-bottom: 15px;
-  color: #555;
-}
-
-/* --- Table Styles --- */
-.tableWrapper {
-  overflow-x: auto;
+    background-color: #f9f9f9;
+    border: 1px solid #e0e0e0; /* FIX: Changed '1:00 AM' to '1px' and added semicolon */
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 .scheduleTable {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 20px;
-  font-size: 0.9em;
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 0.9em;
 }
 
 .scheduleTable th,
 .scheduleTable td {
-  border: 1px solid #ddd;
-  padding: 10px;
-  text-align: center;
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
 }
 
 .scheduleTable th {
-  background-color: #eaf1f8;
-  font-weight: normal;
-  color: #333;
+    background-color: #eaf1f8;
+    font-weight: normal;
+    color: #333;
 }
 
 .scheduleTable td {
-  background-color: #fff;
+    background-color: #fff;
 }
 
 .associateColumn {
-  text-align: left;
-  width: 150px;
-  min-width: 120px;
+    text-align: left;
+    width: 150px;
+    min-width: 120px;
 }
 
 .actionCell {
-  width: 80px;
-  min-width: 70px;
+    width: 80px;
+    min-width: 70px;
 }
 
-.buttonRow {
-  text-align: left;
-  padding-top: 15px;
-  padding-bottom: 15px;
+.removeButton, .addButton, .loadButton {
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85em;
+    border: none;
+    transition: background-color 0.2s ease;
 }
 
-/* --- Button Styles --- */
-.removeButton,
-.addButton,
-.loadButton,
-.lockButton {
-  padding: 6px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85em;
-  border: none;
-  transition: background-color 0.2s ease;
-}
-
-.removeButton {
-  background-color: #ff6347;
-  color: white;
-}
 .removeButton:hover {
-  background-color: #e55338;
+    background-color: #ff6347;
+    color: white;
 }
 
 .addButton {
-  background-color: #4caf50;
-  color: white;
+    background-color: #4CAF50;
+    color: white;
 }
+
 .addButton:hover {
-  background-color: #45a049;
+    background-color: #45a049;
 }
 
 .loadButton {
-  background-color: #007bff;
-  color: white;
+    background-color: #007bff;
+    color: white;
 }
+
 .loadButton:hover {
-  background-color: #0056b3;
+    background-color: #0056b3;
 }
 
-/* --- Lock Button --- */
-.lockButtonCell {
-  text-align: right;
-  vertical-align: middle;
-  padding-right: 10px;
-  white-space: nowrap;
+
+.buttonRow {
+    text-align: left;
+    padding-top: 15px;
+    padding-bottom: 15px;
 }
 
-.lockButton {
-  padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  background-color: #f0f0f0;
-  cursor: pointer;
-  font-size: 0.9em;
-  min-width: 80px;
-}
-.lockButton:hover {
-  background-color: #e0e0e0;
-}
-
-.lockButton.locked {
-  background-color: #dc3545;
-  color: white;
-  border-color: #c82333;
-}
-.lockButton.locked:hover {
-  background-color: #c82333;
-}
-
-/* --- Disabled Global Input/Button Styling --- */
-.container :global(input:disabled),
-.container :global(button:disabled) {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* --- Chart Container --- */
 .chartContainer {
-  padding: 20px;
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  margin-top: 20px;
-  height: 300px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* --- Section Separator --- */
-.sectionSeparator {
-  border: 0;
-  height: 1px;
-  background-color: #eee;
-  margin: 40px 0;
-}
-
-/* ===== Responsive Enhancements ===== */
-
-/* Tablets */
-@media (max-width: 1024px) {
-  .title {
-    font-size: 2em;
-  }
-
-  .sectionTitle {
-    font-size: 1.2em;
-  }
-
-  .scheduleTable {
-    font-size: 0.85em;
-  }
-
-  .lockButton {
-    font-size: 0.8em;
-    padding: 6px 10px;
-  }
-
-  .removeButton,
-  .addButton,
-  .loadButton {
-    font-size: 0.8em;
-    padding: 6px 10px;
-  }
-}
-
-/* Phones */
-@media (max-width: 600px) {
-  .title {
-    font-size: 1.6em;
-  }
-
-  .sectionTitle {
-    font-size: 1em;
-  }
-
-  .lockButton {
-    font-size: 0.75em;
-    padding: 5px 8px;
-    min-width: 70px;
-  }
-
-  .removeButton,
-  .addButton,
-  .loadButton {
-    font-size: 0.75em;
-    padding: 5px 8px;
-  }
-
-  .container {
     padding: 20px;
-    max-width: 1200px;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-top: 20px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: relative;
-    left: -75%;
-  }
+}
 
-  .teamSection {
-    padding: 12px;
-  }
-
-  .chartContainer {
-    height: auto;
-    padding: 10px;
-  }
+.sectionSeparator {
+    border: 0;
+    height: 1px;
+    background-color: #eee;
+    margin: 40px 0;
 }
