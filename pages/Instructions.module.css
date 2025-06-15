@@ -74,19 +74,12 @@
   color: #0056b3;
 }
 
+/* Scalable, left-aligned images */
 .imageContainer img {
-  max-width: 55%;
+  max-width: 40%;
   height: auto;
   display: block;
-  margin: 0 auto;
-}
-
-/* Instructions page image scaling */
-.imageContainer img {
-  max-width: 50%;
-  height: auto;
-  display: block;
-  margin: 0 0 0 0; /* Align image to the left */
+  margin: 0 0 12px 0; /* Aligned left with bottom spacing */
 }
 
 .imageCaption {
@@ -97,7 +90,7 @@
   margin-top: 8px;
 }
 
-/* Responsive adjustments for tablets and smaller screens */
+/* Responsive adjustments for tablets */
 @media (max-width: 768px) {
   .pageTitle {
     font-size: 1.8em;
@@ -115,8 +108,10 @@
     font-size: 0.95em;
   }
 
-  .imageContainer {
-    width: 100%;
+  .imageContainer img {
+    max-width: 60%;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 
@@ -141,5 +136,9 @@
 
   .imageCaption {
     font-size: 0.8em;
+  }
+
+  .imageContainer img {
+    max-width: 85%;
   }
 }

@@ -12,7 +12,7 @@
   font-size: 20px;
   font-weight: bold;
   margin-bottom: 16px;
-  color: #0d47a1; /* Dark Blue */
+  color: #0d47a1;
 }
 
 .mainLayoutGrid {
@@ -22,15 +22,15 @@
   margin-bottom: 20px;
 }
 
-.columnLeft, .columnRight {
+.columnLeft,
+.columnRight {
   /* No specific styles needed */
 }
 
-/* Updated container box styles */
 .infoBox {
-  background-color: #e3f2fd; /* Light Blue */
+  background-color: #e3f2fd;
   padding: 15px;
-  border: 1px solid #bbdefb; /* Slightly darker blue border */
+  border: 1px solid #bbdefb;
   border-radius: 4px;
   margin-bottom: 1rem;
 }
@@ -50,16 +50,20 @@
   font-weight: bold;
   text-align: right;
   border-radius: 3px;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-.gapNegative { color: red; }
-.gapPositive { color: green; }
+.gapNegative {
+  color: red;
+}
 
-/* Departments Not Worked specific styling */
+.gapPositive {
+  color: green;
+}
+
 .departmentsListContainer {
-  border: 1px solid #90caf9; /* Medium Blue */
-  background-color: #e3f2fd; /* Light Blue */
+  border: 1px solid #90caf9;
+  background-color: #e3f2fd;
   min-height: 50px;
   padding: 8px;
   margin-top: 8px;
@@ -67,7 +71,7 @@
 }
 
 .departmentItem {
-  background-color: #bbdefb; /* Darker shade of light blue */
+  background-color: #bbdefb;
   padding: 4px 8px;
   margin-bottom: 4px;
   border-radius: 4px;
@@ -80,31 +84,38 @@
 .removeDepartmentButton {
   background: none;
   border: none;
-  color: #c62828; /* Darker Red */
+  color: #c62828;
   cursor: pointer;
   font-weight: bold;
   font-size: 1.1em;
 }
-.removeDepartmentButton:hover { color: #b71c1c; }
 
-/* Input fields (color remains the same) */
-.inputField, .textareaField {
+.removeDepartmentButton:hover {
+  color: #b71c1c;
+}
+
+.inputField,
+.textareaField {
   border: 1px solid #d1d5db;
   width: 100%;
   padding: 8px;
   box-sizing: border-box;
-  background-color: #fef3c7; /* Light yellow */
+  background-color: #fef3c7;
   border-radius: 4px;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.textareaField { resize: vertical; min-height: 80px; }
 
-/* Metrics and Notes section adjustments */
+.textareaField {
+  resize: vertical;
+  min-height: 80px;
+}
+
 .metricsGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 15px;
 }
+
 .notesContentBox {
   background-color: white;
   border: 1px solid #d1d5db;
@@ -114,21 +125,25 @@
   flex-direction: column;
   gap: 10px;
 }
-.noteLabel { font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.9rem; }
 
-/* --- BUTTON STYLES (Updated) --- */
+.noteLabel {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.9rem;
+}
 
-/* New container for centering the main button */
+/* --- BUTTON STYLES --- */
+
 .buttonContainer {
   display: flex;
   justify-content: center;
   margin-top: 24px;
 }
 
-/* Main Email button: Changed to dark blue */
 .emailButton {
   padding: 12px 28px;
-  background-color: #0d47a1; /* CHANGED from red to Dark Blue */
+  background-color: #0d47a1;
   color: white;
   border-radius: 4px;
   border: none;
@@ -137,30 +152,30 @@
   font-size: 1.1rem;
   font-weight: bold;
 }
+
 .emailButton:hover {
-  background-color: #1565c0; /* CHANGED to lighter shade of dark blue */
+  background-color: #1565c0;
 }
 
-/* Add Department button */
 .addDepartmentButton {
-    padding: 8px 15px;
-    background-color: #0d47a1; /* Dark Blue */
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-    width: 100%;
-    margin-top: 8px;
-}
-.addDepartmentButton:hover {
-    background-color: #1565c0; /* Lighter shade of dark blue */
+  padding: 8px 15px;
+  background-color: #0d47a1;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: 100%;
+  margin-top: 8px;
 }
 
-/* Save Button at the top */
+.addDepartmentButton:hover {
+  background-color: #1565c0;
+}
+
 .saveButtonTop {
   padding: 8px 15px;
-  background-color: #0d47a1; /* Dark Blue */
+  background-color: #0d47a1;
   color: white;
   border: none;
   border-radius: 5px;
@@ -173,6 +188,76 @@
   right: 16px;
   z-index: 10;
 }
+
 .saveButtonTop:hover {
-  background-color: #1565c0; /* Lighter shade of dark blue */
+  background-color: #1565c0;
+}
+
+/* ===== Responsive Enhancements ===== */
+@media (max-width: 1024px) {
+  .mainLayoutGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .metricsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .pageTitle {
+    font-size: 1.2rem;
+  }
+
+  .emailButton {
+    width: 100%;
+    font-size: 1rem;
+    padding: 10px;
+  }
+
+  .sectionTitle,
+  .noteLabel {
+    font-size: 0.85rem;
+  }
+
+  .valueDisplay,
+  .inputField,
+  .textareaField {
+    font-size: 0.9rem;
+  }
+
+  .departmentItem {
+    font-size: 0.85em;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageTitle {
+    font-size: 1rem;
+  }
+
+  .emailButton {
+    font-size: 0.95rem;
+    padding: 8px 16px;
+  }
+
+  .sectionTitle,
+  .noteLabel {
+    font-size: 0.8rem;
+  }
+
+  .valueDisplay,
+  .inputField,
+  .textareaField {
+    font-size: 0.85rem;
+  }
+
+  .departmentItem {
+    font-size: 0.8em;
+  }
+
+  .saveButtonTop {
+    top: 10px;
+    right: 10px;
+    font-size: 0.8em;
+    padding: 6px 12px;
+  }
 }

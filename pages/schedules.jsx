@@ -7,14 +7,11 @@ import { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend }
 import Tabs from '../components/Tabs';
 import styles from './Schedules.module.css';
 
-// Register Chart.js components needed for the bar graph
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-// Define the days of the week, starting from Saturday as requested
 const DAYS_OF_WEEK = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 
 export default function SchedulesPage() {
-  // State to hold schedule data for each team
   const [teamSchedules, setTeamSchedules] = useState({
     overnightAssociate: [],
     overnightMaintenance: [],
@@ -23,7 +20,6 @@ export default function SchedulesPage() {
     teamLead: [],
   });
 
-  // Define initial lock state
   const initialLockState = {
     overnightAssociate: false,
     overnightMaintenance: false,
@@ -32,7 +28,6 @@ export default function SchedulesPage() {
     teamLead: false,
   };
 
-  // State to manage the locked status of each team's schedule table, persisted to localStorage
   const [isLocked, setIsLocked] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('scheduleLocks');
@@ -41,7 +36,6 @@ export default function SchedulesPage() {
     return initialLockState;
   });
 
-  // Teams configuration
   const TEAMS = [
     { id: 'overnightAssociate', name: 'Overnight Associate', targetHeadcount: 5 },
     { id: 'overnightMaintenance', name: 'Overnight Maintenance', targetHeadcount: 2 },
@@ -50,7 +44,6 @@ export default function SchedulesPage() {
     { id: 'teamLead', name: 'Team Lead', targetHeadcount: 1 },
   ];
 
-  // Fetch initial schedule data
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -70,7 +63,6 @@ export default function SchedulesPage() {
     fetchData();
   }, []);
 
-  // Add a new associate with stable id
   const addAssociate = (teamName) => {
     if (isLocked[teamName]) {
       toast.info("Cannot add members while this schedule is locked.");
@@ -84,7 +76,6 @@ export default function SchedulesPage() {
     setTeamSchedules(prev => ({ ...prev, [teamName]: [...prev[teamName], newAssociate] }));
   };
 
-  // Remove an associate
   const removeAssociate = (teamName, idx) => {
     if (isLocked[teamName]) {
       toast.info("Cannot remove members while this schedule is locked.");
@@ -96,7 +87,6 @@ export default function SchedulesPage() {
     }));
   };
 
-  // Handle name change
   const handleNameChange = (teamName, idx, newName) => {
     if (isLocked[teamName]) { toast.info("Cannot edit names while locked."); return; }
     setTeamSchedules(prev => {
@@ -106,7 +96,6 @@ export default function SchedulesPage() {
     });
   };
 
-  // Handle checkbox toggle
   const handleCheckboxChange = (teamName, idx, day) => {
     if (isLocked[teamName]) { toast.info("Cannot edit schedule while locked."); return; }
     setTeamSchedules(prev => {
@@ -116,7 +105,6 @@ export default function SchedulesPage() {
     });
   };
 
-  // Save the weekly schedule template
   const handleSaveTemplate = async () => {
     try {
       const payload = {};
@@ -132,7 +120,6 @@ export default function SchedulesPage() {
     }
   };
 
-  // Load daily roster for overnight associates
   const handleLoadRoster = async (day) => {
     if (isLocked.overnightAssociate) {
       toast.info("Cannot load roster while locked.");
@@ -157,7 +144,6 @@ export default function SchedulesPage() {
     }
   };
 
-  // Toggle lock and persist
   const handleLockToggle = teamName => {
     setIsLocked(prev => {
       const newState = { ...prev, [teamName]: !prev[teamName] };
@@ -167,7 +153,6 @@ export default function SchedulesPage() {
     });
   };
 
-  // Sorted schedules
   const sorted = useMemo(() => {
     const out = {};
     TEAMS.forEach(({ id }) => { out[id] = [...teamSchedules[id]]; });
@@ -226,7 +211,6 @@ export default function SchedulesPage() {
             </table>
           </div>
 
-          {/* Headcount Graph */}
           <div className={styles.chartContainer}>
             <Bar
               data={{

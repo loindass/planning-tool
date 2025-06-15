@@ -72,7 +72,7 @@
   vertical-align: middle;
 }
 .tableCell.nameInputCell {
-  background-color: inherit; /* Allows row color to show through */
+  background-color: inherit;
 }
 
 .tableCell input[type="text"],
@@ -80,7 +80,7 @@
   width: 100%;
   padding: 3px;
   border: 1px solid #d1d5db;
-  background-color: #fef3c7; /* yellow-100 */
+  background-color: #fef3c7;
   box-sizing: border-box;
   text-align: center;
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
@@ -90,7 +90,7 @@
   appearance: none;
 }
 
-/* Custom Checkbox Styling - ENSURE CHECKMARK IS VISIBLE */
+/* Custom Checkbox Styling */
 .tableCell input[type="checkbox"] {
   width: 24px;
   height: 24px;
@@ -99,47 +99,37 @@
   margin: auto;
   display: block;
   cursor: pointer;
-  
+
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
 
-  background-color: #fef3c7; /* This makes the checkbox itself yellow */
+  background-color: #fef3c7;
   border: 1px solid #d1d5db;
   border-radius: 3px;
-  
-  /* Stronger shadow */
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4); 
-  
-  /* Checkmark styling for when checked - position relative for pseudo-element */
-  position: relative; 
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+  position: relative;
 }
 
 .tableCell input[type="checkbox"]:checked {
-  background-color: #dbeafe; /* Light blue background when checked */
-  border-color: #3b82f6; /* Darker blue border when checked */
+  background-color: #dbeafe;
+  border-color: #3b82f6;
 }
 
 .tableCell input[type="checkbox"]:checked::before {
-  content: '✓'; /* Checkmark symbol */
-  /* IMPROVED CENTERING: Use flexbox and fill parent */
-  display: flex; 
+  content: '✓';
+  display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%; /* Make it fill the box */
-  height: 100%; /* Make it fill the box */
-  
-  font-size: 18px; /* <-- INCREASED FONT SIZE for visibility (was 16px) */
-  color: #0070f3; /* Strong blue checkmark color */
-  font-weight: bolder; /* Make checkmark even bolder */
-  /* Removed line-height and text-align as flexbox handles centering more robustly */
+  width: 100%;
+  height: 100%;
+  font-size: 18px;
+  color: #0070f3;
+  font-weight: bolder;
 }
 
-
-/* REMOVED background-color from outputHours to make it follow row pattern */
-.tableCell.outputHours { 
-  /* background-color: #dbeafe; */ /* THIS LINE IS NOW REMOVED IN THE CSS */
-  background-color: inherit; /* Allows the row's background to show through */
+.tableCell.outputHours {
+  background-color: inherit;
   text-align: center;
   font-weight: bold;
   color: #333;
@@ -171,16 +161,8 @@
   color: #000;
 }
 
-.summaryValueHoursWorkedByAssociate {
-  background-color: #dbeafe;
-  padding: 3px 8px;
-  border-radius: 3px;
-}
-.summaryValueExtraHours {
-  background-color: #dbeafe; /* NOW MATCHES */
-  padding: 3px 8px;
-  border-radius: 3px;
-}
+.summaryValueHoursWorkedByAssociate,
+.summaryValueExtraHours,
 .summaryValueFinalTotalHours {
   background-color: #dbeafe;
   padding: 3px 8px;
@@ -188,13 +170,13 @@
 }
 
 .totalCountFooter {
-    background-color: #bfdbfe;
-    font-weight: bold;
-    padding: 8px 0;
-    text-align: center;
-    border: 1px solid #ccc;
-    border-top: none;
-    border-radius: 0 0 4px 4px;
+  background-color: #bfdbfe;
+  font-weight: bold;
+  padding: 8px 0;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
 }
 
 /* Add/Remove Buttons */
@@ -203,7 +185,8 @@
   padding: 10px 0;
 }
 
-.addAssociateButton, .removeAssociateButton {
+.addAssociateButton,
+.removeAssociateButton {
   padding: 8px 15px;
   border-radius: 4px;
   border: none;
@@ -239,10 +222,53 @@
   cursor: pointer;
   transition: background-color 0.2s;
   position: absolute;
-  top: 26px; /* Adjusted to 26px in previous steps */
+  top: 26px;
   right: 25px;
   z-index: 10;
 }
 .saveButtonTop:hover {
   background-color: #218838;
+}
+
+/* ===== Responsive Adjustments ===== */
+@media (max-width: 1024px) {
+  .mainLayoutGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .rosterTable {
+    font-size: 0.8rem;
+  }
+
+  .summaryBox {
+    margin-top: 16px;
+  }
+
+  .saveButtonTop {
+    position: static;
+    margin-top: 10px;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageHeading {
+    font-size: 1.2rem;
+  }
+
+  .summaryItem {
+    font-size: 0.85rem;
+  }
+
+  .tableHeaderCell,
+  .tableCell {
+    padding: 4px;
+    font-size: 0.75rem;
+  }
+
+  .addAssociateButton,
+  .removeAssociateButton {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
 }

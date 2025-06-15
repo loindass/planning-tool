@@ -55,7 +55,7 @@
 }
 
 .tableRow:nth-child(even) {
-  background-color: #f9fafb; /* Light stripe */
+  background-color: #f9fafb;
 }
 .tableRow:hover {
   background-color: #e6f7ff;
@@ -78,11 +78,10 @@
   font-weight: bold;
 }
 
-/* MODIFIED: Re-added properties to restore the dropdown arrow */
 .tableCell select {
   width: 100%;
   padding: 4px;
-  padding-right: 25px; /* Make space for arrow */
+  padding-right: 25px;
   border: none;
   background-color: transparent;
   box-sizing: border-box;
@@ -91,11 +90,10 @@
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  /* This is the code for the arrow icon */
   background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%230070f3%22%20d%3D%22M287%2C197.915L146.2%2C57.115l-140.8%2C140.8c-3.1%2C3.1-7.1%2C4.7-11.2%2C4.7s-8.1-1.6-11.2-4.7c-6.2-6.2-6.2-16.4%2C0-22.6L135%2C34.415c3.1-3.1%2C7.1-4.7%2C11.2-4.7s8.1%2C1.6%2C11.2%2C4.7l152.8%2C152.8c6.2%2C6.2%2C6.2%2C16.4%2C0%2C22.6C295.1%2C201.015%2C293.1%2C201.015%2C287%2C197.915z%22%2F%3E%3C%2Fsvg%3E');
   background-repeat: no-repeat;
   background-position: right 0.5em center;
-  background-size: 0.6em; /* Adjusted size slightly */
+  background-size: 0.6em;
 }
 
 .tableCell select:focus {
@@ -104,7 +102,53 @@
 }
 
 .totalRow {
-    background-color: #bfdbfe;
-    font-weight: bold;
-    color: #333;
+  background-color: #bfdbfe;
+  font-weight: bold;
+  color: #333;
+}
+
+/* ===== Responsive Enhancements ===== */
+@media (max-width: 1024px) {
+  .mainLayoutGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .assignmentsTable,
+  .areaBreakdownTable {
+    font-size: 0.8rem;
+  }
+
+  .pageHeading {
+    font-size: 1.2rem;
+  }
+
+  .tableHeaderCell,
+  .tableCell {
+    padding: 6px 4px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageHeading {
+    font-size: 1rem;
+  }
+
+  .assignmentsTable,
+  .areaBreakdownTable {
+    font-size: 0.75rem;
+  }
+
+  .tableHeaderCell,
+  .tableCell {
+    padding: 4px 2px;
+    font-size: 0.7rem;
+  }
+
+  .tableCell select {
+    font-size: 0.75rem;
+    padding: 4px;
+    background-position: right 0.4em center;
+    background-size: 0.5em;
+  }
 }

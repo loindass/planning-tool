@@ -111,3 +111,44 @@
 .groupStartRow td {
   border-top: 3px solid #6b7280;
 }
+
+/* Instructions page image scaling */
+.imageContainer img {
+  max-width: 30%; /* Reduced from 40% to 30% for better mobile fit */
+  height: auto;
+  display: block;
+  margin: 0 auto 12px 0; /* Align image to the left with bottom space */
+}
+
+.imageCaption {
+  font-size: 0.85rem;
+  text-align: center;
+  color: #6c757d;
+  margin-top: 6px;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 768px) {
+  .tableWrapper {
+    margin: 0 auto;
+    padding: 8px;
+  }
+
+  .heatMapTable {
+    font-size: 0.75rem;
+  }
+
+  .imageContainer img {
+    max-width: 60%;
+  }
+}
+
+@media (max-width: 480px) {
+  .heatMapTable {
+    font-size: 0.7rem;
+  }
+
+  .imageContainer img {
+    max-width: 80%;
+  }
+}

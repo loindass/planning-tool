@@ -16,27 +16,22 @@
 }
 
 /* --- Color Classes --- */
-/* Refined: cphEntryContainer now only defines border and basic padding, no background */
 .cphEntryContainer {
-  border: 1px solid #d1d5db; /* Border for the outer box */
-  padding: 4px; /* Matches the padding that was on the inputYellow div */
-  border-radius: 4px; /* Small rounding */
-  /* NO background-color here */
+  border: 1px solid #d1d5db;
+  padding: 4px;
+  border-radius: 4px;
 }
 
-/* NEW: Alternating row backgrounds for CPH/BCPH entries */
 .cphRowEven {
-  background-color: #ffffff; /* White background for even rows */
+  background-color: #ffffff;
 }
-
 .cphRowOdd {
-  background-color: #f9f9f9; /* Very light gray/cream for odd rows, matching table stripes */
+  background-color: #f9f9f9;
 }
 
-/* Refined: inputYellow now specifically targets only the input field */
 .inputYellow {
-  background-color: #fef3c7; /* yellow-100 */
-  border: 1px solid #d1d5db; /* border */
+  background-color: #fef3c7;
+  border: 1px solid #d1d5db;
   padding: 3px;
   width: 100%;
   box-sizing: border-box;
@@ -84,16 +79,20 @@
   align-items: flex-start;
   margin-bottom: 24px;
   padding: 0 16px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .cphSection {
   display: flex;
   gap: 16px;
   flex-grow: 1;
+  flex-wrap: wrap;
 }
 
 .cphColumn {
-  width: 50%;
+  width: 48%;
+  min-width: 240px;
 }
 
 .gridCols2Gap2 {
@@ -107,6 +106,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .textRight {
@@ -114,11 +114,11 @@
 }
 
 .w24 {
-  width: 96px; /* 6rem */
+  width: 96px;
 }
 
 .labelSmall {
-  font-size: 0.875rem; /* 14px */
+  font-size: 0.875rem;
 }
 
 .buttonRed {
@@ -196,6 +196,7 @@
 .tableContainer {
   background-color: white;
   border: 1px solid #d1d5db;
+  overflow-x: auto;
 }
 
 .tableHeaderCell {
@@ -245,4 +246,66 @@
 }
 .saveButtonTop:hover {
   background-color: #218838;
+}
+
+/* ===== Responsive Adjustments ===== */
+
+@media (max-width: 1024px) {
+  .mainContentGrid,
+  .gridCols3Gap4 {
+    grid-template-columns: 1fr;
+  }
+
+  .topHeaderSection,
+  .flexItemsCenterJustifyBetween {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cphColumn {
+    width: 100%;
+  }
+
+  .resetButtonBig {
+    width: 100%;
+    margin: 16px 0 0;
+    align-self: stretch;
+  }
+
+  .saveButtonTop {
+    position: static;
+    width: 100%;
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageHeading {
+    font-size: 1.2rem;
+  }
+
+  .sectionTitle {
+    font-size: 1rem;
+  }
+
+  .gridCols2Gap2 {
+    grid-template-columns: 1fr;
+  }
+
+  .tableCell,
+  .tableHeaderCell {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+
+  .buttonGreen,
+  .buttonRed,
+  .resetButtonBig {
+    font-size: 0.9rem;
+    padding: 10px;
+  }
+
+  .w24 {
+    width: auto;
+  }
 }
