@@ -1,116 +1,119 @@
 # Shift Planning Tool
 
-Under Construction
+**Status:** LIVE  
+[📁 GitHub Repo](https://github.com/RipBee-Vos/Shift_Planning_Tool2)
 
-## Environment Variables
+---
 
-The application requires several environment variables to connect to Cosmos DB.  
-When developing locally, create a `.env` file in the project root or provide
-these values through your deployment configuration.
+## ⚙️ Environment Variables
 
-Required variables:
+This application requires several environment variables to connect to **Cosmos DB**.  
+When developing locally, create a `.env` file in the project root or configure the deployment environment accordingly.
 
+**Required variables:**
 - `COSMOS_ENDPOINT`
 - `COSMOS_KEY`
 - `DATABASE_ID`
 - `CONTAINER_ID`
 
-The Express server optionally respects a `PORT` variable to control which port
-it listens on. When not provided it defaults to `3000`.
+**Optional:**
+- `PORT` – Port used by the Express server (defaults to `3000`)
 
-Example `.env` file:
-
-```
+### Example `.env` file
+```env
 COSMOS_ENDPOINT=<your-endpoint>
 COSMOS_KEY=<your-key>
 DATABASE_ID=ShiftPlanningDB
 CONTAINER_ID=ShiftPlanning
 ```
 
-The `.env` file is listed in `.gitignore` and should not be committed to the
-repository.
+> ⚠️ `.env` is listed in `.gitignore` and should **not** be committed to source control.
 
-## Running Locally
+---
 
-Before starting the application ensure that:
+## 🚀 Running Locally
 
-- You are using **Node.js 20** (run `nvm use` to match the version in
-  `.nvmrc`).
-- A `.env` file exists with the variables from the [Environment Variables](#environment-variables)
-  section.
-- All dependencies are installed via `npm install`.
+### Prerequisites
+- **Node.js 20** (use `nvm use` to activate version from `.nvmrc`)
+- A valid `.env` file as described above
+- Dependencies installed via `npm install`
 
 ### Start the servers
 
-1. Start the Express API server:
-
+1. **Start the Express backend server**  
+   In one terminal:
    ```bash
    node backend/server.js
    ```
 
-   The server listens on the port defined by the `PORT` environment variable or
-   defaults to `3000`.
-
-2. In a separate terminal, start the Next.js development server:
-
+2. **Start the Next.js frontend server**  
+   In a second terminal:
    ```bash
    npm run dev
    ```
 
- codex/document-installation-and-setup-process
-   This runs the Next.js app in development mode on port `3000` by default.
+> App runs locally on [http://localhost:3000](http://localhost:3000)
 
-## Installing Dependencies
+---
 
-Run `npm install` in the project root to install all Node.js dependencies. If you update or remove packages, re-run this command to keep `node_modules` in sync.
+## 📦 Installing Dependencies
 
-## Running Tests
+From the root of the project, run:
 
-The project uses Jest for unit testing. Execute the following command to run all tests:
-=======
-This runs the Next.js app in development mode on port `3000` by default.
+```bash
+npm install
+```
 
-## Installing Dependencies
+This installs all required Node.js dependencies for both runtime and development.  
+If using `nvm`, run:
 
-Run `npm install` from the project root to install all required runtime and
-development dependencies. The command reads the `package.json` file and
-downloads everything needed for both building and testing the application.
+```bash
+nvm use
+```
 
-If you have `nvm` installed, the included `.nvmrc` file specifies Node.js 20.
-Running `nvm use` before installing ensures the correct version is active.
+> 💡 You can also use the `setup.sh` script to streamline installation, testing, and building.
 
-For convenience you can execute `./scripts/setup.sh` to automatically run
-`npm install` and see reminders for how to test and build the project.
+---
 
-## Running Tests
+## 🧪 Running Tests
 
-After installing dependencies, run the Jest test suite with:
-main
+This project uses **Jest** for unit testing.
+
+To execute all tests:
 
 ```bash
 npm test
 ```
-codex/document-installation-and-setup-process
-## Building
 
-Create a production build of the Next.js app with:
-=======
-## Building the Application
+---
 
-Create an optimized production build of the Next.js app using:
-main
+## 🏗 Building the Application
+
+To generate an optimized production build of the Next.js app:
 
 ```bash
 npm run build
 ```
-codex/document-installation-and-setup-process
 
-The compiled output is written to the `out` directory.
+Build artifacts will be created in the `out` directory.
 
-### Automated Setup
+---
 
-A `setup.sh` script is provided to automate installing dependencies, running tests and building the project. Run it from the project root with:
+## ⚡ Automated Setup
+
+Use the provided shell script to automate setup tasks:
 
 ```bash
 bash setup.sh
 ```
+
+This script will:
+- Install dependencies
+- Run tests
+- Build the application
+
+---
+
+## 📄 License
+
+MIT (or your custom license here — TBD)
