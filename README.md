@@ -1,6 +1,7 @@
 # Shift Planning Tool
 
-**Status:** LIVE  
+**Status:** LIVE 
+ 
 [📁 GitHub Repo](https://github.com/RipBee-Vos/Shift_Planning_Tool2)
 
 ---
@@ -116,4 +117,6 @@ This script will:
 
 ## 📄 License
 
-MIT (or your custom license here — TBD)
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+
+> You are free to use, modify, distribute, and build upon this software for personal or commercial use — just include the original license.
