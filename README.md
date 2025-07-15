@@ -57,7 +57,7 @@ CONTAINER_ID=ShiftPlanning
 
 ---
 
-## 📦 Installing Dependencies
+## 📦 Installing Dependencies 
 
 From the root of the project, run:
 
