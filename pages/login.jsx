@@ -4,21 +4,15 @@ import { useState } from 'react';
 import { useRouter } from 'next/router';
 import styles from './login.module.css'; // Import the CSS module
 
-// This is the updated React component for your login page.
-// It now uses CSS Modules for styling to match your project.
 const LoginPage = () => {
-  // State hooks to store user input, error messages, and loading status
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  // Next.js router for programmatic navigation
   const router = useRouter();
 
-  // This function is called when the user submits the form
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Prevent the form from causing a page reload
+    e.preventDefault();
     setIsLoading(true);
     setError('');
 
