@@ -1,5 +1,4 @@
 name: Azure Static Web Apps CI/CD
-
 on:
   push:
     branches:
@@ -8,7 +7,6 @@ on:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
-
 jobs:
   build_and_deploy_job:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
@@ -19,7 +17,6 @@ jobs:
         uses: actions/checkout@v3
         with:
           submodules: true
-
       - name: Build and Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
@@ -27,14 +24,13 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
-          ###### START: CORRECT CONFIGURATION FOR DYNAMIC NEXT.JS ######
           app_location: "/" # The root of your app source code
-          api_location: ""  # Let Azure find the API in the 'pages/api' folder
-          app_artifact_location: "" # Let Azure handle the build output folder
-        env: # Add this entire block
-          VITE_MAINTENANCE_MODE: 'true' # Set to 'true' for maintenance, 'false' to disable
-          ###### END: CORRECT CONFIGURATION ######
-
+          api_location: "pages/api" # Next.js API routes location
+          output_location: "out" # Next.js static export output directory
+          app_build_command: "npm run build"
+        env:
+          # Remove VITE_MAINTENANCE_MODE as it's not needed for Next.js
+          NODE_ENV: production
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
