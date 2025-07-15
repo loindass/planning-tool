@@ -49,7 +49,7 @@ CONTAINER_ID=ShiftPlanning
 
 2. **Start the Next.js frontend server**  
    In a second terminal:
-   ```bash
+   ```bash 
    npm run dev
    ```
 
