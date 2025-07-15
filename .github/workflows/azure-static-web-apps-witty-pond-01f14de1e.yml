@@ -31,7 +31,7 @@ jobs:
           app_location: "/" # The root of your app source code
           api_location: ""  # Let Azure find the API in the 'pages/api' folder
           app_artifact_location: "" # Let Azure handle the build output folder
-          env: # Add this entire block
+        env: # Add this entire block
           VITE_MAINTENANCE_MODE: 'true' # Set to 'true' for maintenance, 'false' to disable
           ###### END: CORRECT CONFIGURATION ######
 
