@@ -1,7 +1,11 @@
 // pages/_app.js
 import '../styles/globals.css';
 import Head from 'next/head';
+import '../styles/globals.css'
 
+export default function App({ Component, pageProps }) {
+  return <Component {...pageProps} />
+}
 // --- 1. Add these imports for the toast notifications ---
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
