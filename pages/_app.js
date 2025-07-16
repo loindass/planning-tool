@@ -1,15 +1,13 @@
 // pages/_app.js
 import '../styles/globals.css';
 import Head from 'next/head';
-import '../styles/globals.css'
-
-export default function App({ Component, pageProps }) {
-  return <Component {...pageProps} />
-}
-// --- 1. Add these imports for the toast notifications ---
 import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+// The line below was removed to fix a build error.
+// Please add the following line to the top of your 'styles/globals.css' file:
+// @import 'react-toastify/dist/ReactToastify.css';
 
+// The two separate components have been merged into one.
+// The basic 'App' component has been removed, leaving only the more complete 'MyApp'.
 export default function MyApp({ Component, pageProps }) {
   return (
     <>
@@ -39,7 +37,6 @@ export default function MyApp({ Component, pageProps }) {
         </footer>
       </div>
 
-      {/* --- 2. Add the ToastContainer here --- */}
       {/* This component will render all your pop-up notifications */}
       <ToastContainer
         position="bottom-right"
