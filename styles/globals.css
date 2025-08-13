@@ -1,5 +1,2 @@
 /* styles/globals.css */
 @import 'react-toastify/dist/ReactToastify.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;

@@ -134,9 +134,16 @@ export default function SchedulesPage() {
     }
     if (window.confirm(`Overwrite roster with ${day} schedule?`)) {
       try {
-        const newRoster = names.map(n => ({ name: n, earlyIn8: false, earlyIn830: false, earlyIn9: false, callOut: false, lc1: false, lc2: false, lc3: false, lc4: false }));
+        const newRoster = names.map(n => ({
+          name: n,
+          earlyIn8: false, earlyIn830: false, earlyIn9: false,
+          callOut: false, lc1: false, lc2: false, lc3: false, lc4: false
+        }));
         const total = newRoster.length * 6;
-        await axios.post('/api/app-data', { type: 'roster', data: { roster: newRoster, finalTotalHoursSummary: total } });
+        await axios.post('/api/app-data', {
+          type: 'roster',
+          data: { roster: newRoster, finalTotalHoursSummary: total }
+        });
         toast.success(`${day} roster loaded!`);
       } catch {
         toast.error(`Failed to load ${day} roster.`);
@@ -147,7 +154,9 @@ export default function SchedulesPage() {
   const handleLockToggle = teamName => {
     setIsLocked(prev => {
       const newState = { ...prev, [teamName]: !prev[teamName] };
-      if (typeof window !== 'undefined') localStorage.setItem('scheduleLocks', JSON.stringify(newState));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('scheduleLocks', JSON.stringify(newState));
+      }
       toast.info(`${teamName} schedule is now ${newState[teamName] ? 'locked' : 'unlocked'}.`);
       return newState;
     });
@@ -159,81 +168,153 @@ export default function SchedulesPage() {
     return out;
   }, [teamSchedules]);
 
+  // Capitalized day labels for chart headers
+  const dayLabels = useMemo(
+    () => DAYS_OF_WEEK.map(d => d.charAt(0).toUpperCase() + d.slice(1)),
+    []
+  );
+
   return (
     <div className={styles.container}>
       <Tabs onSaveSchedule={handleSaveTemplate} />
-      {TEAMS.map(team => (
-        <div key={team.id} className={styles.teamSection}>
-          <div className={styles.tableWrapper}>
-            <table className={styles.scheduleTable}>
-              <thead>
-                <tr>
-                  <th className={styles.associateColumn}>{team.name}</th>
-                  {DAYS_OF_WEEK.map(d => <th key={d}>{d.charAt(0).toUpperCase()+d.slice(1)}</th>)}
-                  <th className={styles.actionCell}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted[team.id].map((assoc, idx) => (
-                  <tr key={assoc.id}>
-                    <td className={styles.associateColumn}>
-                      <input type="text" value={assoc.name} onChange={e => handleNameChange(team.id, idx, e.target.value)} placeholder="Enter Name" disabled={isLocked[team.id]} />
-                    </td>
-                    {DAYS_OF_WEEK.map(d => (
-                      <td key={d}>
-                        <input type="checkbox" checked={assoc.schedule[d]} onChange={() => handleCheckboxChange(team.id, idx, d)} disabled={isLocked[team.id]} />
+      {TEAMS.map(team => {
+        // Build counts per day for this team
+        const dailyCounts = DAYS_OF_WEEK.map(day =>
+          teamSchedules[team.id].filter(a => a.schedule[day]).length
+        );
+
+        const isOvernight = team.id === 'overnightAssociate';
+
+        // For Overnight Associate: final bar shows UNIQUE associates scheduled at least once this week
+        let labels = dayLabels;
+        let dataValues = dailyCounts;
+
+        if (isOvernight) {
+          const uniqueScheduled = new Set(
+            teamSchedules.overnightAssociate
+              .filter(a => (a.name || '').trim() && DAYS_OF_WEEK.some(d => a.schedule[d]))
+              .map(a => (a.name || '').trim().toLowerCase())
+          ).size;
+
+          labels = [...dayLabels, 'Total Associates'];
+          dataValues = [...dailyCounts, uniqueScheduled];
+        }
+
+        // Smart Y-axis (adapts to largest value in this dataset)
+        const suggestedMax = Math.max(team.targetHeadcount + 2, ...dataValues);
+
+        return (
+          <div key={team.id} className={styles.teamSection}>
+            <div className={styles.tableWrapper}>
+              <table className={styles.scheduleTable}>
+                <thead>
+                  <tr>
+                    <th className={styles.associateColumn}>{team.name}</th>
+                    {dayLabels.map(lbl => <th key={lbl}>{lbl}</th>)}
+                    <th className={styles.actionCell}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted[team.id].map((assoc, idx) => (
+                    <tr key={assoc.id}>
+                      <td className={styles.associateColumn}>
+                        <input
+                          type="text"
+                          value={assoc.name}
+                          onChange={e => handleNameChange(team.id, idx, e.target.value)}
+                          placeholder="Enter Name"
+                          disabled={isLocked[team.id]}
+                        />
                       </td>
-                    ))}
-                    <td className={styles.actionCell}>
-                      <button onClick={() => removeAssociate(team.id, idx)} className={styles.removeButton} disabled={isLocked[team.id]}>Remove</button>
+                      {DAYS_OF_WEEK.map(d => (
+                        <td key={d}>
+                          <input
+                            type="checkbox"
+                            checked={assoc.schedule[d]}
+                            onChange={() => handleCheckboxChange(team.id, idx, d)}
+                            disabled={isLocked[team.id]}
+                          />
+                        </td>
+                      ))}
+                      <td className={styles.actionCell}>
+                        <button
+                          onClick={() => removeAssociate(team.id, idx)}
+                          className={styles.removeButton}
+                          disabled={isLocked[team.id]}
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td className={styles.buttonRow}>
+                      <button
+                        onClick={() => addAssociate(team.id)}
+                        className={styles.addButton}
+                        disabled={isLocked[team.id]}
+                      >
+                        + Add {team.name}
+                      </button>
+                    </td>
+                    {team.id === 'overnightAssociate'
+                      ? DAYS_OF_WEEK.map(d => (
+                          <td key={d}>
+                            <button
+                              className={styles.loadButton}
+                              onClick={() => handleLoadRoster(d)}
+                            >
+                              Load Roster
+                            </button>
+                          </td>
+                        ))
+                      : dayLabels.map(lbl => <td key={lbl} />)}
+                    <td className={styles.lockButtonCell}>
+                      <button
+                        className={`${styles.lockButton} ${isLocked[team.id] ? styles.locked : ''}`}
+                        onClick={() => handleLockToggle(team.id)}
+                      >
+                        {isLocked[team.id] ? 'Locked' : 'Lock'}
+                      </button>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td className={styles.buttonRow}>
-                    <button onClick={() => addAssociate(team.id)} className={styles.addButton} disabled={isLocked[team.id]}>+ Add {team.name}</button>
-                  </td>
-                  {team.id === 'overnightAssociate'
-                    ? DAYS_OF_WEEK.map(d => (
-                        <td key={d}><button className={styles.loadButton} onClick={() => handleLoadRoster(d)}>Load Roster</button></td>
-                      ))
-                    : DAYS_OF_WEEK.map(d => <td key={d} />)
-                  }
-                  <td className={styles.lockButtonCell}>
-                    <button className={`${styles.lockButton} ${isLocked[team.id] ? styles.locked : ''}`} onClick={() => handleLockToggle(team.id)}>
-                      {isLocked[team.id] ? 'Locked' : 'Lock'}
-                    </button>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                </tfoot>
+              </table>
+            </div>
 
-          <div className={styles.chartContainer}>
-            <Bar
-              data={{
-                labels: DAYS_OF_WEEK.map(d => d.charAt(0).toUpperCase() + d.slice(1)),
-                datasets: [{
-                  label: `Scheduled ${team.name} Headcount`,
-                  data: DAYS_OF_WEEK.map(day => teamSchedules[team.id].filter(a => a.schedule[day]).length),
-                  backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                  borderColor: 'rgba(59, 130, 246, 1)',
-                  borderWidth: 1,
-                }],
-              }}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true, suggestedMax: team.targetHeadcount + 2 } },
-              }}
-            />
-          </div>
+            <div className={styles.chartContainer}>
+              <Bar
+                data={{
+                  labels,
+                  datasets: [
+                    {
+                      label: `Scheduled ${team.name} Headcount`,
+                      data: dataValues,
+                      backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                      borderColor: 'rgba(59, 130, 246, 1)',
+                      borderWidth: 1,
+                    },
+                  ],
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      suggestedMax,
+                    },
+                  },
+                }}
+              />
+            </div>
 
-          <hr className={styles.sectionSeparator} />
-        </div>
-      ))}
+            <hr className={styles.sectionSeparator} />
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -272,3 +272,51 @@
     font-size: 0.85rem;
   }
 }
+/* --- Call Out / Non-Stocking split cell --- */
+.calloutSplitCell {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.calloutHalf {
+  flex: 1 1 0;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 6px 8px;
+  background-color: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calloutLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+}
+
+.nonStockStack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nsOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+/* Keep checkbox look consistent inside split cell */
+.calloutHalf input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+}
+
