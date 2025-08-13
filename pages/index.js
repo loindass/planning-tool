@@ -1,5 +1,5 @@
 // pages/index.jsx
-import Instructions from "./Instructions";
+import Instructions from "./instructions";
 
 export default function Home() {
   return <Instructions />;

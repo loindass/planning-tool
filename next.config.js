@@ -7,7 +7,6 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  swcMinify: true,
   basePath: "",
   assetPrefix: "",
   generateEtags: false,
