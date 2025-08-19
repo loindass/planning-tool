@@ -5,7 +5,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "jest"
+    "test": "jest",
+    "migrate": "node migrate.js"
   },
   "dependencies": {
     "@azure/cosmos": "^4.4.1",
@@ -22,7 +23,6 @@
     "react-chartjs-2": "^5.3.0",
     "react-dom": "^18.2.0",
     "react-toastify": "^11.0.5"
-  
   },
   "engines": {
     "node": "20.x"

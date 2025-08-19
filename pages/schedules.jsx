@@ -9,9 +9,25 @@ import styles from './Schedules.module.css';
 
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
+// We schedule Saturday -> Friday
 const DAYS_OF_WEEK = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 4, thursday: 5, friday: 6 };
+
+const iso = (d) => new Date(d).toISOString().split('T')[0];
+const addDays = (isoStr, n) => { const d = new Date(isoStr); d.setDate(d.getDate() + n); return iso(d); };
+// Get the Saturday of the week that contains the given date
+const startOfWeekSat = (dateOrIso) => {
+  const d = new Date(dateOrIso);
+  const day = d.getDay();               // 0=Sun .. 6=Sat
+  const back = (day - 6 + 7) % 7;       // how many days to go back to Saturday
+  d.setDate(d.getDate() - back);
+  return iso(d);
+};
 
 export default function SchedulesPage() {
+  // Week anchor (Saturday)
+  const [weekBase, setWeekBase] = useState(() => startOfWeekSat(new Date()));
+
   const [teamSchedules, setTeamSchedules] = useState({
     overnightAssociate: [],
     overnightMaintenance: [],
@@ -65,7 +81,7 @@ export default function SchedulesPage() {
 
   const addAssociate = (teamName) => {
     if (isLocked[teamName]) {
-      toast.info("Cannot add members while this schedule is locked.");
+      toast.info('Cannot add members while this schedule is locked.');
       return;
     }
     const newAssociate = {
@@ -73,23 +89,26 @@ export default function SchedulesPage() {
       name: '',
       schedule: DAYS_OF_WEEK.reduce((acc, day) => ({ ...acc, [day]: false }), {}),
     };
-    setTeamSchedules(prev => ({ ...prev, [teamName]: [...prev[teamName], newAssociate] }));
+    setTeamSchedules((prev) => ({ ...prev, [teamName]: [...prev[teamName], newAssociate] }));
   };
 
   const removeAssociate = (teamName, idx) => {
     if (isLocked[teamName]) {
-      toast.info("Cannot remove members while this schedule is locked.");
+      toast.info('Cannot remove members while this schedule is locked.');
       return;
     }
-    setTeamSchedules(prev => ({
+    setTeamSchedules((prev) => ({
       ...prev,
       [teamName]: prev[teamName].filter((_, i) => i !== idx),
     }));
   };
 
   const handleNameChange = (teamName, idx, newName) => {
-    if (isLocked[teamName]) { toast.info("Cannot edit names while locked."); return; }
-    setTeamSchedules(prev => {
+    if (isLocked[teamName]) {
+      toast.info('Cannot edit names while locked.');
+      return;
+    }
+    setTeamSchedules((prev) => {
       const list = [...prev[teamName]];
       list[idx].name = newName;
       return { ...prev, [teamName]: list };
@@ -97,8 +116,11 @@ export default function SchedulesPage() {
   };
 
   const handleCheckboxChange = (teamName, idx, day) => {
-    if (isLocked[teamName]) { toast.info("Cannot edit schedule while locked."); return; }
-    setTeamSchedules(prev => {
+    if (isLocked[teamName]) {
+      toast.info('Cannot edit schedule while locked.');
+      return;
+    }
+    setTeamSchedules((prev) => {
       const list = [...prev[teamName]];
       list[idx].schedule[day] = !list[idx].schedule[day];
       return { ...prev, [teamName]: list };
@@ -108,9 +130,9 @@ export default function SchedulesPage() {
   const handleSaveTemplate = async () => {
     try {
       const payload = {};
-      Object.keys(teamSchedules).forEach(team => {
+      Object.keys(teamSchedules).forEach((team) => {
         payload[team] = teamSchedules[team]
-          .filter(a => a.name.trim())
+          .filter((a) => a.name.trim())
           .sort((a, b) => a.name.localeCompare(b.name));
       });
       await axios.post('/api/app-data', { type: 'schedule', data: payload });
@@ -120,39 +142,64 @@ export default function SchedulesPage() {
     }
   };
 
+  // ---- NEW: Use weekBase + day offset to compute the real YYYY-MM-DD for each day
+  const dateForDay = (day /* 'monday' etc. */) => addDays(weekBase, DAY_OFFSETS[day]);
+
+  // Load the roster for the computed date and save it via the date-based endpoint
   const handleLoadRoster = async (day) => {
     if (isLocked.overnightAssociate) {
-      toast.info("Cannot load roster while locked.");
+      toast.info('Cannot load roster while locked.');
       return;
     }
+
     const names = teamSchedules.overnightAssociate
-      .filter(a => a.schedule[day])
-      .map(a => a.name);
+      .filter((a) => a.schedule[day] && (a.name || '').trim())
+      .map((a) => a.name.trim());
+
     if (!names.length) {
       toast.info(`No associates on ${day}.`);
       return;
     }
-    if (window.confirm(`Overwrite roster with ${day} schedule?`)) {
+
+    const date = dateForDay(day); // ← this day’s actual calendar date (YYYY-MM-DD)
+
+    if (window.confirm(`Create/overwrite roster for ${date} with ${day} schedule?`)) {
       try {
-        const newRoster = names.map(n => ({
+        const rosterDoc = names.map((n) => ({
           name: n,
-          earlyIn8: false, earlyIn830: false, earlyIn9: false,
-          callOut: false, lc1: false, lc2: false, lc3: false, lc4: false
+          earlyIn8: false,
+          earlyIn830: false,
+          earlyIn9: false,
+          callOut: false,
+          nonStockFull: false,
+          nonStockHalf: false,
+          lc1: false,
+          lc2: false,
+          lc3: false,
+          lc4: false,
         }));
-        const total = newRoster.length * 6;
-        await axios.post('/api/app-data', {
-          type: 'roster',
-          data: { roster: newRoster, finalTotalHoursSummary: total }
+
+        const total = rosterDoc.length * 6;
+
+        await axios.post('/api/roster-save', {
+          id: `roster-${date}`,
+          date,
+          siteId: 'NH-01',
+          roster: rosterDoc,
+          finalTotalHoursSummary: total,
+          version: 1,
         });
-        toast.success(`${day} roster loaded!`);
-      } catch {
-        toast.error(`Failed to load ${day} roster.`);
+
+        toast.success(`Roster loaded for ${date}`);
+      } catch (err) {
+        console.error(err);
+        toast.error(`Failed to load roster for ${date}`);
       }
     }
   };
 
-  const handleLockToggle = teamName => {
-    setIsLocked(prev => {
+  const handleLockToggle = (teamName) => {
+    setIsLocked((prev) => {
       const newState = { ...prev, [teamName]: !prev[teamName] };
       if (typeof window !== 'undefined') {
         localStorage.setItem('scheduleLocks', JSON.stringify(newState));
@@ -164,43 +211,55 @@ export default function SchedulesPage() {
 
   const sorted = useMemo(() => {
     const out = {};
-    TEAMS.forEach(({ id }) => { out[id] = [...teamSchedules[id]]; });
+    TEAMS.forEach(({ id }) => {
+      out[id] = [...teamSchedules[id]];
+    });
     return out;
   }, [teamSchedules]);
 
-  // Capitalized day labels for chart headers
   const dayLabels = useMemo(
-    () => DAYS_OF_WEEK.map(d => d.charAt(0).toUpperCase() + d.slice(1)),
+    () => DAYS_OF_WEEK.map((d) => d.charAt(0).toUpperCase() + d.slice(1)),
     []
   );
 
   return (
     <div className={styles.container}>
       <Tabs onSaveSchedule={handleSaveTemplate} />
-      {TEAMS.map(team => {
-        // Build counts per day for this team
-        const dailyCounts = DAYS_OF_WEEK.map(day =>
-          teamSchedules[team.id].filter(a => a.schedule[day]).length
+
+      {/* NEW: Week toolbar (Saturday-based) */}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '10px 0 18px' }}>
+        <button onClick={() => setWeekBase(addDays(weekBase, -7))}>◀</button>
+        <input
+          type="date"
+          value={weekBase}
+          onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
+          title="Pick any date; we’ll use that week (Sat–Fri)"
+        />
+        <button onClick={() => setWeekBase(addDays(weekBase, 7))}>▶</button>
+        <span style={{ opacity: 0.8 }}>Week of {weekBase} (Sat–Fri)</span>
+      </div>
+
+      {TEAMS.map((team) => {
+        const dailyCounts = DAYS_OF_WEEK.map(
+          (day) => teamSchedules[team.id].filter((a) => a.schedule[day]).length
         );
 
         const isOvernight = team.id === 'overnightAssociate';
 
-        // For Overnight Associate: final bar shows UNIQUE associates scheduled at least once this week
         let labels = dayLabels;
         let dataValues = dailyCounts;
 
         if (isOvernight) {
           const uniqueScheduled = new Set(
             teamSchedules.overnightAssociate
-              .filter(a => (a.name || '').trim() && DAYS_OF_WEEK.some(d => a.schedule[d]))
-              .map(a => (a.name || '').trim().toLowerCase())
+              .filter((a) => (a.name || '').trim() && DAYS_OF_WEEK.some((d) => a.schedule[d]))
+              .map((a) => (a.name || '').trim().toLowerCase())
           ).size;
 
           labels = [...dayLabels, 'Total Associates'];
           dataValues = [...dailyCounts, uniqueScheduled];
         }
 
-        // Smart Y-axis (adapts to largest value in this dataset)
         const suggestedMax = Math.max(team.targetHeadcount + 2, ...dataValues);
 
         return (
@@ -210,7 +269,15 @@ export default function SchedulesPage() {
                 <thead>
                   <tr>
                     <th className={styles.associateColumn}>{team.name}</th>
-                    {dayLabels.map(lbl => <th key={lbl}>{lbl}</th>)}
+                    {dayLabels.map((lbl, i) => (
+                      <th key={lbl}>
+                        {lbl}
+                        <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>
+                          {/* Show the actual date so users see where it goes */}
+                          {dateForDay(DAYS_OF_WEEK[i])}
+                        </div>
+                      </th>
+                    ))}
                     <th className={styles.actionCell}>Actions</th>
                   </tr>
                 </thead>
@@ -221,12 +288,12 @@ export default function SchedulesPage() {
                         <input
                           type="text"
                           value={assoc.name}
-                          onChange={e => handleNameChange(team.id, idx, e.target.value)}
+                          onChange={(e) => handleNameChange(team.id, idx, e.target.value)}
                           placeholder="Enter Name"
                           disabled={isLocked[team.id]}
                         />
                       </td>
-                      {DAYS_OF_WEEK.map(d => (
+                      {DAYS_OF_WEEK.map((d) => (
                         <td key={d}>
                           <input
                             type="checkbox"
@@ -260,17 +327,14 @@ export default function SchedulesPage() {
                       </button>
                     </td>
                     {team.id === 'overnightAssociate'
-                      ? DAYS_OF_WEEK.map(d => (
+                      ? DAYS_OF_WEEK.map((d) => (
                           <td key={d}>
-                            <button
-                              className={styles.loadButton}
-                              onClick={() => handleLoadRoster(d)}
-                            >
+                            <button className={styles.loadButton} onClick={() => handleLoadRoster(d)}>
                               Load Roster
                             </button>
                           </td>
                         ))
-                      : dayLabels.map(lbl => <td key={lbl} />)}
+                      : dayLabels.map((lbl) => <td key={lbl} />)}
                     <td className={styles.lockButtonCell}>
                       <button
                         className={`${styles.lockButton} ${isLocked[team.id] ? styles.locked : ''}`}
@@ -302,10 +366,7 @@ export default function SchedulesPage() {
                   responsive: true,
                   maintainAspectRatio: false,
                   scales: {
-                    y: {
-                      beginAtZero: true,
-                      suggestedMax,
-                    },
+                    y: { beginAtZero: true, suggestedMax },
                   },
                 }}
               />

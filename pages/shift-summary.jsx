@@ -1,235 +1,263 @@
 // pages/shift-summary.jsx
-import React, { useState, useEffect, useMemo } from 'react';
-import Tabs from '../components/Tabs';
-import axios from 'axios';
-import styles from './ShiftSummary.module.css';
-import { toast } from 'react-toastify';
+import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import Tabs from "../components/Tabs";
+import axios from "axios";
+import styles from "./ShiftSummary.module.css";
+import { toast } from "react-toastify";
 
 const departmentsList = [
-  'Foods',
-  'Liquids',
-  'Candy',
-  'Wine',
-  'Dairy',
-  '97 Wall',
-  'Frozen',
-  'Infants',
-  'Paper',
-  'Chem',
-  'OTC',
-  'HBA',
-  'Beauty',
-  'Stationary',
-  'Crafts',
-  'Celebration',
-  'Home Decor',
-  'Bath & Shower',
-  'Bedding',
-  'Closet Organization',
-  'Auto',
-  'Hardware',
-  'Motor Oil',
-  'Paint',
-  'Sporting',
-  'Kitchen & Dining',
-  'Furniture & Luggage',
-  'Seasonal',
-  'Apparel',
+  "Foods","Liquids","Candy","Wine","Dairy","97 Wall","Frozen","Infants",
+  "Paper","Chem","OTC","HBA","Beauty","Stationary","Crafts","Celebration",
+  "Home Decor","Bath & Shower","Bedding","Closet Organization","Auto",
+  "Hardware","Motor Oil","Paint","Sporting","Kitchen & Dining",
+  "Furniture & Luggage","Seasonal","Apparel",
 ];
 
-const fmt = (v, d = 2) => (typeof v === 'number' && !Number.isNaN(v) ? v.toFixed(d) : '0.00');
+const fmt = (v, d = 2) =>
+  typeof v === "number" && !Number.isNaN(v) ? v.toFixed(d) : "0.00";
+
+const isoToday = () => new Date().toISOString().split("T")[0];
+const addDays = (iso, n) => {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split("T")[0];
+};
 
 export default function ShiftSummary() {
+  const router = useRouter();
+  const qDate = typeof router.query.date === "string" ? router.query.date : null;
+
+  const [date, setDate] = useState(qDate || isoToday());
+  const [loading, setLoading] = useState(false);
+
+  // Totals (left column)
   const [shiftDataTotals, setShiftDataTotals] = useState({
     totalAssociateHours: 0,
     totalWorkLoadHours: 0,
     gap: 0,
   });
 
-  const [workloadHoursByDep, setWorkloadHoursByDep] = useState({}); // dep -> hours
-  const [freightTotal, setFreightTotal] = useState(0); // from Freight Card
+  const [workloadHoursByDep, setWorkloadHoursByDep] = useState({});
+  const [freightTotal, setFreightTotal] = useState(0);
+
+  // Not worked
   const [selectedDepartmentsNotWorked, setSelectedDepartmentsNotWorked] = useState([]);
-  const [notWorked, setNotWorked] = useState('');
+  const [notWorked, setNotWorked] = useState("");
+
+  // Notes
   const [notes, setNotes] = useState({
-    wins: '',
-    opportunities: '',
-    barriers: '',
-    otherNotes: '',
+    wins: "",
+    opportunities: "",
+    barriers: "",
+    otherNotes: "",
   });
+
+  // Roster (for call out %)
   const [roster, setRoster] = useState([]);
 
-  /* ---------------- Load everything from app-data ---------------- */
+  // Keep shareable URL
   useEffect(() => {
-    async function fetchData() {
+    if (!router.isReady) return;
+    router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
+  }, [date, router]);
+
+  // Load data for the day
+  useEffect(() => {
+    (async () => {
       try {
-        const response = await axios.get('/api/app-data');
-        const fetchedShiftData = response.data.shiftData || {};
-        const fetchedShiftSummaryData = response.data.shiftSummary || {};
-        const fetchedRoster = response.data.roster || [];
+        setLoading(true);
 
-        // Totals
+        const [ssRes, sdRes, roRes] = await Promise.all([
+          axios.get("/api/shift-summary", { params: { date } }),
+          axios.get("/api/shift-data",    { params: { date } }),
+          axios.get("/api/roster",        { params: { date } }),
+        ]);
+
+        const ss = ssRes.data || {};
+        const sd = Array.isArray(sdRes.data) ? sdRes.data[0] : sdRes.data || {};
+        const ro = Array.isArray(roRes.data) ? roRes.data[0] : roRes.data || {};
+
+        // Totals from Shift Data
+        const assoc = sd?.totals?.assocHours ?? sd?.totalAssociateHours ?? 0;
+        const workload = sd?.totals?.workloadHours ?? sd?.totalWorkLoadHours ?? 0;
+
         setShiftDataTotals({
-          totalAssociateHours: fetchedShiftData.totalAssociateHours || 0,
-          totalWorkLoadHours: fetchedShiftData.totalWorkLoadHours || 0,
-          gap: fetchedShiftData.associateHoursToWorkLoad || 0,
+          totalAssociateHours: Number(assoc) || 0,
+          totalWorkLoadHours: Number(workload) || 0,
+          gap: (Number(assoc) || 0) - (Number(workload) || 0),
         });
 
-        // Workload hours by department
-        const wl = fetchedShiftData.workloadData || {};
-        const hoursMap = {};
-        departmentsList.forEach(dep => {
-          hoursMap[dep] = parseFloat(wl?.[dep]?.hours) || 0;
-        });
-        setWorkloadHoursByDep(hoursMap);
+        // Freight total from Shift Data
+        const fr = sd?.freight || {};
+        const vol =
+          (Number(fr.fdd)   || 0) +
+          (Number(fr.hdvc1) || 0) +
+          (Number(fr.hdvc2) || 0) +
+          (Number(fr.rdc1)  || 0) +
+          (Number(fr.rdc2)  || 0);
+        setFreightTotal(vol);
 
-        // Freight total from freight card
-        const fr = fetchedShiftData.freight || {};
-        const freightSum =
-          (parseFloat(fr.fdd) || 0) +
-          (parseFloat(fr.hdvc1) || 0) +
-          (parseFloat(fr.hdvc2) || 0) +
-          (parseFloat(fr.rdc1) || 0) +
-          (parseFloat(fr.rdc2) || 0);
-        setFreightTotal(freightSum);
+        // Workload per dep (for Not Worked list with hours)
+        const wl = sd?.workloadData || {};
+        const map = {};
+        departmentsList.forEach((dep) => (map[dep] = parseFloat(wl?.[dep]?.hours) || 0));
+        setWorkloadHoursByDep(map);
 
-        // Notes
-        setNotes(
-          fetchedShiftSummaryData.notes || {
-            wins: '',
-            opportunities: '',
-            barriers: '',
-            otherNotes: '',
-          }
-        );
+        // Previously saved summary
+        setNotes(ss?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" });
+        setSelectedDepartmentsNotWorked(ss?.selectedDepartmentsNotWorked || []);
 
-        // Previously selected depts
-        setSelectedDepartmentsNotWorked(
-          fetchedShiftSummaryData.selectedDepartmentsNotWorked || []
-        );
-
-        // Roster for call out %
-        setRoster(fetchedRoster);
-      } catch (err) {
-        console.error('Failed to fetch shift summary data:', err);
-        toast.error('Could not load initial data.');
+        // Roster for this day
+        setRoster(ro?.roster || ro?.data || []);
+      } catch (e) {
+        console.error("ShiftSummary load failed", e);
+        toast.error("Failed to load day.");
+      } finally {
+        setLoading(false);
       }
-    }
-    fetchData();
-  }, []);
+    })();
+  }, [date]);
 
-  /* ---------------- Derived: Call Out % and names ---------------- */
-  const { callOutPercent, callOutNames, totalAssociates } = useMemo(() => {
-    const active = (roster || []).filter(a => (a?.name || '').trim() !== '');
+  // Call-out %  = (call outs / total) * 100
+  const { callOutPercent, callOutCount, callOutNames, totalAssociates } = useMemo(() => {
+    const active = (roster || []).filter((a) => (a?.name || "").trim() !== "");
     const total = active.length;
-    const outs = active.filter(a => a.callOut);
-    const percent =
-      total > 0 ? (((total - outs.length) / total) * 100).toFixed(2) : '0.00';
-    const names = outs.map(a => a.name).filter(Boolean);
+    const outs = active.filter((a) => a.callOut);
+    const outCount = outs.length;
+    const percent = total > 0 ? ((outCount / total) * 100).toFixed(2) : "0.00";
+    const names = outs.map((a) => a.name).filter(Boolean);
     return {
       callOutPercent: percent,
+      callOutCount: outCount,
       callOutNames: names,
       totalAssociates: total,
     };
   }, [roster]);
 
-  /* ---------------- NEW: Total hours for selected Not Worked ---------------- */
-  const selectedNotWorkedHours = useMemo(() => {
-    return (selectedDepartmentsNotWorked || []).reduce(
-      (sum, dep) => sum + (parseFloat(workloadHoursByDep?.[dep]) || 0),
-      0
-    );
-  }, [selectedDepartmentsNotWorked, workloadHoursByDep]);
+  // Selected not-worked total hours
+  const selectedNotWorkedHours = useMemo(
+    () =>
+      (selectedDepartmentsNotWorked || []).reduce(
+        (sum, dep) => sum + (parseFloat(workloadHoursByDep?.[dep]) || 0),
+        0
+      ),
+    [selectedDepartmentsNotWorked, workloadHoursByDep]
+  );
 
-  /* ---------------- Handlers ---------------- */
   const addDepartmentNotWorked = () => {
     if (notWorked && !selectedDepartmentsNotWorked.includes(notWorked)) {
-      setSelectedDepartmentsNotWorked(prev => [...prev, notWorked]);
-      setNotWorked('');
+      setSelectedDepartmentsNotWorked((prev) => [...prev, notWorked]);
+      setNotWorked("");
     }
   };
-  const removeDepartmentNotWorked = (dep) => {
-    setSelectedDepartmentsNotWorked(prev => prev.filter(d => d !== dep));
-  };
-  const handleNoteChange = (field, value) => {
-    setNotes(prev => ({ ...prev, [field]: value }));
-  };
+  const removeDepartmentNotWorked = (dep) =>
+    setSelectedDepartmentsNotWorked((prev) => prev.filter((d) => d !== dep));
+  const handleNoteChange = (field, value) => setNotes((p) => ({ ...p, [field]: value }));
 
   const handleSaveShiftSummary = async () => {
     try {
-      const dataToSave = {
-        metrics: {
-          callOutPercent: callOutPercent,
-          totalVolume: freightTotal,
-          // we persist auto values only; PVA / U‑Learns removed
+      const payload = {
+        id: `summary-${date}`,
+        date,
+        siteId: "NH-01",
+        totals: {
+          assocHours: shiftDataTotals.totalAssociateHours,
+          workloadHours: shiftDataTotals.totalWorkLoadHours,
+          gap: shiftDataTotals.gap,
         },
-        notes,
+        metrics: {
+          callOutPercent,
+          totalVolume: freightTotal,
+        },
         selectedDepartmentsNotWorked,
+        notes,
+        version: 1,
       };
-      const response = await axios.post('/api/app-data', {
-        type: 'shiftSummary',
-        data: dataToSave,
-      });
-      if (response.status === 200) {
-        toast.success('Shift Summary saved successfully!');
+
+      const res = await axios.post("/api/shift-summary-save", payload);
+      if (res.status === 200) {
+        toast.success(`Shift Summary saved for ${date}`);
       } else {
-        toast.error('Failed to save Shift Summary.');
+        toast.error("Failed to save Shift Summary.");
       }
-    } catch (error) {
-      console.error('Error saving Shift Summary:', error);
-      toast.error('An error occurred while saving Shift Summary.');
+    } catch (e) {
+      console.error(e);
+      toast.error(`Save failed: ${e?.response?.data?.error || e.message}`);
     }
   };
 
-  /* ---------------- Email builder (includes total selected hours) ---------------- */
-  const sendEmail = () => {
-    const sep = '----------------------------------------\n';
-    const line = (k, v) => `${k}: ${v}\n`;
+  /* ---------- Email helpers (Outlook Web only) ---------- */
 
-    let body = '';
-    body += 'SHIFT SUMMARY\n';
+  const buildSummaryBody = () => {
+    const sep = "----------------------------------------\r\n";
+    const line = (k, v) => `${k}: ${v}\r\n`;
+
+    let body = "";
+    body += "SHIFT SUMMARY\r\n";
     body += sep;
 
-    body += 'Hours\n';
-    body += line('Total Associate Hours', fmt(shiftDataTotals.totalAssociateHours));
-    body += line('Total Workload Hours', fmt(shiftDataTotals.totalWorkLoadHours));
-    body += line('Associate Hours to Workload', fmt(shiftDataTotals.gap));
-    body += '\n';
+    body += "Hours\r\n";
+    body += line("Total Associate Hours", fmt(shiftDataTotals.totalAssociateHours));
+    body += line("Total Workload Hours", fmt(shiftDataTotals.totalWorkLoadHours));
+    body += line("Associate Hours to Workload", fmt(shiftDataTotals.gap));
+    body += "\r\n";
 
-    body += 'Departments Not Worked:\n';
+    body += "Departments Not Worked:\r\n";
     if (selectedDepartmentsNotWorked.length) {
-      selectedDepartmentsNotWorked.forEach(dep => {
+      selectedDepartmentsNotWorked.forEach((dep) => {
         const hrs = workloadHoursByDep?.[dep] ?? 0;
-        body += ` - ${dep} (${fmt(hrs, 2)} hrs)\n`;
+        body += ` - ${dep} (${fmt(hrs, 2)} hrs)\r\n`;
       });
-      body += line('Total Hours (Selected)', fmt(selectedNotWorkedHours, 2));
+      body += line("Total Hours (Selected)", fmt(selectedNotWorkedHours, 2));
     } else {
-      body += ' - None\n';
+      body += " - None\r\n";
     }
-    body += '\n';
+    body += "\r\n";
 
-    body += 'Metrics:\n';
-    body += line('Call Out %', callOutPercent);
-    body += line('Total Volume (Freight)', fmt(freightTotal, 0));
+    body += "Metrics:\r\n";
+    body += line("Call Out %", callOutPercent);
+    body += line("Total Volume (Freight)", fmt(freightTotal, 0));
     if (callOutNames.length) {
-      body += 'Call Outs:\n';
-      callOutNames.forEach(n => (body += ` - ${n}\n`));
+      body += "Call Outs:\r\n";
+      callOutNames.forEach((n) => (body += ` - ${n}\r\n`));
     }
-    body += '\n';
+    body += "\r\n";
 
-    body += 'Shift Notes\n';
-    body += line('Wins', (notes.wins || '').replace(/\n/g, ' | '));
-    body += line('Opportunities', (notes.opportunities || '').replace(/\n/g, ' | '));
-    body += line('Barriers', (notes.barriers || '').replace(/\n/g, ' | '));
-    body += line('Notes', (notes.otherNotes || '').replace(/\n/g, ' | '));
+    body += "Shift Notes\r\n";
+    body += line("Wins", (notes.wins || "").replace(/\r?\n/g, " | "));
+    body += line("Opportunities", (notes.opportunities || "").replace(/\r?\n/g, " | "));
+    body += line("Barriers", (notes.barriers || "").replace(/\r?\n/g, " | "));
+    body += line("Notes", (notes.otherNotes || "").replace(/\r?\n/g, " | "));
 
-    const mailto = `mailto:?subject=${encodeURIComponent('Shift Summary')}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailto;
+    return body;
   };
 
-  /* ---------------- Render ---------------- */
+  // Open Outlook Web compose with the summary in the body
+  const openOutlookWeb = () => {
+    const subject = `Shift Summary — ${date}`;
+    const body = buildSummaryBody();
+
+    // No "to" parameter since you don't need recipients
+    const href = `https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+
+    window.open(href, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className={styles.shiftSummaryContainer}>
       <Tabs onSaveShiftSummary={handleSaveShiftSummary} />
+
+      {/* Date toolbar */}
+      <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
+        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <button onClick={() => setDate(addDays(date, +1))}>▶</button>
+        {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
+      </div>
+
       <h2 className={styles.pageTitle}>Shift Summary</h2>
 
       <div className={styles.mainLayoutGrid}>
@@ -259,11 +287,11 @@ export default function ShiftSummary() {
               onChange={(e) => setNotWorked(e.target.value)}
             >
               <option value="">-- Select a Department --</option>
-              {departmentsList.map(dep => {
+              {departmentsList.map((dep) => {
                 const hrs = workloadHoursByDep?.[dep] ?? 0;
                 return (
                   <option key={dep} value={dep}>
-                    {dep} {hrs ? `(${fmt(hrs, 2)} hrs)` : ''}
+                    {dep} {hrs ? `(${fmt(hrs, 2)} hrs)` : ""}
                   </option>
                 );
               })}
@@ -273,15 +301,14 @@ export default function ShiftSummary() {
               Add Department
             </button>
 
-            {/* Selected list with hours */}
             <div className={styles.departmentsListContainer}>
               {selectedDepartmentsNotWorked.length === 0 ? (
                 <p>No departments selected.</p>
               ) : (
-                selectedDepartmentsNotWorked.map((dep, index) => {
+                selectedDepartmentsNotWorked.map((dep, i) => {
                   const hrs = workloadHoursByDep?.[dep] ?? 0;
                   return (
-                    <div key={`${dep}-${index}`} className={styles.departmentItem}>
+                    <div key={`${dep}-${i}`} className={styles.departmentItem}>
                       <span>
                         {dep} <span style={{ opacity: 0.8 }}>({fmt(hrs, 2)} hrs)</span>
                       </span>
@@ -297,7 +324,6 @@ export default function ShiftSummary() {
               )}
             </div>
 
-            {/* NEW: Total hours box for selected depts */}
             <div className={styles.infoBox} style={{ marginTop: 8 }}>
               <label className={styles.sectionTitle}>Total Hours Not Worked</label>
               <div className={styles.valueDisplay}>{fmt(selectedNotWorkedHours, 2)}</div>
@@ -307,7 +333,6 @@ export default function ShiftSummary() {
 
         {/* RIGHT COLUMN */}
         <div className={styles.columnRight}>
-          {/* Metrics (auto only) */}
           <div className={styles.infoBox}>
             <div className={styles.metricsGrid}>
               <div>
@@ -315,14 +340,16 @@ export default function ShiftSummary() {
                 <div className={styles.valueDisplay}>{callOutPercent}%</div>
                 {totalAssociates > 0 && (
                   <div className={styles.helperText}>
-                    ({totalAssociates - callOutNames.length}/{totalAssociates})
+                    ({callOutCount}/{totalAssociates})
                   </div>
                 )}
                 {callOutNames.length > 0 && (
                   <div className={styles.helperList}>
                     <strong>Call Outs:</strong>
                     <ul style={{ marginTop: 4, paddingLeft: 18 }}>
-                      {callOutNames.map((n, i) => <li key={i}>{n}</li>)}
+                      {callOutNames.map((n, i) => (
+                        <li key={i}>{n}</li>
+                      ))}
                     </ul>
                   </div>
                 )}
@@ -335,7 +362,6 @@ export default function ShiftSummary() {
             </div>
           </div>
 
-          {/* Notes */}
           <div className={styles.infoBox}>
             <label className={styles.sectionTitle}>Shift Notes</label>
             <div className={styles.notesContentBox}>
@@ -345,7 +371,7 @@ export default function ShiftSummary() {
                   className={styles.textareaField}
                   rows={2}
                   value={notes.wins}
-                  onChange={e => handleNoteChange('wins', e.target.value)}
+                  onChange={(e) => handleNoteChange("wins", e.target.value)}
                 />
               </div>
               <div>
@@ -354,7 +380,7 @@ export default function ShiftSummary() {
                   className={styles.textareaField}
                   rows={2}
                   value={notes.opportunities}
-                  onChange={e => handleNoteChange('opportunities', e.target.value)}
+                  onChange={(e) => handleNoteChange("opportunities", e.target.value)}
                 />
               </div>
               <div>
@@ -363,7 +389,7 @@ export default function ShiftSummary() {
                   className={styles.textareaField}
                   rows={2}
                   value={notes.barriers}
-                  onChange={e => handleNoteChange('barriers', e.target.value)}
+                  onChange={(e) => handleNoteChange("barriers", e.target.value)}
                 />
               </div>
               <div>
@@ -372,7 +398,7 @@ export default function ShiftSummary() {
                   className={styles.textareaField}
                   rows={4}
                   value={notes.otherNotes}
-                  onChange={e => handleNoteChange('otherNotes', e.target.value)}
+                  onChange={(e) => handleNoteChange("otherNotes", e.target.value)}
                 />
               </div>
             </div>
@@ -380,9 +406,11 @@ export default function ShiftSummary() {
         </div>
       </div>
 
-      {/* Email (kept; no recipient input shown) */}
-      <div className={styles.buttonContainer}>
-        <button onClick={sendEmail} className={styles.emailButton}>Email Shift Summary</button>
+      {/* Single email action: Outlook Web */}
+      <div className={styles.buttonContainer} style={{ gap: 8 }}>
+        <button onClick={openOutlookWeb} className={styles.emailButton}>
+          Email Summary
+        </button>
       </div>
     </div>
   );

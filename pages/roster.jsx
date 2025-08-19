@@ -1,76 +1,112 @@
 // pages/roster.jsx
-import React, { useState, useEffect } from 'react';
-import Tabs from '../components/Tabs';
-import styles from './Roster.module.css';
-import axios from 'axios';
-import { toast } from 'react-toastify';
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import axios from "axios";
+import { toast } from "react-toastify";
+import Tabs from "../components/Tabs";
+import styles from "./Roster.module.css";
 
 const BASE_HOURS_PER_ASSOCIATE = 6;
+const isoToday = () => new Date().toISOString().split("T")[0];
+const addDays = (iso, n) => {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split("T")[0];
+};
 
 /* ---------- Helpers ---------- */
 const sortRosterByName = (list) => {
   const withIndex = list.map((item, idx) => ({ item, idx }));
   withIndex.sort((a, b) => {
-    const an = (a.item.name || '').trim().toLowerCase();
-    const bn = (b.item.name || '').trim().toLowerCase();
-    const aEmpty = an === '';
-    const bEmpty = bn === '';
-    if (aEmpty && bEmpty) return a.idx - b.idx;
-    if (aEmpty) return 1;
+    const an = (a.item.name || "").trim().toLowerCase();
+    const bn = (b.item.name || "").trim().toLowerCase();
+    const aEmpty = an === "";
+    const bEmpty = bn === "";
+    if (aEmpty && bEmpty) return a.idx - b.idx; // keep original order
+    if (aEmpty) return 1;                       // empty names last
     if (bEmpty) return -1;
     if (an < bn) return -1;
     if (an > bn) return 1;
     return a.idx - b.idx;
   });
-  return withIndex.map(x => x.item);
+  return withIndex.map((x) => x.item);
 };
 
 const calculateHours = (assoc) => {
-  let hoursFromCheckboxes = 0;
-  if (assoc.earlyIn8)   hoursFromCheckboxes += 2;
-  if (assoc.earlyIn830) hoursFromCheckboxes += 1.5;
-  if (assoc.earlyIn9)   hoursFromCheckboxes += 1;
-  if (assoc.lc1) hoursFromCheckboxes += -3.3;
-  if (assoc.lc2) hoursFromCheckboxes += -1.5;
-  if (assoc.lc3) hoursFromCheckboxes += -0.9;
-  if (assoc.lc4) hoursFromCheckboxes += -0.3;
-  if (assoc.nonStockFull) hoursFromCheckboxes += -6;
-  if (assoc.nonStockHalf) hoursFromCheckboxes += -3;
-  let finalHoursCalculated = BASE_HOURS_PER_ASSOCIATE + hoursFromCheckboxes;
-  if (assoc.callOut) finalHoursCalculated = 0;
-  return Math.max(0, parseFloat(finalHoursCalculated.toFixed(2)));
+  let h = BASE_HOURS_PER_ASSOCIATE;
+  if (assoc.earlyIn8) h += 2;
+  if (assoc.earlyIn830) h += 1.5;
+  if (assoc.earlyIn9) h += 1;
+  if (assoc.lc1) h += -3.3;
+  if (assoc.lc2) h += -1.5;
+  if (assoc.lc3) h += -0.9;
+  if (assoc.lc4) h += -0.3;
+  if (assoc.nonStockFull) h += -6;
+  if (assoc.nonStockHalf) h += -3;
+  if (assoc.callOut) h = 0;
+  return Math.max(0, parseFloat(h.toFixed(2)));
 };
 
 export default function RosterPage() {
+  const router = useRouter();
+  const qDate = typeof router.query.date === "string" ? router.query.date : null;
+
+  const [date, setDate] = useState(qDate || isoToday());
+  const [loading, setLoading] = useState(false);
   const [roster, setRoster] = useState([]);
 
+  /* Keep URL ?date= in sync for shareable links */
   useEffect(() => {
-    async function fetchInitialRoster() {
-      try {
-        const response = await axios.get('/api/app-data');
-        const fetchedRosterData = response.data.roster || [];
-        setRoster(fetchedRosterData); // No sort here
-      } catch (error) {
-        console.error('RosterPage: Failed to fetch initial roster data:', error);
-        toast.error('Could not load saved roster.');
-        setRoster([]);
-      }
-    }
-    fetchInitialRoster();
-  }, []);
+    if (!router.isReady) return;
+    router.replace({ pathname: router.pathname, query: { date } }, undefined, {
+      shallow: true,
+    });
+  }, [date, router.isReady]); // keep in sync when date changes
 
+  /* Load roster for selected date (from /api/roster) */
+  useEffect(() => {
+    let cancelled = false;
+
+    setRoster([]);            // clear previous day immediately
+    setLoading(true);
+
+    axios
+      .get("/api/roster", {
+        params: { date },
+        headers: { "Cache-Control": "no-cache" },
+      })
+      .then(({ data }) => {
+        if (cancelled) return;
+        // API returns a doc or an empty default doc; both include .roster
+        const list = Array.isArray(data?.roster) ? data.roster : [];
+        setRoster(list);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        console.error("Roster load failed", e);
+        toast.error("Could not load roster for that day.");
+        setRoster([]);
+      })
+      .finally(() => !cancelled && setLoading(false));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [date]);
+
+  /* Handlers */
   const handleNameChange = (idx, value) => {
     const copy = [...roster];
     copy[idx].name = value;
-    setRoster(copy); // No sort here
+    setRoster(copy);
   };
 
   const handleCheckboxChange = (idx, field, checked) => {
     const copy = [...roster];
-    if (field === 'nonStockFull' && checked) {
+    if (field === "nonStockFull" && checked) {
       copy[idx].nonStockFull = true;
       copy[idx].nonStockHalf = false;
-    } else if (field === 'nonStockHalf' && checked) {
+    } else if (field === "nonStockHalf" && checked) {
       copy[idx].nonStockHalf = true;
       copy[idx].nonStockFull = false;
     } else {
@@ -80,62 +116,78 @@ export default function RosterPage() {
   };
 
   const addAssociate = () => {
-    setRoster(prev => [
+    setRoster((prev) => [
       ...prev,
       {
-        name: '',
-        earlyIn8: false, earlyIn830: false, earlyIn9: false,
+        name: "",
+        earlyIn8: false,
+        earlyIn830: false,
+        earlyIn9: false,
         callOut: false,
-        nonStockFull: false, nonStockHalf: false,
-        lc1: false, lc2: false, lc3: false, lc4: false,
+        nonStockFull: false,
+        nonStockHalf: false,
+        lc1: false,
+        lc2: false,
+        lc3: false,
+        lc4: false,
       },
-    ]); // No sort here
+    ]);
   };
 
   const removeAssociate = (idx) => {
     setRoster(roster.filter((_, i) => i !== idx));
   };
 
-  const activeAssociates = roster.filter(assoc => assoc.name.trim() !== '');
-  const callOutCount = activeAssociates.filter(a => a.callOut).length;
-  const totalCount = Math.max(0, activeAssociates.length - callOutCount);
+  /* Derived totals */
+  const active = roster.filter((a) => (a.name || "").trim() !== "");
+  const callOuts = active.filter((a) => a.callOut).length;
+  const totalCount = Math.max(0, active.length - callOuts);
+
   const hoursWorkedByAssociatesSummary = totalCount * BASE_HOURS_PER_ASSOCIATE;
-  const associateExtraHoursSummary = activeAssociates.reduce((sum, assoc) => {
-    const deviation = calculateHours(assoc) - BASE_HOURS_PER_ASSOCIATE;
-    return sum + deviation;
-  }, 0);
-  const finalTotalHoursSummary = activeAssociates.reduce(
-    (sum, assoc) => sum + calculateHours(assoc),
+  const associateExtraHoursSummary = active.reduce(
+    (s, a) => s + (calculateHours(a) - BASE_HOURS_PER_ASSOCIATE),
     0
   );
+  const finalTotalHoursSummary = active.reduce((s, a) => s + calculateHours(a), 0);
 
+  /* Save THIS day’s roster via /api/roster-save */
   const handleSaveRoster = async () => {
     try {
-      const rosterToSave = sortRosterByName(
-        roster.filter(assoc => assoc.name.trim() !== '')
-      );
-      const response = await axios.post('/api/app-data', {
-        type: 'roster',
-        data: {
-          roster: rosterToSave,
-          finalTotalHoursSummary: finalTotalHoursSummary,
-        },
-      });
-      if (response.status === 200) {
-        toast.success('Roster data saved successfully!');
-        setRoster(rosterToSave); // Sorted only after save
+      const rosterToSave = sortRosterByName(active);
+      const payload = {
+        id: `roster-${date}`,
+        date,
+        siteId: "NH-01",
+        roster: rosterToSave,
+        finalTotalHoursSummary,
+        version: 1,
+      };
+      const r = await axios.post("/api/roster-save", payload);
+      if (r.status === 200) {
+        toast.success(`Roster saved for ${date}`);
+        setRoster(rosterToSave);
       } else {
-        toast.error('Failed to save roster data.');
+        toast.error("Failed to save roster.");
       }
-    } catch (error) {
-      console.error('Error saving roster data:', error);
-      toast.error('An error occurred while saving roster data.');
+    } catch (e) {
+      console.error(e);
+      toast.error(`Save failed: ${e?.response?.data?.error || e.message}`);
     }
   };
 
+  /* Render */
   return (
     <div className={styles.rosterContainer}>
       <Tabs onSaveRoster={handleSaveRoster} />
+
+      {/* Date toolbar */}
+      <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
+        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <button onClick={() => setDate(addDays(date, 1))}>▶</button>
+        {loading && <span>Loading…</span>}
+      </div>
+
       <h2 className={styles.pageHeading}>Daily Roster</h2>
 
       <div className={styles.mainLayoutGrid}>
@@ -143,11 +195,21 @@ export default function RosterPage() {
           <table className={styles.rosterTable}>
             <thead>
               <tr>
-                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associates</th>
-                <th colSpan="3" className={styles.tableHeaderGroup}>Early In</th>
-                <th rowSpan="2" className={styles.tableHeaderCell}>Call Out / Non-Stocking Hours</th>
-                <th colSpan="4" className={styles.tableHeaderGroup}>Learning Curves</th>
-                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.hoursWorkedCol}`}>Hours Worked by Associates</th>
+                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.associateCol}`}>
+                  Associates
+                </th>
+                <th colSpan="3" className={styles.tableHeaderGroup}>
+                  Early In
+                </th>
+                <th rowSpan="2" className={styles.tableHeaderCell}>
+                  Call Out / Non-Stocking Hours
+                </th>
+                <th colSpan="4" className={styles.tableHeaderGroup}>
+                  Learning Curves
+                </th>
+                <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.hoursWorkedCol}`}>
+                  Hours Worked by Associates
+                </th>
                 <th rowSpan="2" className={styles.tableHeaderCell}>Actions</th>
               </tr>
               <tr>
@@ -160,6 +222,7 @@ export default function RosterPage() {
                 <th className={styles.tableHeaderCell}>LC4</th>
               </tr>
             </thead>
+
             <tbody>
               {roster.map((assoc, idx) => (
                 <tr key={idx} className={styles.tableRow}>
@@ -171,62 +234,103 @@ export default function RosterPage() {
                     />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.earlyIn8}
-                      onChange={(e) => handleCheckboxChange(idx, 'earlyIn8', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.earlyIn8}
+                      onChange={(e) => handleCheckboxChange(idx, "earlyIn8", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.earlyIn830}
-                      onChange={(e) => handleCheckboxChange(idx, 'earlyIn830', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.earlyIn830}
+                      onChange={(e) => handleCheckboxChange(idx, "earlyIn830", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.earlyIn9}
-                      onChange={(e) => handleCheckboxChange(idx, 'earlyIn9', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.earlyIn9}
+                      onChange={(e) => handleCheckboxChange(idx, "earlyIn9", e.target.checked)}
+                    />
                   </td>
-                  <td className={`${styles.tableCell}`}>
+
+                  <td className={styles.tableCell}>
                     <div className={styles.calloutSplitCell}>
                       <div className={styles.calloutHalf}>
                         <label className={styles.calloutLabel}>Call Out</label>
-                        <input type="checkbox" checked={!!assoc.callOut}
-                          onChange={(e) => handleCheckboxChange(idx, 'callOut', e.target.checked)} />
+                        <input
+                          type="checkbox"
+                          checked={!!assoc.callOut}
+                          onChange={(e) => handleCheckboxChange(idx, "callOut", e.target.checked)}
+                        />
                       </div>
                       <div className={styles.calloutHalf}>
                         <label className={styles.calloutLabel}>Non-Stocking</label>
                         <div className={styles.nonStockStack}>
                           <label className={styles.nsOption}>
                             <span>Full</span>
-                            <input type="checkbox" checked={!!assoc.nonStockFull}
-                              onChange={(e) => handleCheckboxChange(idx, 'nonStockFull', e.target.checked)} />
+                            <input
+                              type="checkbox"
+                              checked={!!assoc.nonStockFull}
+                              onChange={(e) =>
+                                handleCheckboxChange(idx, "nonStockFull", e.target.checked)
+                              }
+                            />
                           </label>
                           <label className={styles.nsOption}>
                             <span>Half</span>
-                            <input type="checkbox" checked={!!assoc.nonStockHalf}
-                              onChange={(e) => handleCheckboxChange(idx, 'nonStockHalf', e.target.checked)} />
+                            <input
+                              type="checkbox"
+                              checked={!!assoc.nonStockHalf}
+                              onChange={(e) =>
+                                handleCheckboxChange(idx, "nonStockHalf", e.target.checked)
+                              }
+                            />
                           </label>
                         </div>
                       </div>
                     </div>
                   </td>
+
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc1}
-                      onChange={(e) => handleCheckboxChange(idx, 'lc1', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc1}
+                      onChange={(e) => handleCheckboxChange(idx, "lc1", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc2}
-                      onChange={(e) => handleCheckboxChange(idx, 'lc2', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc2}
+                      onChange={(e) => handleCheckboxChange(idx, "lc2", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc3}
-                      onChange={(e) => handleCheckboxChange(idx, 'lc3', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc3}
+                      onChange={(e) => handleCheckboxChange(idx, "lc3", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc4}
-                      onChange={(e) => handleCheckboxChange(idx, 'lc4', e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc4}
+                      onChange={(e) => handleCheckboxChange(idx, "lc4", e.target.checked)}
+                    />
                   </td>
+
                   <td className={`${styles.tableCell} ${styles.outputHours}`}>
                     {calculateHours(assoc).toFixed(2)}
                   </td>
+
                   <td className={styles.tableCell}>
-                    <button onClick={() => removeAssociate(idx)} className={styles.removeAssociateButton}>
+                    <button
+                      onClick={() => removeAssociate(idx)}
+                      className={styles.removeAssociateButton}
+                    >
                       Remove
                     </button>
                   </td>
@@ -234,12 +338,14 @@ export default function RosterPage() {
               ))}
             </tbody>
           </table>
+
           <div className={styles.buttonRow}>
             <button onClick={addAssociate} className={styles.addAssociateButton}>
               + Add Associate
             </button>
           </div>
         </div>
+
         <div className={styles.summaryBox}>
           <h3 className={styles.sectionTitle}>Summary</h3>
           <div className={styles.summaryItem}>
@@ -262,9 +368,8 @@ export default function RosterPage() {
           </div>
         </div>
       </div>
-      <div className={styles.totalCountFooter}>
-        Total Associates: {totalCount}
-      </div>
+
+      <div className={styles.totalCountFooter}>Total Associates: {totalCount}</div>
     </div>
   );
 }

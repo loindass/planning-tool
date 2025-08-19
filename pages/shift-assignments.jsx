@@ -1,129 +1,170 @@
 // pages/shift-assignments.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { useRouter } from 'next/router';
 import Tabs from '../components/Tabs';
 import styles from './ShiftAssignments.module.css';
 
-// --- A master config for the Area Breakdown table's structure and order ---
+/* ---------- Areas (unchanged) ---------- */
 const BREAKDOWN_CONFIG = [
-    { name: 'Foods', departments: ['Foods'] },
-    { name: 'Liquids', departments: ['Liquids'] },
-    { name: 'Candy', departments: ['Candy'] },
-    { name: 'Wine', departments: ['Wine'] },
-    { name: 'Dairy/97 Wall', departments: ['Dairy', '97 Wall'] },
-    { name: 'Frozen', departments: ['Frozen'] },
-    { name: 'Infants', departments: ['Infants'] },
-    { name: 'Paper', departments: ['Paper'] },
-    { name: 'Chem', departments: ['Chem'] },
-    { name: 'Pets', departments: ['Pets'] },
-    { name: 'OTC', departments: ['OTC'] },
-    { name: 'HBA', departments: ['HBA'] },
-    { name: 'Beauty', departments: ['Beauty'] },
-    { name: 'Middle', departments: ['Stationary', 'Crafts', 'Celebration', 'Home Decor', 'Bath & Shower', 'Bedding', 'Closet Organization'] },
-    { name: 'Auto/Hardware/Sporting', departments: ['Auto', 'Hardware', 'Motor Oil', 'Paint', 'Sporting'] },
-    { name: 'Housewares', departments: ['Kitchen & Dining', 'Furniture & Luggage', 'Housewares'] },
-    { name: 'Toys', departments: ['Toys'] },
-    { name: 'L&G', departments: ['Lawn and Garden'] },
-    { name: 'Seasonal', departments: ['Seasonal'] },
-    { name: 'Apparel', departments: ['Apparel'] },
+  { name: 'Foods', departments: ['Foods'] },
+  { name: 'Liquids', departments: ['Liquids'] },
+  { name: 'Candy', departments: ['Candy'] },
+  { name: 'Wine', departments: ['Wine'] },
+  { name: 'Dairy/97 Wall', departments: ['Dairy', '97 Wall'] },
+  { name: 'Frozen', departments: ['Frozen'] },
+  { name: 'Infants', departments: ['Infants'] },
+  { name: 'Paper', departments: ['Paper'] },
+  { name: 'Chem', departments: ['Chem'] },
+  { name: 'Pets', departments: ['Pets'] },
+  { name: 'OTC', departments: ['OTC'] },
+  { name: 'HBA', departments: ['HBA'] },
+  { name: 'Beauty', departments: ['Beauty'] },
+  { name: 'Middle', departments: ['Stationary', 'Crafts', 'Celebration', 'Home Decor', 'Bath & Shower', 'Bedding', 'Closet Organization'] },
+  { name: 'Auto/Hardware/Sporting', departments: ['Auto', 'Hardware', 'Motor Oil', 'Paint', 'Sporting'] },
+  { name: 'Housewares', departments: ['Kitchen & Dining', 'Furniture & Luggage', 'Housewares'] },
+  { name: 'Toys', departments: ['Toys'] },
+  { name: 'L&G', departments: ['Lawn and Garden'] },
+  { name: 'Seasonal', departments: ['Seasonal'] },
+  { name: 'Apparel', departments: ['Apparel'] },
 ];
 
-// --- NEW: This is the list that will now populate your dropdowns ---
 const ASSIGNABLE_AREAS = [
-    ...BREAKDOWN_CONFIG.map(group => group.name), // All the groups from the breakdown
-    'Clean Up', // Other assignable areas not in the breakdown
-    'Backroom'
-].sort(); // Sort alphabetically for easy selection
+  ...BREAKDOWN_CONFIG.map(g => g.name),
+  'Clean Up',
+  'Backroom',
+].sort();
 
+/* ---------- Small date helpers ---------- */
+const isoToday = () => new Date().toISOString().split('T')[0];
+const addDays = (iso, n) => { const d = new Date(iso); d.setDate(d.getDate() + n); return d.toISOString().split('T')[0]; };
 
 export default function ShiftAssignmentsPage() {
-  const [assignments, setAssignments] = useState([]);
-  const [workloadData, setWorkloadData] = useState({});
+  const router = useRouter();
+  const qDate = typeof router.query.date === 'string' ? router.query.date : null;
+
+  const [date, setDate] = useState(qDate || isoToday());
+  const [loading, setLoading] = useState(false);
+
+  const [assignments, setAssignments] = useState([]); // [{ associateName, primary, secondary, tertiary }]
+  const [workloadData, setWorkloadData] = useState({}); // for area breakdown table
   const [areaBreakdown, setAreaBreakdown] = useState([]);
 
-  // --- FETCH DATA & SYNC WITH ROSTER ---
+  /* Keep the ?date= in the URL for shareability */
   useEffect(() => {
-    const fetchAndSyncData = async () => {
+    if (!router.isReady) return;
+    router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
+  }, [date, router]);
+
+  /* Load roster + saved assignments for THIS date */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
       try {
-        const response = await axios.get('/api/app-data');
-        const activeRoster = response.data.roster?.filter(a => a.name.trim() !== '') || [];
-        const savedAssignments = response.data.shiftAssignments || [];
-        const fetchedWorkload = response.data.shiftData?.workloadData || {};
+        setLoading(true);
 
-        setWorkloadData(fetchedWorkload);
+        // 1) Roster for the day (names drive the rows)
+        const rRes = await axios.get('/api/roster', { params: { date } });
+        const rosterDoc = Array.isArray(rRes.data) ? rRes.data[0] : rRes.data;
+        const roster = rosterDoc?.roster || [];
 
-        const syncedAssignments = activeRoster.map(rosterAssociate => {
-          const saved = savedAssignments.find(sa => sa.associateName === rosterAssociate.name);
-          return {
-            associateName: rosterAssociate.name,
-            primary: saved?.primary || '',
-            secondary: saved?.secondary || '',
-            tertiary: saved?.tertiary || ''
-          };
-        });
-        setAssignments(syncedAssignments);
-      } catch (error) {
-        console.error("Failed to fetch data for assignments:", error);
-        toast.error("Could not load initial data.");
+        // 2) Saved assignments for the day
+        const aRes = await axios.get('/api/shift-assignments', { params: { date } });
+        const aDoc = Array.isArray(aRes.data) ? aRes.data[0] : aRes.data;
+        const savedAssignments = aDoc?.assignments || [];
+
+        // 3) Optional: workload (if your shift-data endpoint is already date-based)
+        try {
+          const sd = await axios.get('/api/shift-data', { params: { date } });
+          const sdDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
+          setWorkloadData(sdDoc?.workloadData || {});
+        } catch {
+          setWorkloadData({});
+        }
+
+        // Merge: map active roster -> attach saved picks if present
+        const merged = roster
+          .filter(a => (a.name || '').trim() !== '')
+          .map(r => {
+            const saved = savedAssignments.find(sa => sa.associateName === r.name);
+            return {
+              associateName: r.name,
+              primary: saved?.primary || '',
+              secondary: saved?.secondary || '',
+              tertiary: saved?.tertiary || '',
+            };
+          });
+
+        if (!cancelled) setAssignments(merged);
+      } catch (err) {
+        console.error('Failed to load assignments for day:', err);
+        if (!cancelled) {
+          setAssignments([]);
+          toast.error('Could not load assignments for that day.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    };
-    fetchAndSyncData();
-  }, []);
+    })();
+    return () => { cancelled = true; };
+  }, [date]);
 
-  // --- CALCULATE AREA BREAKDOWN using the config ---
+  /* Area breakdown from workload data (same logic you had) */
   useEffect(() => {
-    if (Object.keys(workloadData).length === 0) return;
-
-    const newBreakdown = BREAKDOWN_CONFIG.map(group => {
-      const totalHours = group.departments.reduce((sum, deptName) => {
-        return sum + (workloadData[deptName]?.hours || 0);
-      }, 0);
-
-      return {
-        area: group.name,
-        hours: totalHours,
-        suggestedStaffing: totalHours / 6
-      };
+    if (!workloadData || !Object.keys(workloadData).length) { setAreaBreakdown([]); return; }
+    const rows = BREAKDOWN_CONFIG.map(group => {
+      const hours = group.departments.reduce((sum, d) => sum + (workloadData[d]?.hours || 0), 0);
+      return { area: group.name, hours, suggestedStaffing: hours / 6 };
     });
-
-    setAreaBreakdown(newBreakdown);
-
+    setAreaBreakdown(rows);
   }, [workloadData]);
 
-  // --- HANDLERS ---
-  const handleAssignmentChange = (associateName, assignmentType, department) => {
-    setAssignments(currentAssignments =>
-      currentAssignments.map(assoc =>
-        assoc.associateName === associateName
-          ? { ...assoc, [assignmentType]: department }
-          : assoc
-      )
+  /* Handlers */
+  const handleAssignmentChange = (associateName, field, value) => {
+    setAssignments(prev =>
+      prev.map(a => a.associateName === associateName ? { ...a, [field]: value } : a)
     );
   };
 
   const handleSaveAssignments = async () => {
     try {
-      const response = await axios.post('/api/app-data', {
-        type: 'shiftAssignments',
-        data: { assignments }
-      });
-      if (response.status === 200) {
-        toast.success("Assignments saved successfully!");
+      const payload = {
+        id: `assign-${date}`,
+        date,
+        siteId: 'NH-01',
+        assignments,
+        version: 1,
+      };
+      const res = await axios.post('/api/shift-assignments-save', payload);
+      if (res.status === 200) {
+        toast.success(`Assignments saved for ${date}`);
       } else {
-        toast.error("Failed to save assignments.");
+        toast.error('Failed to save assignments.');
       }
-    } catch (error) {
-      console.error("Error saving assignments:", error);
-      toast.error("An error occurred while saving assignments.");
+    } catch (err) {
+      console.error(err);
+      toast.error(`Save failed: ${err?.response?.data?.error || err.message}`);
     }
   };
 
+  /* Render */
   return (
     <div className={styles.assignmentsContainer}>
       <Tabs onSaveAssignments={handleSaveAssignments} />
+
+      {/* Date toolbar */}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '12px 0' }}>
+        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
+        <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+        <button onClick={() => setDate(addDays(date, 1))}>▶</button>
+        {loading && <span>Loading…</span>}
+      </div>
+
       <h2 className={styles.pageHeading}>Daily Assignments</h2>
+
       <div className={styles.mainLayoutGrid}>
+        {/* Left: assignments table */}
         <div className={styles.tableWrapper}>
           <table className={styles.assignmentsTable}>
             <thead>
@@ -138,14 +179,13 @@ export default function ShiftAssignmentsPage() {
               {assignments.map(assoc => (
                 <tr key={assoc.associateName} className={styles.tableRow}>
                   <td className={`${styles.tableCell} ${styles.nameCell}`}>{assoc.associateName}</td>
-                  {['primary', 'secondary', 'tertiary'].map(type => (
-                    <td key={type} className={styles.tableCell}>
+                  {['primary', 'secondary', 'tertiary'].map(field => (
+                    <td key={field} className={styles.tableCell}>
                       <select
-                        value={assoc[type]}
-                        onChange={(e) => handleAssignmentChange(assoc.associateName, type, e.target.value)}
+                        value={assoc[field]}
+                        onChange={e => handleAssignmentChange(assoc.associateName, field, e.target.value)}
                       >
                         <option value="">-- Select --</option>
-                        {/* MODIFIED: The dropdown now uses the new list of assignable areas */}
                         {ASSIGNABLE_AREAS.map(area => (
                           <option key={area} value={area}>{area}</option>
                         ))}
@@ -154,9 +194,14 @@ export default function ShiftAssignmentsPage() {
                   ))}
                 </tr>
               ))}
+              {assignments.length === 0 && (
+                <tr><td colSpan={4} className={styles.tableCell}>No associates on the roster for this date.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
+
+        {/* Right: Area breakdown (from workload) */}
         <div className={styles.tableWrapper}>
           <table className={styles.areaBreakdownTable}>
             <thead>
@@ -175,13 +220,13 @@ export default function ShiftAssignmentsPage() {
                 </tr>
               ))}
               <tr className={styles.totalRow}>
-                  <td className={`${styles.tableCell} ${styles.nameCell}`}>Total</td>
-                  <td className={`${styles.tableCell} ${styles.outputCell}`}>
-                      {areaBreakdown.reduce((sum, area) => sum + area.hours, 0).toFixed(2)}
-                  </td>
-                  <td className={`${styles.tableCell} ${styles.outputCell}`}>
-                      {areaBreakdown.reduce((sum, area) => sum + area.suggestedStaffing, 0).toFixed(2)}
-                  </td>
+                <td className={`${styles.tableCell} ${styles.nameCell}`}>Total</td>
+                <td className={`${styles.tableCell} ${styles.outputCell}`}>
+                  {areaBreakdown.reduce((s, r) => s + r.hours, 0).toFixed(2)}
+                </td>
+                <td className={`${styles.tableCell} ${styles.outputCell}`}>
+                  {areaBreakdown.reduce((s, r) => s + r.suggestedStaffing, 0).toFixed(2)}
+                </td>
               </tr>
             </tbody>
           </table>
