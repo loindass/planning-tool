@@ -43,7 +43,7 @@ export default function Tabs(props) {
           const isActive = router.pathname === href;
           return (
             <li key={href} className={styles.navItem}>
-              <Link href={href}>
+              <Link href={href} legacyBehavior>
                 <div
                   className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
                   onMouseEnter={() => setHoveredTab(index)}
@@ -56,24 +56,22 @@ export default function Tabs(props) {
           );
         })}
       </ul>
-
       {(onSave || onReset) && ( // Only show the div if there's a save or reset button to display
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        (<div style={{ display: 'flex', gap: '0.5rem' }}>
           {onSave && (
             <button onClick={onSave} className={styles.saveRosterButton}>
               {buttonText}
             </button>
           )}
           {onReset && ( // Conditionally render the Reset button
-            <button
+            (<button
               onClick={onReset}
               className={styles.saveRosterButton} // Reusing button style
               style={{ backgroundColor: '#c62828' }} // Specific style for reset button
-            >
-              Reset
-            </button>
+            >Reset
+                          </button>)
           )}
-        </div>
+        </div>)
       )}
     </nav>
   );
