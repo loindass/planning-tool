@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { useRouter } from 'next/router';
 import { Bar } from 'react-chartjs-2';
 import { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import Tabs from '../components/Tabs';
@@ -15,7 +16,8 @@ const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 
 
 const iso = (d) => new Date(d).toISOString().split('T')[0];
 const addDays = (isoStr, n) => { const d = new Date(isoStr); d.setDate(d.getDate() + n); return iso(d); };
-// Get the Saturday of the week that contains the given date
+
+// Compute the Saturday of the week that contains the given date
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
   const day = d.getDay();               // 0=Sun .. 6=Sat
@@ -25,6 +27,8 @@ const startOfWeekSat = (dateOrIso) => {
 };
 
 export default function SchedulesPage() {
+  const router = useRouter();
+
   // Week anchor (Saturday)
   const [weekBase, setWeekBase] = useState(() => startOfWeekSat(new Date()));
 
@@ -136,16 +140,16 @@ export default function SchedulesPage() {
           .sort((a, b) => a.name.localeCompare(b.name));
       });
       await axios.post('/api/app-data', { type: 'schedule', data: payload });
-      toast.success('Weekly schedule templates saved!');
+      toast.success('Weekly schedule templates saved.');
     } catch {
       toast.error('Failed to save schedule templates.');
     }
   };
 
-  // ---- NEW: Use weekBase + day offset to compute the real YYYY-MM-DD for each day
+  // Use weekBase + day offset to compute the real YYYY-MM-DD for each day
   const dateForDay = (day /* 'monday' etc. */) => addDays(weekBase, DAY_OFFSETS[day]);
 
-  // Load the roster for the computed date and save it via the date-based endpoint
+  // Load the roster for the computed date and save it with the normalized shape
   const handleLoadRoster = async (day) => {
     if (isLocked.overnightAssociate) {
       toast.info('Cannot load roster while locked.');
@@ -161,11 +165,11 @@ export default function SchedulesPage() {
       return;
     }
 
-    const date = dateForDay(day); // ← this day’s actual calendar date (YYYY-MM-DD)
+    const date = dateForDay(day); // YYYY-MM-DD
 
-    if (window.confirm(`Create/overwrite roster for ${date} with ${day} schedule?`)) {
+    if (window.confirm(`Create or overwrite roster for ${date} from the ${day} schedule?`)) {
       try {
-        const rosterDoc = names.map((n) => ({
+        const rows = names.map((n) => ({
           name: n,
           earlyIn8: false,
           earlyIn830: false,
@@ -179,18 +183,17 @@ export default function SchedulesPage() {
           lc4: false,
         }));
 
-        const total = rosterDoc.length * 6;
-
         await axios.post('/api/roster-save', {
-          id: `roster-${date}`,
+          id: `roster_${date}`,      // normalized id
           date,
           siteId: 'NH-01',
-          roster: rosterDoc,
-          finalTotalHoursSummary: total,
+          rows,                      // normalized key
+          finalTotalHoursSummary: rows.length * 6,
           version: 1,
         });
 
         toast.success(`Roster loaded for ${date}`);
+        router.push(`/roster?date=${encodeURIComponent(date)}`);
       } catch (err) {
         console.error(err);
         toast.error(`Failed to load roster for ${date}`);
@@ -226,14 +229,14 @@ export default function SchedulesPage() {
     <div className={styles.container}>
       <Tabs onSaveSchedule={handleSaveTemplate} />
 
-      {/* NEW: Week toolbar (Saturday-based) */}
+      {/* Week toolbar (Saturday-based) */}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '10px 0 18px' }}>
         <button onClick={() => setWeekBase(addDays(weekBase, -7))}>◀</button>
         <input
           type="date"
           value={weekBase}
           onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
-          title="Pick any date; we’ll use that week (Sat–Fri)"
+          title="Pick any date; we use that week Sat–Fri"
         />
         <button onClick={() => setWeekBase(addDays(weekBase, 7))}>▶</button>
         <span style={{ opacity: 0.8 }}>Week of {weekBase} (Sat–Fri)</span>
@@ -273,7 +276,6 @@ export default function SchedulesPage() {
                       <th key={lbl}>
                         {lbl}
                         <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>
-                          {/* Show the actual date so users see where it goes */}
                           {dateForDay(DAYS_OF_WEEK[i])}
                         </div>
                       </th>
