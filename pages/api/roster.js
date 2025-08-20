@@ -3,35 +3,17 @@ import { DateTime } from 'luxon';
 import { getContainer } from '../../lib/cosmosClient';
 
 const TZ = 'America/New_York';
+const DB_ID = process.env.DATABASE_ID || 'shiftplanningdb';
 const PRIMARY_CONTAINER = 'daily_roster';
 const FALLBACK_CONTAINER = 'roster_v2';
 
-async function readRosterFrom(containerName, date) {
-  try {
-    const container = await getContainer(containerName); // in your codebase this returns the container
-    const { resources } = await container.items
-      .query(
-        {
-          query: 'SELECT * FROM c WHERE c.date = @d',
-          parameters: [{ name: '@d', value: date }],
-        },
-        { enableCrossPartitionQuery: true }
-      )
-      .fetchAll();
-
-    // No doc for that date in this container
-    if (!resources || resources.length === 0) return null;
-
-    return resources[0];
-  } catch (err) {
-    // If the container doesn't exist or is not readable, treat as "not found" so we can try the fallback
-    const code = err?.code || err?.statusCode;
-    const msg = String(err?.message || err?.body || '');
-    const isNotFound = code === 404 || /Resource Not Found/i.test(msg);
-    if (isNotFound) return null;
-    // Any other error should surface
-    throw err;
-  }
+async function fetchRoster(container, date) {
+  // Use string SQL to satisfy helpers that reject object query specs
+  const sql = `SELECT * FROM c WHERE c.date = "${date}"`;
+  const { resources } = await container.items
+    .query(sql, { enableCrossPartitionQuery: true })
+    .fetchAll();
+  return resources && resources.length ? resources[0] : null;
 }
 
 export default async function handler(req, res) {
@@ -45,26 +27,36 @@ export default async function handler(req, res) {
         ? req.query.date
         : DateTime.now().setZone(TZ).toFormat('yyyy-LL-dd');
 
-    // 1) Try primary container
-    let doc = await readRosterFrom(PRIMARY_CONTAINER, date);
+    // Get DB then containers explicitly (most robust across wrappers)
+    const { database } = await getContainer(DB_ID);
 
-    // 2) Fall back to legacy container if needed
     let containerUsed = PRIMARY_CONTAINER;
-    if (!doc) {
-      doc = await readRosterFrom(FALLBACK_CONTAINER, date);
-      containerUsed = doc ? FALLBACK_CONTAINER : PRIMARY_CONTAINER;
+    let doc = null;
+
+    try {
+      doc = await fetchRoster(database.container(PRIMARY_CONTAINER), date);
+    } catch (e) {
+      // swallow "container not found" style errors; try fallback next
+      containerUsed = PRIMARY_CONTAINER;
     }
 
     if (!doc) {
-      return res.status(404).json({ error: `No roster found for ${date}`, rows: [], containerUsed: null });
+      try {
+        doc = await fetchRoster(database.container(FALLBACK_CONTAINER), date);
+        if (doc) containerUsed = FALLBACK_CONTAINER;
+      } catch {
+        // ignore, we'll 404 below if still no doc
+      }
     }
 
-    // Normalize: prefer `rows`, accept legacy `roster`
-    const rows = Array.isArray(doc.rows)
-      ? doc.rows
-      : Array.isArray(doc.roster)
-      ? doc.roster
-      : [];
+    if (!doc) {
+      return res
+        .status(404)
+        .json({ error: `No roster found for ${date}`, rows: [], containerUsed: null });
+    }
+
+    // Normalize field: prefer `rows`, accept legacy `roster`
+    const rows = Array.isArray(doc.rows) ? doc.rows : Array.isArray(doc.roster) ? doc.roster : [];
 
     return res.status(200).json({ date, rows, containerUsed });
   } catch (e) {

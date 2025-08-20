@@ -62,7 +62,7 @@ export default function RosterPage() {
     if (current !== date) {
       router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
     }
-  }, [date, router.isReady, router]); // include router in deps
+  }, [date, router.isReady, router]);
 
   /* Load roster for selected date (from /api/roster) */
   useEffect(() => {
@@ -75,12 +75,14 @@ export default function RosterPage() {
       .get("/api/roster", { params: { date }, headers: { "Cache-Control": "no-cache" } })
       .then(({ data }) => {
         if (cancelled) return;
-        // Accept new shape (rows) or legacy (roster)
+        // Prefer new shape (rows); fall back to legacy (roster)
         const list = Array.isArray(data?.rows)
           ? data.rows
           : Array.isArray(data?.roster)
           ? data.roster
           : [];
+        // Optional: quick debug to know which container served it
+        if (data?.containerUsed) console.log("Roster container:", data.containerUsed);
         setRoster(list);
       })
       .catch((e) => {
@@ -157,10 +159,10 @@ export default function RosterPage() {
     try {
       const rosterToSave = sortRosterByName(active);
       const payload = {
-        id: `roster_${date}`,           // underscore id (normalized)
+        id: `roster_${date}`,   // normalized underscore id
         date,
         siteId: "NH-01",
-        rows: rosterToSave,             // save as `rows`
+        rows: rosterToSave,     // normalized field
         finalTotalHoursSummary,
         version: 1,
       };
