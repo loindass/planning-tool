@@ -2,10 +2,20 @@
 import { CosmosClient } from '@azure/cosmos';
 
 const DB_ID = process.env.DATABASE_ID || 'shiftplanningdb';
-const CONTAINER = 'roster_v2'; // <-- write where Daily Roster reads from
+const CONTAINER = 'roster_v2';
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  // Allow preflight
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   const endpoint = process.env.COSMOSDB_ENDPOINT;
   const key = process.env.COSMOSDB_KEY;
@@ -22,28 +32,24 @@ export default async function handler(req, res) {
   try {
     const { id, date, rows, siteId, finalTotalHoursSummary, version } = req.body || {};
     if (!date || !Array.isArray(rows)) {
-      return res.status(400).json({ error: 'Missing required fields: date (string) and rows (array)' });
+      return res.status(400).json({ error: 'Missing fields: date (string) and rows (array).' });
     }
 
     const client = new CosmosClient({ endpoint, key });
     const database = client.database(DB_ID);
     const container = database.container(CONTAINER);
 
-    // Build the document in the normalized shape Daily Roster expects
     const doc = {
-      id: id || `roster_${date}`,               // e.g. roster_2025-08-20
-      date,                                     // partition key value (/date)
+      id: id || `roster_${date}`,
+      date, // partition key value MUST match /date on the container
       siteId: siteId || 'NH-01',
-      rows,                                     // normalized key (not "roster")
+      rows,
       finalTotalHoursSummary:
-        Number.isFinite(Number(finalTotalHoursSummary))
-          ? Number(finalTotalHoursSummary)
-          : rows.length * 6,                    // safe default
+        Number.isFinite(Number(finalTotalHoursSummary)) ? Number(finalTotalHoursSummary) : rows.length * 6,
       version: version || 1,
       _updatedAt: new Date().toISOString(),
     };
 
-    // IMPORTANT: pass the partition key (date)
     const { resource } = await container.items.upsert(doc, { partitionKey: date });
 
     return res.status(200).json({
