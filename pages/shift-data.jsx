@@ -111,11 +111,15 @@ export default function ShiftDataPage() {
           d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 }
         );
 
-        // hydrate totals from either legacy root fields or new totals block
-        const assoc =
-          Number(d.totalAssociateHours ?? d.totals?.assocHours ?? 0) || 0;
-        const work =
-          Number(d.totalWorkLoadHours ?? d.totals?.workloadHours ?? 0) || 0;
+        // CHANGED: prefer totals.*, then fall back to legacy roots; if both present, take the max
+        const assoc = Math.max(
+          Number(d?.totals?.assocHours ?? 0) || 0,
+          Number(d?.totalAssociateHours ?? 0) || 0
+        );
+        const work = Math.max(
+          Number(d?.totals?.workloadHours ?? 0) || 0,
+          Number(d?.totalWorkLoadHours ?? 0) || 0
+        );
 
         setTotalAssociateHours(assoc);
         setTotalWorkLoadHours(work);
@@ -135,12 +139,24 @@ export default function ShiftDataPage() {
       try {
         const r = await axios.get("/api/roster", { params: { date } });
         const rosterDoc = Array.isArray(r.data) ? r.data[0] : r.data;
-        const hours = Number(rosterDoc?.finalTotalHoursSummary);
+
+        // CHANGED: support new API shape and compute fallback if total is missing
+        const rows = Array.isArray(rosterDoc?.rows)
+          ? rosterDoc.rows
+          : Array.isArray(rosterDoc?.roster)
+          ? rosterDoc.roster
+          : [];
+
+        let hours = Number(rosterDoc?.finalTotalHoursSummary);
+        if (!Number.isFinite(hours)) {
+          hours = rows.length * 6; // fallback: 6 hours per active associate
+        }
+
         if (Number.isFinite(hours)) {
           setTotalAssociateHours(hours);
           setAssociateHoursToWorkLoad(hours - (Number(totalWorkLoadHours) || 0));
         }
-      } catch (err) {
+      } catch {
         // it's okay if roster isn't there yet
       }
     })();
@@ -218,7 +234,6 @@ export default function ShiftDataPage() {
 
   const handleSaveShiftData = async () => {
     try {
-      // document must include root fields `date`, `id`, `totalAssociateHours`, `totalWorkLoadHours`
       const doc = {
         id: `shiftdata-${date}`,
         date,
@@ -226,10 +241,9 @@ export default function ShiftDataPage() {
         cph,
         bcph,
         workloadData,
-        // root fields used by the API
+        // keep both legacy roots and canonical totals block in sync
         totalAssociateHours: Number(totalAssociateHours) || 0,
         totalWorkLoadHours: Number(totalWorkLoadHours) || 0,
-        // convenience block for your UI
         totals: {
           assocHours: Number(totalAssociateHours) || 0,
           workloadHours: Number(totalWorkLoadHours) || 0,

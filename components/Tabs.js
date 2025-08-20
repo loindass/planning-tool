@@ -1,77 +1,76 @@
 // components/Tabs.jsx
-import React, { useState } from 'react'; // useEffect is not directly used in this snippet, but common
+import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import styles from './Tabs.module.css'; // Assuming you have a Tabs.module.css for its styles
+import styles from './Tabs.module.css';
 
 const tabData = [
-  { label: 'Instructions', href: '/instructions' },
-  { label: 'Shift Data', href: '/shift-data' },
-  { label: 'Daily Roster', href: '/roster' },
+  { label: 'Instructions',      href: '/instructions' },
+  { label: 'Shift Data',        href: '/shift-data' },
+  { label: 'Daily Roster',      href: '/roster' },
   { label: 'Daily Assignments', href: '/shift-assignments' },
-  { label: 'Grocery Heat Map', href: '/grocery-heat-map' },
-  { label: 'Shift Summary', href: '/shift-summary' },
-  { label: 'Schedules', href: '/schedules' }
+  { label: 'Grocery Heat Map',  href: '/grocery-heat-map' },
+  { label: 'Shift Summary',     href: '/shift-summary' },
+  { label: 'Schedules',         href: '/schedules' },
 ];
 
 const pageSaveConfigs = {
-  '/roster': { propName: 'onSaveRoster', buttonText: 'Save Roster' },
-  '/shift-data': {
-    propName: 'onSaveShiftData',
-    buttonText: 'Save Shift Data',
-    resetProp: 'onResetShiftData' // This tells Tabs to look for onResetShiftData prop
-  },
-  '/shift-assignments': { propName: 'onSaveAssignments', buttonText: 'Save Assignments' },
-  '/grocery-heat-map': { propName: 'onSaveHeatMap', buttonText: 'Save Heat Map' },
-  '/schedules': { propName: 'onSaveSchedule', buttonText: 'Save Schedules' },
-  '/shift-summary': { propName: 'onSaveShiftSummary', buttonText: 'Save Shift Summary' }
+  '/roster':            { propName: 'onSaveRoster',        buttonText: 'Save Roster' },
+  '/shift-data':        { propName: 'onSaveShiftData',     buttonText: 'Save Shift Data', resetProp: 'onResetShiftData' },
+  '/shift-assignments': { propName: 'onSaveAssignments',   buttonText: 'Save Assignments' },
+  '/grocery-heat-map':  { propName: 'onSaveHeatMap',       buttonText: 'Save Heat Map' },
+  '/schedules':         { propName: 'onSaveSchedule',      buttonText: 'Save Schedules' },
+  '/shift-summary':     { propName: 'onSaveShiftSummary',  buttonText: 'Save Shift Summary' },
 };
 
 export default function Tabs(props) {
   const router = useRouter();
-  const [hoveredTab, setHoveredTab] = useState(null); // Keep if you use it for hover effects
+
+  // carry ?date= across tabs if present
+  const dateQ =
+    typeof router.query.date === 'string' && router.query.date
+      ? `?date=${encodeURIComponent(router.query.date)}`
+      : '';
 
   const currentConfig = pageSaveConfigs[router.pathname];
-  const onSave = currentConfig ? props[currentConfig.propName] : null;
+  const onSave     = currentConfig ? props[currentConfig.propName]   : null;
+  const onReset    = currentConfig?.resetProp ? props[currentConfig.resetProp] : null;
   const buttonText = currentConfig?.buttonText || 'Save';
-  const onReset = currentConfig?.resetProp ? props[currentConfig.resetProp] : null; // Get the reset prop
 
   return (
     <nav className={styles.nav}>
       <ul className={styles.navList}>
-        {tabData.map(({ label, href }, index) => {
+        {tabData.map(({ label, href }) => {
           const isActive = router.pathname === href;
           return (
             <li key={href} className={styles.navItem}>
-              <Link href={href} legacyBehavior>
-                <div
-                  className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
-                  onMouseEnter={() => setHoveredTab(index)}
-                  onMouseLeave={() => setHoveredTab(null)}
-                >
-                  {label}
-                </div>
+              <Link
+                href={`${href}${dateQ}`}
+                className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ''}`}
+              >
+                {label}
               </Link>
             </li>
           );
         })}
       </ul>
-      {(onSave || onReset) && ( // Only show the div if there's a save or reset button to display
-        (<div style={{ display: 'flex', gap: '0.5rem' }}>
+
+      {(onSave || onReset) && (
+        <div className={styles.actions}>
           {onSave && (
             <button onClick={onSave} className={styles.saveRosterButton}>
               {buttonText}
             </button>
           )}
-          {onReset && ( // Conditionally render the Reset button
-            (<button
+          {onReset && (
+            <button
               onClick={onReset}
-              className={styles.saveRosterButton} // Reusing button style
-              style={{ backgroundColor: '#c62828' }} // Specific style for reset button
-            >Reset
-                          </button>)
+              className={`${styles.saveRosterButton} ${styles.resetButton}`}
+            >
+              Reset
+            </button>
           )}
-        </div>)
+        </div>
       )}
     </nav>
   );

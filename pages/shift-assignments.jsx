@@ -47,8 +47,12 @@ export default function ShiftAssignmentsPage() {
   const [date, setDate] = useState(qDate || isoToday());
   const [loading, setLoading] = useState(false);
 
-  const [assignments, setAssignments] = useState([]); // [{ associateName, primary, secondary, tertiary }]
-  const [workloadData, setWorkloadData] = useState({}); // for area breakdown table
+  // UI state the table renders
+  // [{ associateName, primary, secondary, tertiary }]
+  const [assignments, setAssignments] = useState([]);
+
+  // right-side area breakdown
+  const [workloadData, setWorkloadData] = useState({});
   const [areaBreakdown, setAreaBreakdown] = useState([]);
 
   /* Keep the ?date= in the URL for shareability */
@@ -57,46 +61,43 @@ export default function ShiftAssignmentsPage() {
     router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
   }, [date, router]);
 
-  /* Load roster + saved assignments for THIS date */
+  /* Load assignments for THIS date (seeds from roster server-side) */
   useEffect(() => {
     let cancelled = false;
+
     (async () => {
+      if (!date) return;
       try {
         setLoading(true);
 
-        // 1) Roster for the day (names drive the rows)
-        const rRes = await axios.get('/api/roster', { params: { date } });
-        const rosterDoc = Array.isArray(rRes.data) ? rRes.data[0] : rRes.data;
-        const roster = rosterDoc?.roster || [];
-
-        // 2) Saved assignments for the day
+        // New API already seeds from roster when there is no saved doc.
         const aRes = await axios.get('/api/shift-assignments', { params: { date } });
-        const aDoc = Array.isArray(aRes.data) ? aRes.data[0] : aRes.data;
-        const savedAssignments = aDoc?.assignments || [];
+        const data = aRes?.data || {};
 
-        // 3) Optional: workload (if your shift-data endpoint is already date-based)
+        // Accept both shapes and normalize to UI shape
+        const raw = Array.isArray(data.rows)
+          ? data.rows
+          : Array.isArray(data.assignments)
+          ? data.assignments
+          : [];
+
+        const normalized = raw.map(r => ({
+          associateName: r.associateName || r.name || '',
+          primary: r.primary ?? r.assignment1 ?? r.assignment ?? '',
+          secondary: r.secondary ?? r.assignment2 ?? r.area ?? '',
+          tertiary: r.tertiary ?? r.assignment3 ?? r.notes ?? '',
+        })).filter(row => (row.associateName || '').trim() !== '');
+
+        if (!cancelled) setAssignments(normalized);
+
+        // Optional: workload (for right-side table)
         try {
           const sd = await axios.get('/api/shift-data', { params: { date } });
           const sdDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
-          setWorkloadData(sdDoc?.workloadData || {});
+          if (!cancelled) setWorkloadData(sdDoc?.workloadData || {});
         } catch {
-          setWorkloadData({});
+          if (!cancelled) setWorkloadData({});
         }
-
-        // Merge: map active roster -> attach saved picks if present
-        const merged = roster
-          .filter(a => (a.name || '').trim() !== '')
-          .map(r => {
-            const saved = savedAssignments.find(sa => sa.associateName === r.name);
-            return {
-              associateName: r.name,
-              primary: saved?.primary || '',
-              secondary: saved?.secondary || '',
-              tertiary: saved?.tertiary || '',
-            };
-          });
-
-        if (!cancelled) setAssignments(merged);
       } catch (err) {
         console.error('Failed to load assignments for day:', err);
         if (!cancelled) {
@@ -107,6 +108,7 @@ export default function ShiftAssignmentsPage() {
         if (!cancelled) setLoading(false);
       }
     })();
+
     return () => { cancelled = true; };
   }, [date]);
 
@@ -129,13 +131,22 @@ export default function ShiftAssignmentsPage() {
 
   const handleSaveAssignments = async () => {
     try {
+      // convert UI shape -> API normalized rows
+      const rowsPayload = assignments.map(a => ({
+        name: a.associateName,
+        assignment1: a.primary,
+        assignment2: a.secondary,
+        assignment3: a.tertiary,
+      }));
+
       const payload = {
-        id: `assign-${date}`,
+        id: `assignments_${date}`, // normalized id
         date,
         siteId: 'NH-01',
-        assignments,
+        rows: rowsPayload,        // normalized key
         version: 1,
       };
+
       const res = await axios.post('/api/shift-assignments-save', payload);
       if (res.status === 200) {
         toast.success(`Assignments saved for ${date}`);

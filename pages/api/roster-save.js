@@ -2,15 +2,11 @@
 import { getContainer } from "../../lib/cosmosClient";
 
 const DB_ID = process.env.DATABASE_ID || "shiftplanningdb";
-const PREFERRED_ROSTER = "daily_roster"; // new name
-const FALLBACK_ROSTER  = "roster_v2";    // existing container
-const SHIFTDATA        = "shiftData_v2";
 
-async function getDb(databaseId) {
-  // Your getContainer helper returns { database } in this codebase.
-  const { database } = await getContainer(databaseId);
-  return database;
-}
+// Write roster to both possible containers (compat)
+const ROSTER_CONTAINERS = ["daily_roster", "roster_v2"];
+// Update shift totals in either shift data container (compat)
+const SHIFT_CONTAINERS = ["shiftData_v2", "shiftData"];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -20,94 +16,109 @@ export default async function handler(req, res) {
 
   try {
     const body = req.body || {};
-    const date = typeof body.date === "string" ? body.date : null;
+    const date = body.date;
     if (!date) return res.status(400).json({ error: "Missing date in body" });
 
-    // Accept either `rows` (new) or `roster` (legacy) from caller
+    const siteId = body.siteId || "NH-01";
+
+    // Accept both keys; normalize to rows
     const rows = Array.isArray(body.rows)
       ? body.rows
       : Array.isArray(body.roster)
       ? body.roster
       : [];
 
-    const finalTotalHoursSummary =
-      typeof body.finalTotalHoursSummary === "number"
-        ? body.finalTotalHoursSummary
-        : rows.length * 6;
+    // Use provided total if present; otherwise assume 6 hrs per associate
+    const finalTotal = Number(
+      body.finalTotalHoursSummary ?? rows.length * 6
+    );
 
-    const db = await getDb(DB_ID);
+    const { database } = await getContainer(DB_ID);
 
-    // Try preferred container first; fall back to legacy if missing
-    let rosterCont = db.container(PREFERRED_ROSTER);
-    let containerUsed = PREFERRED_ROSTER;
-
-    const rosterDoc = {
-      id: body.id || `roster_${date}`,  // normalized underscore id
+    // --- 1) Save roster (both id styles, both containers) -------------------
+    const wroteRoster = [];
+    const rosterDocBase = {
       date,
-      siteId: body.siteId || "NH-01",
-      rows,                             // normalized key
-      finalTotalHoursSummary,
-      version: body.version ?? 1,
-      _ts: Date.now(),
+      siteId,
+      rows,          // new key
+      roster: rows,  // legacy key for old readers
+      version: 1,
+      finalTotalHoursSummary: finalTotal,
     };
+    const rosterIds = [`roster_${date}`, `roster-${date}`];
 
-    try {
-      await rosterCont.items.upsert(rosterDoc);
-    } catch (err) {
-      // If the preferred container doesn't exist, use the fallback
-      const status = err?.code || err?.statusCode;
-      const notFound = status === 404 || /Resource Not Found/i.test(String(err?.body || err?.message));
-      if (!notFound) throw err;
-
-      rosterCont = db.container(FALLBACK_ROSTER);
-      containerUsed = FALLBACK_ROSTER;
-      await rosterCont.items.upsert(rosterDoc);
+    for (const c of ROSTER_CONTAINERS) {
+      try {
+        const cont = database.container(c);
+        for (const id of rosterIds) {
+          await cont.items.upsert({ ...rosterDocBase, id });
+          wroteRoster.push(`${c}:${id}`);
+        }
+      } catch {
+        // container may not exist in this environment
+      }
     }
 
-    // --- Backfill associate hours into shift data for the same date ---
-    const shiftCont = db.container(SHIFTDATA);
-    const { resources } = await shiftCont.items
-      .query(
-        {
-          query: "SELECT * FROM c WHERE c.date = @d",
-          parameters: [{ name: "@d", value: date }],
-        },
-        { enableCrossPartitionQuery: true }
-      )
-      .fetchAll();
+    // --- 2) Backfill Shift Data totals.assocHours + gap ---------------------
+    const wroteShift = [];
+    const shiftIds = [`shiftdata_${date}`, `shiftdata-${date}`];
 
-    const existingSD =
-      resources?.[0] ??
-      {
-        id: `shiftdata-${date}`,
-        date,
-        siteId: "NH-01",
-        cph: {},
-        bcph: {},
-        workloadData: {},
-        totals: {},
-        version: 1,
-      };
+    for (const c of SHIFT_CONTAINERS) {
+      try {
+        const cont = database.container(c);
 
-    const workload = Number(existingSD.totals?.workloadHours ?? 0);
-    const assoc = Number(finalTotalHoursSummary ?? 0);
+        // read existing doc by date (any id)
+        const { resources } = await cont.items
+          .query(
+            {
+              query: "SELECT * FROM c WHERE c.date = @d",
+              parameters: [{ name: "@d", value: date }],
+            },
+            { enableCrossPartitionQuery: true }
+          )
+          .fetchAll();
 
-    const updatedSD = {
-      ...existingSD,
-      totals: {
-        ...(existingSD.totals || {}),
-        assocHours: assoc,
-        workloadHours: workload,
-        gap: assoc - workload,
-      },
-      _ts: Date.now(),
-    };
+        // start from existing or create a fresh one
+        const base = resources?.[0] ?? {
+          id: shiftIds[0], // will also write the dash variant below
+          date,
+          siteId,
+          cph: {},
+          bcph: {},
+          workloadData: {},
+          totals: {},
+          version: 1,
+        };
 
-    await shiftCont.items.upsert(updatedSD);
+        const totals = base.totals || {};
+        const workloadHours = Number(totals.workloadHours ?? 0);
 
-    return res.status(200).json({ ok: true, date, count: rows.length, containerUsed });
+        base.totals = {
+          ...totals,
+          assocHours: finalTotal,                // << set Associate Hours
+          workloadHours,                        // keep existing workload if present
+          gap: finalTotal - workloadHours,      // derive gap
+        };
+
+        // write both id styles for compatibility
+        for (const id of shiftIds) {
+          await cont.items.upsert({ ...base, id });
+          wroteShift.push(`${c}:${id}`);
+        }
+      } catch {
+        // container may not exist in this environment
+      }
+    }
+
+    return res.status(200).json({
+      ok: true,
+      savedCount: rows.length,
+      assocHours: finalTotal,
+      wroteRoster,
+      wroteShift,
+    });
   } catch (e) {
     console.error("POST /api/roster-save failed:", e);
-    return res.status(500).json({ error: "Failed to save roster", detail: String(e?.message || e) });
+    return res.status(500).json({ error: "Failed to save roster" });
   }
 }

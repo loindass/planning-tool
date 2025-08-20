@@ -1,6 +1,6 @@
 // pages/instructions.jsx
 import React from 'react';
-import Image from 'next/image';
+import Image from "next/legacy/image";
 import Tabs from '../components/Tabs';
 import styles from './Instructions.module.css';
 

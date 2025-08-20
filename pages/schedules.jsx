@@ -10,18 +10,18 @@ import styles from './Schedules.module.css';
 
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-// We schedule Saturday -> Friday
+// Saturday -> Friday scheduling
 const DAYS_OF_WEEK = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 4, thursday: 5, friday: 6 };
 
 const iso = (d) => new Date(d).toISOString().split('T')[0];
 const addDays = (isoStr, n) => { const d = new Date(isoStr); d.setDate(d.getDate() + n); return iso(d); };
 
-// Compute the Saturday of the week that contains the given date
+// Find the Saturday of the week containing dateOrIso
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
-  const day = d.getDay();               // 0=Sun .. 6=Sat
-  const back = (day - 6 + 7) % 7;       // how many days to go back to Saturday
+  const day = d.getDay();            // 0=Sun..6=Sat
+  const back = (day - 6 + 7) % 7;    // days to go back to Saturday
   d.setDate(d.getDate() - back);
   return iso(d);
 };
@@ -65,10 +65,10 @@ export default function SchedulesPage() {
   ];
 
   useEffect(() => {
-    const fetchData = async () => {
+    (async () => {
       try {
-        const response = await axios.get('/api/app-data');
-        const scheduleData = response.data.scheduleData || {};
+        const { data } = await axios.get('/api/app-data');
+        const scheduleData = data.scheduleData || {};
         setTeamSchedules({
           overnightAssociate: scheduleData.overnightAssociate || [],
           overnightMaintenance: scheduleData.overnightMaintenance || [],
@@ -79,8 +79,7 @@ export default function SchedulesPage() {
       } catch {
         toast.error("Couldn't load initial data.");
       }
-    };
-    fetchData();
+    })();
   }, []);
 
   const addAssociate = (teamName) => {
@@ -146,10 +145,10 @@ export default function SchedulesPage() {
     }
   };
 
-  // Use weekBase + day offset to compute the real YYYY-MM-DD for each day
-  const dateForDay = (day /* 'monday' etc. */) => addDays(weekBase, DAY_OFFSETS[day]);
+  // Compute real YYYY-MM-DD for a given day in the current week
+  const dateForDay = (day) => addDays(weekBase, DAY_OFFSETS[day]);
 
-  // Load the roster for the computed date and save it with the normalized shape
+  // Load the roster for the computed date and save with normalized payload
   const handleLoadRoster = async (day) => {
     if (isLocked.overnightAssociate) {
       toast.info('Cannot load roster while locked.');
@@ -167,37 +166,38 @@ export default function SchedulesPage() {
 
     const date = dateForDay(day); // YYYY-MM-DD
 
-    if (window.confirm(`Create or overwrite roster for ${date} from the ${day} schedule?`)) {
-      try {
-        const rows = names.map((n) => ({
-          name: n,
-          earlyIn8: false,
-          earlyIn830: false,
-          earlyIn9: false,
-          callOut: false,
-          nonStockFull: false,
-          nonStockHalf: false,
-          lc1: false,
-          lc2: false,
-          lc3: false,
-          lc4: false,
-        }));
+    if (!window.confirm(`Create or overwrite roster for ${date} from the ${day} schedule?`)) return;
 
-        await axios.post('/api/roster-save', {
-          id: `roster_${date}`,      // normalized id
-          date,
-          siteId: 'NH-01',
-          rows,                      // normalized key
-          finalTotalHoursSummary: rows.length * 6,
-          version: 1,
-        });
+    const rows = names.map((n) => ({
+      name: n,
+      earlyIn8: false,
+      earlyIn830: false,
+      earlyIn9: false,
+      callOut: false,
+      nonStockFull: false,
+      nonStockHalf: false,
+      lc1: false,
+      lc2: false,
+      lc3: false,
+      lc4: false,
+    }));
 
-        toast.success(`Roster loaded for ${date}`);
-        router.push(`/roster?date=${encodeURIComponent(date)}`);
-      } catch (err) {
-        console.error(err);
-        toast.error(`Failed to load roster for ${date}`);
-      }
+    try {
+      await axios.post('/api/roster-save', {
+        id: `roster_${date}`,           // normalized id
+        date,
+        siteId: 'NH-01',
+        rows,                           // normalized key
+        roster: rows,                   // legacy key (for older saver)
+        finalTotalHoursSummary: rows.length * 6,
+        version: 1,
+      });
+
+      toast.success(`Roster loaded for ${date}`);
+      router.push(`/roster?date=${encodeURIComponent(date)}`);
+    } catch (err) {
+      console.error(err);
+      toast.error(`Failed to load roster for ${date}`);
     }
   };
 
@@ -214,9 +214,7 @@ export default function SchedulesPage() {
 
   const sorted = useMemo(() => {
     const out = {};
-    TEAMS.forEach(({ id }) => {
-      out[id] = [...teamSchedules[id]];
-    });
+    TEAMS.forEach(({ id }) => { out[id] = [...teamSchedules[id]]; });
     return out;
   }, [teamSchedules]);
 
@@ -248,7 +246,6 @@ export default function SchedulesPage() {
         );
 
         const isOvernight = team.id === 'overnightAssociate';
-
         let labels = dayLabels;
         let dataValues = dailyCounts;
 
@@ -331,7 +328,11 @@ export default function SchedulesPage() {
                     {team.id === 'overnightAssociate'
                       ? DAYS_OF_WEEK.map((d) => (
                           <td key={d}>
-                            <button className={styles.loadButton} onClick={() => handleLoadRoster(d)}>
+                            <button
+                              className={styles.loadButton}
+                              onClick={() => handleLoadRoster(d)}
+                              disabled={isLocked[team.id]}
+                            >
                               Load Roster
                             </button>
                           </td>
@@ -367,9 +368,7 @@ export default function SchedulesPage() {
                 options={{
                   responsive: true,
                   maintainAspectRatio: false,
-                  scales: {
-                    y: { beginAtZero: true, suggestedMax },
-                  },
+                  scales: { y: { beginAtZero: true, suggestedMax } },
                 }}
               />
             </div>

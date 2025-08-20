@@ -22,8 +22,8 @@ const sortRosterByName = (list) => {
     const bn = (b.item.name || "").trim().toLowerCase();
     const aEmpty = an === "";
     const bEmpty = bn === "";
-    if (aEmpty && bEmpty) return a.idx - b.idx;
-    if (aEmpty) return 1;
+    if (aEmpty && bEmpty) return a.idx - b.idx; // keep original order for blanks
+    if (aEmpty) return 1;                        // blanks last
     if (bEmpty) return -1;
     if (an < bn) return -1;
     if (an > bn) return 1;
@@ -49,25 +49,31 @@ const calculateHours = (assoc) => {
 
 export default function RosterPage() {
   const router = useRouter();
-  const qDate = typeof router.query.date === "string" ? router.query.date : null;
 
-  const [date, setDate] = useState(qDate || isoToday());
+  // Important: leave empty until we know if ?date= exists (prevents overwriting Schedules' date)
+  const [date, setDate] = useState("");
   const [loading, setLoading] = useState(false);
   const [roster, setRoster] = useState([]);
 
-  /* Keep URL ?date= in sync for shareable links */
+  /* Initialize date from ?date= if present; otherwise set to today and write URL once */
   useEffect(() => {
     if (!router.isReady) return;
-    const current = typeof router.query.date === "string" ? router.query.date : "";
-    if (current !== date) {
-      router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
+    const incoming = (typeof router.query.date === "string" && router.query.date) ? router.query.date : "";
+    if (incoming) {
+      setDate(incoming); // use the date passed from Schedules
+    } else {
+      const today = isoToday();
+      setDate(today);
+      router.replace({ pathname: router.pathname, query: { date: today } }, undefined, { shallow: true });
     }
-  }, [date, router.isReady, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.isReady, router.query.date]);
 
   /* Load roster for selected date (from /api/roster) */
   useEffect(() => {
-    let cancelled = false;
+    if (!date) return; // wait until date known
 
+    let cancelled = false;
     setRoster([]);
     setLoading(true);
 
@@ -81,7 +87,6 @@ export default function RosterPage() {
           : Array.isArray(data?.roster)
           ? data.roster
           : [];
-        // Optional: quick debug to know which container served it
         if (data?.containerUsed) console.log("Roster container:", data.containerUsed);
         setRoster(list);
       })
@@ -186,9 +191,9 @@ export default function RosterPage() {
 
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
-        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
+        <button onClick={() => setDate(addDays(date, -1))} disabled={!date}>◀</button>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, 1))}>▶</button>
+        <button onClick={() => setDate(addDays(date, 1))} disabled={!date}>▶</button>
         {loading && <span>Loading…</span>}
       </div>
 
@@ -228,37 +233,55 @@ export default function RosterPage() {
                     />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.earlyIn8}
-                      onChange={(e) => handleCheckboxChange(idx, "earlyIn8", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.earlyIn8}
+                      onChange={(e) => handleCheckboxChange(idx, "earlyIn8", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.earlyIn830}
-                      onChange={(e) => handleCheckboxChange(idx, "earlyIn830", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.earlyIn830}
+                      onChange={(e) => handleCheckboxChange(idx, "earlyIn830", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.earlyIn9}
-                      onChange={(e) => handleCheckboxChange(idx, "earlyIn9", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.earlyIn9}
+                      onChange={(e) => handleCheckboxChange(idx, "earlyIn9", e.target.checked)}
+                    />
                   </td>
 
                   <td className={styles.tableCell}>
                     <div className={styles.calloutSplitCell}>
                       <div className={styles.calloutHalf}>
                         <label className={styles.calloutLabel}>Call Out</label>
-                        <input type="checkbox" checked={!!assoc.callOut}
-                          onChange={(e) => handleCheckboxChange(idx, "callOut", e.target.checked)} />
+                        <input
+                          type="checkbox"
+                          checked={!!assoc.callOut}
+                          onChange={(e) => handleCheckboxChange(idx, "callOut", e.target.checked)}
+                        />
                       </div>
                       <div className={styles.calloutHalf}>
                         <label className={styles.calloutLabel}>Non-Stocking</label>
                         <div className={styles.nonStockStack}>
                           <label className={styles.nsOption}>
                             <span>Full</span>
-                            <input type="checkbox" checked={!!assoc.nonStockFull}
-                              onChange={(e) => handleCheckboxChange(idx, "nonStockFull", e.target.checked)} />
+                            <input
+                              type="checkbox"
+                              checked={!!assoc.nonStockFull}
+                              onChange={(e) => handleCheckboxChange(idx, "nonStockFull", e.target.checked)}
+                            />
                           </label>
                           <label className={styles.nsOption}>
                             <span>Half</span>
-                            <input type="checkbox" checked={!!assoc.nonStockHalf}
-                              onChange={(e) => handleCheckboxChange(idx, "nonStockHalf", e.target.checked)} />
+                            <input
+                              type="checkbox"
+                              checked={!!assoc.nonStockHalf}
+                              onChange={(e) => handleCheckboxChange(idx, "nonStockHalf", e.target.checked)}
+                            />
                           </label>
                         </div>
                       </div>
@@ -266,20 +289,32 @@ export default function RosterPage() {
                   </td>
 
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc1}
-                      onChange={(e) => handleCheckboxChange(idx, "lc1", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc1}
+                      onChange={(e) => handleCheckboxChange(idx, "lc1", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc2}
-                      onChange={(e) => handleCheckboxChange(idx, "lc2", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc2}
+                      onChange={(e) => handleCheckboxChange(idx, "lc2", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc3}
-                      onChange={(e) => handleCheckboxChange(idx, "lc3", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc3}
+                      onChange={(e) => handleCheckboxChange(idx, "lc3", e.target.checked)}
+                    />
                   </td>
                   <td className={styles.tableCell}>
-                    <input type="checkbox" checked={!!assoc.lc4}
-                      onChange={(e) => handleCheckboxChange(idx, "lc4", e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={!!assoc.lc4}
+                      onChange={(e) => handleCheckboxChange(idx, "lc4", e.target.checked)}
+                    />
                   </td>
 
                   <td className={`${styles.tableCell} ${styles.outputHours}`}>
@@ -287,7 +322,10 @@ export default function RosterPage() {
                   </td>
 
                   <td className={styles.tableCell}>
-                    <button onClick={() => removeAssociate(idx)} className={styles.removeAssociateButton}>
+                    <button
+                      onClick={() => removeAssociate(idx)}
+                      className={styles.removeAssociateButton}
+                    >
                       Remove
                     </button>
                   </td>

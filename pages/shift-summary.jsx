@@ -6,12 +6,13 @@ import axios from "axios";
 import styles from "./ShiftSummary.module.css";
 import { toast } from "react-toastify";
 
+/* Keep this list aligned with Shift Data departments */
 const departmentsList = [
   "Foods","Liquids","Candy","Wine","Dairy","97 Wall","Frozen","Infants",
-  "Paper","Chem","OTC","HBA","Beauty","Stationary","Crafts","Celebration",
+  "Paper","Chem","Pets","OTC","HBA","Beauty","Stationary","Crafts","Celebration",
   "Home Decor","Bath & Shower","Bedding","Closet Organization","Auto",
   "Hardware","Motor Oil","Paint","Sporting","Kitchen & Dining",
-  "Furniture & Luggage","Seasonal","Apparel",
+  "Furniture & Luggage","Toys","L&G","Seasonal","Apparel",
 ];
 
 const fmt = (v, d = 2) =>
@@ -22,6 +23,23 @@ const addDays = (iso, n) => {
   const d = new Date(iso);
   d.setDate(d.getDate() + n);
   return d.toISOString().split("T")[0];
+};
+
+/** Same rules used on the roster page, for fallback hour math */
+const BASE_HOURS_PER_ASSOCIATE = 6;
+const calcAssocHours = (a) => {
+  let h = BASE_HOURS_PER_ASSOCIATE;
+  if (a?.earlyIn8)   h += 2;
+  if (a?.earlyIn830) h += 1.5;
+  if (a?.earlyIn9)   h += 1;
+  if (a?.lc1)        h += -3.3;
+  if (a?.lc2)        h += -1.5;
+  if (a?.lc3)        h += -0.9;
+  if (a?.lc4)        h += -0.3;
+  if (a?.nonStockFull) h += -6;
+  if (a?.nonStockHalf) h += -3;
+  if (a?.callOut)      h = 0;
+  return Math.max(0, parseFloat(h.toFixed(2)));
 };
 
 export default function ShiftSummary() {
@@ -53,8 +71,8 @@ export default function ShiftSummary() {
     otherNotes: "",
   });
 
-  // Roster (for call out %)
-  const [roster, setRoster] = useState([]);
+  // Roster (for call outs + possible hours fallback)
+  const [rosterRows, setRosterRows] = useState([]);
 
   // Keep shareable URL
   useEffect(() => {
@@ -64,6 +82,7 @@ export default function ShiftSummary() {
 
   // Load data for the day
   useEffect(() => {
+    if (!router.isReady) return;
     (async () => {
       try {
         setLoading(true);
@@ -78,14 +97,29 @@ export default function ShiftSummary() {
         const sd = Array.isArray(sdRes.data) ? sdRes.data[0] : sdRes.data || {};
         const ro = Array.isArray(roRes.data) ? roRes.data[0] : roRes.data || {};
 
-        // Totals from Shift Data
-        const assoc = sd?.totals?.assocHours ?? sd?.totalAssociateHours ?? 0;
-        const workload = sd?.totals?.workloadHours ?? sd?.totalWorkLoadHours ?? 0;
+        // Roster list (new key = rows; legacy = roster)
+        const rows = Array.isArray(ro?.rows)
+          ? ro.rows
+          : Array.isArray(ro?.roster)
+          ? ro.roster
+          : [];
+        setRosterRows(rows);
+
+        // Totals from Shift Data (prefer these)
+        const assocSD = Number(sd?.totals?.assocHours ?? sd?.totalAssociateHours ?? 0) || 0;
+        const workloadSD = Number(sd?.totals?.workloadHours ?? sd?.totalWorkLoadHours ?? 0) || 0;
+
+        // Fallback: if SD has no associate hours, compute from roster
+        let assocFinal = assocSD;
+        if (!assocFinal && rows.length) {
+          const active = rows.filter(r => (r?.name || "").trim() !== "");
+          assocFinal = active.reduce((s, a) => s + calcAssocHours(a), 0);
+        }
 
         setShiftDataTotals({
-          totalAssociateHours: Number(assoc) || 0,
-          totalWorkLoadHours: Number(workload) || 0,
-          gap: (Number(assoc) || 0) - (Number(workload) || 0),
+          totalAssociateHours: assocFinal,
+          totalWorkLoadHours: workloadSD,
+          gap: assocFinal - workloadSD,
         });
 
         // Freight total from Shift Data
@@ -107,9 +141,6 @@ export default function ShiftSummary() {
         // Previously saved summary
         setNotes(ss?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" });
         setSelectedDepartmentsNotWorked(ss?.selectedDepartmentsNotWorked || []);
-
-        // Roster for this day
-        setRoster(ro?.roster || ro?.data || []);
       } catch (e) {
         console.error("ShiftSummary load failed", e);
         toast.error("Failed to load day.");
@@ -117,23 +148,23 @@ export default function ShiftSummary() {
         setLoading(false);
       }
     })();
-  }, [date]);
+  }, [date, router.isReady]);
 
-  // Call-out %  = (call outs / total) * 100
+  // Call-out %  = (call outs / total) * 100 (from roster rows)
   const { callOutPercent, callOutCount, callOutNames, totalAssociates } = useMemo(() => {
-    const active = (roster || []).filter((a) => (a?.name || "").trim() !== "");
+    const active = (rosterRows || []).filter((a) => (a?.name || "").trim() !== "");
     const total = active.length;
-    const outs = active.filter((a) => a.callOut);
+    const outs = active.filter((a) => !!a?.callOut);
     const outCount = outs.length;
-    const percent = total > 0 ? ((outCount / total) * 100).toFixed(2) : "0.00";
-    const names = outs.map((a) => a.name).filter(Boolean);
+    const percent = total > 0 ? (outCount / total) * 100 : 0;
+    const names = outs.map((a) => (a?.name || "").trim()).filter(Boolean);
     return {
-      callOutPercent: percent,
+      callOutPercent: Number(percent.toFixed(2)),
       callOutCount: outCount,
       callOutNames: names,
       totalAssociates: total,
     };
-  }, [roster]);
+  }, [rosterRows]);
 
   // Selected not-worked total hours
   const selectedNotWorkedHours = useMemo(
@@ -167,8 +198,11 @@ export default function ShiftSummary() {
           gap: shiftDataTotals.gap,
         },
         metrics: {
-          callOutPercent,
+          callOutPercent,                   // numeric (e.g., 12.5)
           totalVolume: freightTotal,
+          callOutCount,
+          totalAssociates,
+          callOutNames,
         },
         selectedDepartmentsNotWorked,
         notes,
@@ -188,7 +222,6 @@ export default function ShiftSummary() {
   };
 
   /* ---------- Email helpers (Outlook Web only) ---------- */
-
   const buildSummaryBody = () => {
     const sep = "----------------------------------------\r\n";
     const line = (k, v) => `${k}: ${v}\r\n`;
@@ -216,7 +249,7 @@ export default function ShiftSummary() {
     body += "\r\n";
 
     body += "Metrics:\r\n";
-    body += line("Call Out %", callOutPercent);
+    body += line("Call Out %", fmt(callOutPercent, 2) + "%");
     body += line("Total Volume (Freight)", fmt(freightTotal, 0));
     if (callOutNames.length) {
       body += "Call Outs:\r\n";
@@ -237,12 +270,9 @@ export default function ShiftSummary() {
   const openOutlookWeb = () => {
     const subject = `Shift Summary — ${date}`;
     const body = buildSummaryBody();
-
-    // No "to" parameter since you don't need recipients
     const href = `https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
-
     window.open(href, "_blank", "noopener,noreferrer");
   };
 
@@ -337,7 +367,7 @@ export default function ShiftSummary() {
             <div className={styles.metricsGrid}>
               <div>
                 <label className={styles.sectionTitle}>Call Out %</label>
-                <div className={styles.valueDisplay}>{callOutPercent}%</div>
+                <div className={styles.valueDisplay}>{fmt(callOutPercent, 2)}%</div>
                 {totalAssociates > 0 && (
                   <div className={styles.helperText}>
                     ({callOutCount}/{totalAssociates})
