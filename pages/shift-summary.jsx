@@ -1,5 +1,5 @@
 // pages/shift-summary.jsx
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useRouter } from "next/router";
 import Tabs from "../components/Tabs";
 import axios from "axios";
@@ -83,74 +83,87 @@ export default function ShiftSummary() {
   // Load data for the day
   useEffect(() => {
     if (!router.isReady) return;
-    (async () => {
-      try {
-        setLoading(true);
+    let cancelled = false;
 
-        const [ssRes, sdRes, roRes] = await Promise.all([
+    (async () => {
+      setLoading(true);
+      try {
+        const results = await Promise.allSettled([
           axios.get("/api/shift-summary", { params: { date } }),
           axios.get("/api/shift-data",    { params: { date } }),
           axios.get("/api/roster",        { params: { date } }),
         ]);
 
-        const ss = ssRes.data || {};
-        const sd = Array.isArray(sdRes.data) ? sdRes.data[0] : sdRes.data || {};
-        const ro = Array.isArray(roRes.data) ? roRes.data[0] : roRes.data || {};
+        const [ss, sd, ro] = results;
+
+        if (ss.status === "rejected") console.error("shift-summary failed:", ss.reason?.response?.data || ss.reason);
+        if (sd.status === "rejected") console.error("shift-data failed:",    sd.reason?.response?.data || sd.reason);
+        if (ro.status === "rejected") console.error("roster failed:",        ro.reason?.response?.data || ro.reason);
+
+        const firstFail = results.find(r => r.status === "rejected");
+        if (firstFail) throw firstFail.reason;
+
+        const ssData = ss.value?.data || {};
+        const sdData = Array.isArray(sd.value?.data) ? sd.value.data[0] : (sd.value?.data || {});
+        const roData = Array.isArray(ro.value?.data) ? ro.value.data[0] : (ro.value?.data || {});
 
         // Roster list (new key = rows; legacy = roster)
-        const rows = Array.isArray(ro?.rows)
-          ? ro.rows
-          : Array.isArray(ro?.roster)
-          ? ro.roster
+        const rows = Array.isArray(roData?.rows)
+          ? roData.rows
+          : Array.isArray(roData?.roster)
+          ? roData.roster
           : [];
-        setRosterRows(rows);
+        if (!cancelled) setRosterRows(rows);
 
-        // Totals from Shift Data (prefer these)
-        const assocSD = Number(sd?.totals?.assocHours ?? sd?.totalAssociateHours ?? 0) || 0;
-        const workloadSD = Number(sd?.totals?.workloadHours ?? sd?.totalWorkLoadHours ?? 0) || 0;
+        // Totals (prefer Shift Data, fallback to roster calc)
+        const assocSD = Number(sdData?.totals?.assocHours ?? sdData?.totalAssociateHours ?? 0) || 0;
+        const workloadSD = Number(sdData?.totals?.workloadHours ?? sdData?.totalWorkLoadHours ?? 0) || 0;
 
-        // Fallback: if SD has no associate hours, compute from roster
         let assocFinal = assocSD;
         if (!assocFinal && rows.length) {
           const active = rows.filter(r => (r?.name || "").trim() !== "");
           assocFinal = active.reduce((s, a) => s + calcAssocHours(a), 0);
         }
 
-        setShiftDataTotals({
-          totalAssociateHours: assocFinal,
-          totalWorkLoadHours: workloadSD,
-          gap: assocFinal - workloadSD,
-        });
+        if (!cancelled) {
+          setShiftDataTotals({
+            totalAssociateHours: assocFinal,
+            totalWorkLoadHours: workloadSD,
+            gap: assocFinal - workloadSD,
+          });
 
-        // Freight total from Shift Data
-        const fr = sd?.freight || {};
-        const vol =
-          (Number(fr.fdd)   || 0) +
-          (Number(fr.hdvc1) || 0) +
-          (Number(fr.hdvc2) || 0) +
-          (Number(fr.rdc1)  || 0) +
-          (Number(fr.rdc2)  || 0);
-        setFreightTotal(vol);
+          // Freight total from Shift Data
+          const fr = sdData?.freight || {};
+          const vol =
+            (Number(fr.fdd)   || 0) +
+            (Number(fr.hdvc1) || 0) +
+            (Number(fr.hdvc2) || 0) +
+            (Number(fr.rdc1)  || 0) +
+            (Number(fr.rdc2)  || 0);
+          setFreightTotal(vol);
 
-        // Workload per dep (for Not Worked list with hours)
-        const wl = sd?.workloadData || {};
-        const map = {};
-        departmentsList.forEach((dep) => (map[dep] = parseFloat(wl?.[dep]?.hours) || 0));
-        setWorkloadHoursByDep(map);
+          // Workload per department
+          const wl = sdData?.workloadData || {};
+          const map = {};
+          departmentsList.forEach((dep) => (map[dep] = parseFloat(wl?.[dep]?.hours) || 0));
+          setWorkloadHoursByDep(map);
 
-        // Previously saved summary
-        setNotes(ss?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" });
-        setSelectedDepartmentsNotWorked(ss?.selectedDepartmentsNotWorked || []);
+          // Previously saved summary
+          setNotes(ssData?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" });
+          setSelectedDepartmentsNotWorked(ssData?.selectedDepartmentsNotWorked || []);
+        }
       } catch (e) {
         console.error("ShiftSummary load failed", e);
-        toast.error("Failed to load day.");
+        if (!cancelled) toast.error("Failed to load data — check console for which endpoint failed.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+
+    return () => { cancelled = true; };
   }, [date, router.isReady]);
 
-  // Call-out %  = (call outs / total) * 100 (from roster rows)
+  // Call-out % and details (from roster rows)
   const { callOutPercent, callOutCount, callOutNames, totalAssociates } = useMemo(() => {
     const active = (rosterRows || []).filter((a) => (a?.name || "").trim() !== "");
     const total = active.length;
@@ -176,6 +189,7 @@ export default function ShiftSummary() {
     [selectedDepartmentsNotWorked, workloadHoursByDep]
   );
 
+  // UI helpers
   const addDepartmentNotWorked = () => {
     if (notWorked && !selectedDepartmentsNotWorked.includes(notWorked)) {
       setSelectedDepartmentsNotWorked((prev) => [...prev, notWorked]);
@@ -184,9 +198,11 @@ export default function ShiftSummary() {
   };
   const removeDepartmentNotWorked = (dep) =>
     setSelectedDepartmentsNotWorked((prev) => prev.filter((d) => d !== dep));
-  const handleNoteChange = (field, value) => setNotes((p) => ({ ...p, [field]: value }));
+  const handleNoteChange = (field, value) =>
+    setNotes((p) => ({ ...p, [field]: value }));
 
-  const handleSaveShiftSummary = async () => {
+  // Save handler for Tabs
+  const handleSaveShiftSummary = useCallback(async () => {
     try {
       const payload = {
         id: `summary-${date}`,
@@ -198,7 +214,7 @@ export default function ShiftSummary() {
           gap: shiftDataTotals.gap,
         },
         metrics: {
-          callOutPercent,                   // numeric (e.g., 12.5)
+          callOutPercent,
           totalVolume: freightTotal,
           callOutCount,
           totalAssociates,
@@ -210,16 +226,23 @@ export default function ShiftSummary() {
       };
 
       const res = await axios.post("/api/shift-summary-save", payload);
-      if (res.status === 200) {
-        toast.success(`Shift Summary saved for ${date}`);
-      } else {
-        toast.error("Failed to save Shift Summary.");
-      }
+      if (res.status === 200) toast.success(`Shift Summary saved for ${date}`);
+      else toast.error("Failed to save Shift Summary.");
     } catch (e) {
       console.error(e);
       toast.error(`Save failed: ${e?.response?.data?.error || e.message}`);
     }
-  };
+  }, [
+    date,
+    shiftDataTotals,
+    callOutPercent,
+    freightTotal,
+    callOutCount,
+    totalAssociates,
+    callOutNames,
+    selectedDepartmentsNotWorked,
+    notes,
+  ]);
 
   /* ---------- Email helpers (Outlook Web only) ---------- */
   const buildSummaryBody = () => {

@@ -1,66 +1,45 @@
-// pages/api/roster-save.js
+// pages/api/roster.js
 import { CosmosClient } from '@azure/cosmos';
 
-const DB_ID = process.env.DATABASE_ID || 'shiftplanningdb';
-const CONTAINER = 'roster_v2';
+const DB_ID     = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || 'shiftplanningdb';
+const ENDPOINT  = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
+const KEY       = process.env.COSMOSDB_KEY || process.env.COSMOS_DB_KEY;
+const CONTAINER = process.env.ROSTER_CONTAINER || 'roster_v2';
 
 export default async function handler(req, res) {
-  // Allow preflight
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    return res.status(200).end();
-  }
+  if (req.method === 'OPTIONS') { cors(res, 'GET, OPTIONS'); return res.status(200).end(); }
+  if (req.method !== 'GET')     { res.setHeader('Allow', ['GET','OPTIONS']); return res.status(405).json({ error:'Method Not Allowed' }); }
+  if (!ENDPOINT || !KEY)        { return res.status(500).json({ error:'CosmosDB configuration missing.' }); }
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const endpoint = process.env.COSMOSDB_ENDPOINT;
-  const key = process.env.COSMOSDB_KEY;
-  if (!endpoint || !key) {
-    return res.status(500).json({
-      error:
-        'CosmosDB configuration missing. Set COSMOSDB_ENDPOINT and COSMOSDB_KEY in Static Web App → Configuration → Application settings.',
-      haveEndpoint: !!endpoint,
-      haveKey: !!key,
-      databaseId: DB_ID,
-    });
-  }
+  const date = normalizeISO(Array.isArray(req.query?.date) ? req.query.date[0] : req.query?.date);
+  const id   = `roster_${date}`;
 
   try {
-    const { id, date, rows, siteId, finalTotalHoursSummary, version } = req.body || {};
-    if (!date || !Array.isArray(rows)) {
-      return res.status(400).json({ error: 'Missing fields: date (string) and rows (array).' });
+    const client = new CosmosClient({ endpoint: ENDPOINT, key: KEY });
+    const container = client.database(DB_ID).container(CONTAINER);
+
+    try {
+      const { resource } = await container.item(id, date).read(); // id + partitionKey (/date)
+      cors(res, 'GET'); 
+      return res.status(200).json(resource);
+    } catch (e) {
+      if (e?.code !== 404) throw e;
+      cors(res, 'GET');
+      return res.status(200).json({ id, date, siteId: 'NH-01', rows: [], finalTotalHoursSummary: 0, version: 1 });
     }
-
-    const client = new CosmosClient({ endpoint, key });
-    const database = client.database(DB_ID);
-    const container = database.container(CONTAINER);
-
-    const doc = {
-      id: id || `roster_${date}`,
-      date, // partition key value MUST match /date on the container
-      siteId: siteId || 'NH-01',
-      rows,
-      finalTotalHoursSummary:
-        Number.isFinite(Number(finalTotalHoursSummary)) ? Number(finalTotalHoursSummary) : rows.length * 6,
-      version: version || 1,
-      _updatedAt: new Date().toISOString(),
-    };
-
-    const { resource } = await container.items.upsert(doc, { partitionKey: date });
-
-    return res.status(200).json({
-      ok: true,
-      id: resource.id,
-      container: CONTAINER,
-      date,
-      count: rows.length,
-    });
   } catch (e) {
-    console.error('POST /api/roster-save error:', e);
-    return res.status(500).json({ error: 'Failed to save roster', message: e?.message || String(e) });
+    console.error('GET /api/roster error:', e);
+    return res.status(500).json({ error: 'Failed to load roster', message: e?.message || String(e) });
   }
+}
+
+function normalizeISO(d){ 
+  if (!d) return new Date().toISOString().slice(0,10);
+  const t = new Date(d); 
+  return Number.isNaN(+t) ? new Date().toISOString().slice(0,10) : d.slice(0,10);
+}
+function cors(res, methods='GET'){ 
+  res.setHeader('Access-Control-Allow-Origin','*'); 
+  res.setHeader('Access-Control-Allow-Methods',methods); 
+  res.setHeader('Access-Control-Allow-Headers','Content-Type'); 
 }

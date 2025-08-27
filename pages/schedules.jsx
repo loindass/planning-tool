@@ -17,11 +17,11 @@ const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 
 const iso = (d) => new Date(d).toISOString().split('T')[0];
 const addDays = (isoStr, n) => { const d = new Date(isoStr); d.setDate(d.getDate() + n); return iso(d); };
 
-// Find the Saturday of the week containing dateOrIso
+// Saturday of the week containing dateOrIso
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
-  const day = d.getDay();            // 0=Sun..6=Sat
-  const back = (day - 6 + 7) % 7;    // days to go back to Saturday
+  const day = d.getDay();            // 0..6
+  const back = (day - 6 + 7) % 7;    // to previous Saturday
   d.setDate(d.getDate() - back);
   return iso(d);
 };
@@ -32,6 +32,7 @@ export default function SchedulesPage() {
   // Week anchor (Saturday)
   const [weekBase, setWeekBase] = useState(() => startOfWeekSat(new Date()));
 
+  // Template editor data (local “who works which day” grid)
   const [teamSchedules, setTeamSchedules] = useState({
     overnightAssociate: [],
     overnightMaintenance: [],
@@ -40,6 +41,7 @@ export default function SchedulesPage() {
     teamLead: [],
   });
 
+  // Locking per team
   const initialLockState = {
     overnightAssociate: false,
     overnightMaintenance: false,
@@ -47,7 +49,6 @@ export default function SchedulesPage() {
     apparel: false,
     teamLead: false,
   };
-
   const [isLocked, setIsLocked] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('scheduleLocks');
@@ -55,6 +56,9 @@ export default function SchedulesPage() {
     }
     return initialLockState;
   });
+
+  // Weekly roster snapshot (what's actually in Cosmos for this week)
+  const [weekRosters, setWeekRosters] = useState({ weekStart: weekBase, days: [] });
 
   const TEAMS = [
     { id: 'overnightAssociate', name: 'Overnight Associate', targetHeadcount: 5 },
@@ -64,6 +68,7 @@ export default function SchedulesPage() {
     { id: 'teamLead', name: 'Team Lead', targetHeadcount: 1 },
   ];
 
+  // Load saved schedule templates (local app-data)
   useEffect(() => {
     (async () => {
       try {
@@ -77,16 +82,29 @@ export default function SchedulesPage() {
           teamLead: scheduleData.teamLead || [],
         });
       } catch {
-        toast.error("Couldn't load initial data.");
+        console.warn("Couldn't load schedule templates from /api/app-data");
       }
     })();
   }, []);
 
+  // Load weekly roster snapshot to prefill charts
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await axios.get('/api/roster-range', { params: { weekStart: weekBase } });
+        if (!cancelled) setWeekRosters(res.data || { weekStart: weekBase, days: [] });
+      } catch (e) {
+        console.error('Load weekly rosters failed', e?.response?.data || e);
+        if (!cancelled) toast.error('Could not load weekly rosters.');
+        if (!cancelled) setWeekRosters({ weekStart: weekBase, days: [] });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [weekBase]);
+
   const addAssociate = (teamName) => {
-    if (isLocked[teamName]) {
-      toast.info('Cannot add members while this schedule is locked.');
-      return;
-    }
+    if (isLocked[teamName]) return toast.info('Cannot add members while this schedule is locked.');
     const newAssociate = {
       id: Date.now().toString(),
       name: '',
@@ -96,10 +114,7 @@ export default function SchedulesPage() {
   };
 
   const removeAssociate = (teamName, idx) => {
-    if (isLocked[teamName]) {
-      toast.info('Cannot remove members while this schedule is locked.');
-      return;
-    }
+    if (isLocked[teamName]) return toast.info('Cannot remove members while this schedule is locked.');
     setTeamSchedules((prev) => ({
       ...prev,
       [teamName]: prev[teamName].filter((_, i) => i !== idx),
@@ -107,10 +122,7 @@ export default function SchedulesPage() {
   };
 
   const handleNameChange = (teamName, idx, newName) => {
-    if (isLocked[teamName]) {
-      toast.info('Cannot edit names while locked.');
-      return;
-    }
+    if (isLocked[teamName]) return toast.info('Cannot edit names while locked.');
     setTeamSchedules((prev) => {
       const list = [...prev[teamName]];
       list[idx].name = newName;
@@ -119,10 +131,7 @@ export default function SchedulesPage() {
   };
 
   const handleCheckboxChange = (teamName, idx, day) => {
-    if (isLocked[teamName]) {
-      toast.info('Cannot edit schedule while locked.');
-      return;
-    }
+    if (isLocked[teamName]) return toast.info('Cannot edit schedule while locked.');
     setTeamSchedules((prev) => {
       const list = [...prev[teamName]];
       list[idx].schedule[day] = !list[idx].schedule[day];
@@ -148,24 +157,17 @@ export default function SchedulesPage() {
   // Compute real YYYY-MM-DD for a given day in the current week
   const dateForDay = (day) => addDays(weekBase, DAY_OFFSETS[day]);
 
-  // Load the roster for the computed date and save with normalized payload
+  // Create/overwrite a day’s roster from the template
   const handleLoadRoster = async (day) => {
-    if (isLocked.overnightAssociate) {
-      toast.info('Cannot load roster while locked.');
-      return;
-    }
+    if (isLocked.overnightAssociate) return toast.info('Cannot load roster while locked.');
 
     const names = teamSchedules.overnightAssociate
       .filter((a) => a.schedule[day] && (a.name || '').trim())
       .map((a) => a.name.trim());
 
-    if (!names.length) {
-      toast.info(`No associates on ${day}.`);
-      return;
-    }
+    if (!names.length) return toast.info(`No associates on ${day}.`);
 
-    const date = dateForDay(day); // YYYY-MM-DD
-
+    const date = dateForDay(day);
     if (!window.confirm(`Create or overwrite roster for ${date} from the ${day} schedule?`)) return;
 
     const rows = names.map((n) => ({
@@ -184,16 +186,20 @@ export default function SchedulesPage() {
 
     try {
       await axios.post('/api/roster-save', {
-        id: `roster_${date}`,           // normalized id
+        id: `roster_${date}`,
         date,
         siteId: 'NH-01',
-        rows,                           // normalized key
-        roster: rows,                   // legacy key (for older saver)
+        rows,                         // normalized
+        roster: rows,                 // legacy
         finalTotalHoursSummary: rows.length * 6,
         version: 1,
       });
-
       toast.success(`Roster loaded for ${date}`);
+
+      // Refresh the weekly snapshot so the chart updates immediately
+      const refreshed = await axios.get('/api/roster-range', { params: { weekStart: weekBase } });
+      setWeekRosters(refreshed.data || { weekStart: weekBase, days: [] });
+
       router.push(`/roster?date=${encodeURIComponent(date)}`);
     } catch (err) {
       console.error(err);
@@ -223,6 +229,26 @@ export default function SchedulesPage() {
     []
   );
 
+  // Build OA chart series from actual rosters if we have them
+  const rosterCounts = useMemo(() => {
+    const days = Array.isArray(weekRosters.days) ? weekRosters.days : [];
+    return days.map(d => (typeof d?.overnightCount === 'number'
+      ? d.overnightCount
+      : (typeof d?.totalAssociates === 'number' ? d.totalAssociates : 0)
+    ));
+  }, [weekRosters]);
+
+  const uniqueOANamesFromRosters = useMemo(() => {
+    const set = new Set();
+    (weekRosters.days || []).forEach(d => {
+      (d.rows || []).forEach(r => {
+        const n = (r?.name || '').trim().toLowerCase();
+        if (n) set.add(n);
+      });
+    });
+    return set.size;
+  }, [weekRosters]);
+
   return (
     <div className={styles.container}>
       <Tabs onSaveSchedule={handleSaveTemplate} />
@@ -241,23 +267,36 @@ export default function SchedulesPage() {
       </div>
 
       {TEAMS.map((team) => {
-        const dailyCounts = DAYS_OF_WEEK.map(
+        // Template counts (checkbox grid)
+        const dailyTemplateCounts = DAYS_OF_WEEK.map(
           (day) => teamSchedules[team.id].filter((a) => a.schedule[day]).length
         );
 
         const isOvernight = team.id === 'overnightAssociate';
         let labels = dayLabels;
-        let dataValues = dailyCounts;
+        let dataValues = dailyTemplateCounts;
 
         if (isOvernight) {
-          const uniqueScheduled = new Set(
-            teamSchedules.overnightAssociate
-              .filter((a) => (a.name || '').trim() && DAYS_OF_WEEK.some((d) => a.schedule[d]))
-              .map((a) => (a.name || '').trim().toLowerCase())
-          ).size;
+          // Prefer actual roster counts if available; fall back to template grid
+          const haveRosterCounts =
+            rosterCounts.length === 7 && rosterCounts.some((n) => n > 0);
+
+          dataValues = haveRosterCounts ? rosterCounts : dailyTemplateCounts;
+
+          const totalAssociates = haveRosterCounts
+            ? uniqueOANamesFromRosters
+            : new Set(
+                teamSchedules.overnightAssociate
+                  .filter(
+                    (a) =>
+                      (a.name || '').trim() &&
+                      DAYS_OF_WEEK.some((d) => a.schedule[d])
+                  )
+                  .map((a) => (a.name || '').trim().toLowerCase())
+              ).size;
 
           labels = [...dayLabels, 'Total Associates'];
-          dataValues = [...dailyCounts, uniqueScheduled];
+          dataValues = [...dataValues, totalAssociates];
         }
 
         const suggestedMax = Math.max(team.targetHeadcount + 2, ...dataValues);
