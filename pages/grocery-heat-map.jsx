@@ -33,7 +33,8 @@ export default function GroceryHeatMapPage() {
   const [groupAssignments, setGroupAssignments] = useState({});   // { groupKey: name }
   const [cphData, setCphData] = useState({});                     // from shift-data.cph
 
-  // derived from API (Daily Assignments) or roster fallback
+  // We still keep two lists because your UI picks team by Foods/Liquids,
+  // but both will be the *same Daily Assignments name list*.
   const [foodsTeam, setFoodsTeam] = useState([]);
   const [liquidsTeam, setLiquidsTeam] = useState([]);
 
@@ -43,7 +44,7 @@ export default function GroceryHeatMapPage() {
     router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
   }, [date, router]);
 
-  /* load heat-map + assignments + cph (+ roster fallback) */
+  /* load heat-map + assignments + cph (+ silent roster fallback) */
   useEffect(() => {
     (async () => {
       try {
@@ -62,7 +63,7 @@ export default function GroceryHeatMapPage() {
         const shiftDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
         setCphData(shiftDoc?.cph || {});
 
-        // 4) Roster fallback (names only)
+        // 4) Roster fallback (names only) — silent
         let rosterNames = [];
         try {
           const rosterRes = await axios.get('/api/roster', { params: { date } });
@@ -79,55 +80,27 @@ export default function GroceryHeatMapPage() {
           // ok if roster not found
         }
 
-        // Build Foods/Liquids teams from assignments (handle both shapes)
-        // Shape A: { assignments: [{ associateName, primary, secondary, tertiary }, ...] }
-        // Shape B (legacy/seed): { rows: [{ name, assignment, area, notes } ...] }
-        let foods = [];
-        let liquids = [];
-
+        // ---------- Build single "allNames" from Daily Assignments ----------
+        let allNames = [];
         if (Array.isArray(assignDoc?.assignments)) {
-          foods = uniq(assignDoc.assignments
-            .filter(a =>
-              a?.associateName &&
-              (a.primary === 'Foods' || a.secondary === 'Foods' || a.tertiary === 'Foods')
-            )
-            .map(a => a.associateName)
-          );
-
-          liquids = uniq(assignDoc.assignments
-            .filter(a =>
-              a?.associateName &&
-              (a.primary === 'Liquids' || a.secondary === 'Liquids' || a.tertiary === 'Liquids')
-            )
-            .map(a => a.associateName)
+          allNames = uniq(
+            assignDoc.assignments
+              .map(a => (a?.associateName || '').trim())
+              .filter(Boolean)
           );
         } else if (Array.isArray(assignDoc?.rows)) {
-          // fallback for a single-field "assignment"
-          foods = uniq(assignDoc.rows
-            .filter(r => (r?.name || '').trim() && (r.assignment === 'Foods'))
-            .map(r => r.name.trim())
-          );
-
-          liquids = uniq(assignDoc.rows
-            .filter(r => (r?.name || '').trim() && (r.assignment === 'Liquids'))
-            .map(r => r.name.trim())
+          allNames = uniq(
+            assignDoc.rows
+              .map(r => (r?.name || '').trim())
+              .filter(Boolean)
           );
         }
 
-        // If teams are empty, fall back to the roster so dropdowns aren't blank
-        let usedFoods = foods.length ? foods : rosterNames;
-        let usedLiquids = liquids.length ? liquids : rosterNames;
-
-        // Sort for nice UI
-        usedFoods = uniq(usedFoods).sort((a, b) => a.localeCompare(b));
-        usedLiquids = uniq(usedLiquids).sort((a, b) => a.localeCompare(b));
-
-        if ((!foods.length && !liquids.length) && rosterNames.length) {
-          toast.info('No saved Foods/Liquids assignments found for this date — showing full roster.');
-        }
-
-        setFoodsTeam(usedFoods);
-        setLiquidsTeam(usedLiquids);
+        // If we have any assignments, both Foods & Liquids dropdowns use that same list.
+        // If assignments are empty, fall back to roster names silently.
+        const list = (allNames.length ? allNames : rosterNames).sort((a, b) => a.localeCompare(b));
+        setFoodsTeam(list);
+        setLiquidsTeam(list);
 
         // apply saved heat map or defaults
         setGroupAssignments(heatDoc?.groupAssignments || {});
@@ -148,7 +121,7 @@ export default function GroceryHeatMapPage() {
     })();
   }, [date]);
 
-  /* helper: pick which team list the group should use */
+  /* helper: pick which team list the group should use (both use same list now) */
   const getTeamForGroup = (group) => {
     const dept = getDepartmentForAisle(group.aisles[0]);
     return dept === 'Liquids' ? liquidsTeam : foodsTeam;

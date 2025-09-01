@@ -18,12 +18,19 @@ const departmentsList = [
 const fmt = (v, d = 2) =>
   typeof v === "number" && !Number.isNaN(v) ? v.toFixed(d) : "0.00";
 
-const isoToday = () => new Date().toISOString().split("T")[0];
-const addDays = (iso, n) => {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + n);
-  return d.toISOString().split("T")[0];
+/* ---------- Local-date helpers (avoid UTC slip) ---------- */
+const localISO = (d = new Date()) => {
+  const t = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return t.toISOString().slice(0, 10);
 };
+const isoToday = () => localISO();
+const addDays = (iso, n) => {
+  const base = new Date(`${iso}T00:00:00`);
+  base.setDate(base.getDate() + n);
+  return localISO(base);
+};
+const pickDate = (d) =>
+  typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null;
 
 /** Same rules used on the roster page, for fallback hour math */
 const BASE_HOURS_PER_ASSOCIATE = 6;
@@ -44,7 +51,7 @@ const calcAssocHours = (a) => {
 
 export default function ShiftSummary() {
   const router = useRouter();
-  const qDate = typeof router.query.date === "string" ? router.query.date : null;
+  const qDate = pickDate(router.query.date);
 
   const [date, setDate] = useState(qDate || isoToday());
   const [loading, setLoading] = useState(false);
@@ -306,7 +313,7 @@ export default function ShiftSummary() {
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="date" value={date} onChange={(e) => setDate(pickDate(e.target.value) || date)} />
         <button onClick={() => setDate(addDays(date, +1))}>▶</button>
         {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
       </div>

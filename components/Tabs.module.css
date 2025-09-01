@@ -1,69 +1,81 @@
+/* components/Tabs.module.css */
+
+/* Whole bar uses 2 columns: tabs row (fills) + actions (auto width) */
 .nav {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e5e7eb;
+  column-gap: 10px;
+
+  padding: 8px 12px;
+  background: #f7fafc;
+  border-bottom: 1px solid #e2e8f0;
+
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 
-/* Make tabs fill the bar evenly */
-.navList {
-  display: flex;
-  flex: 1 1 auto;
+/* … keep everything else from the previous file … */
+
+/* LEFT column: horizontal scroller container */
+.tabsScroller{
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tabsScroller::-webkit-scrollbar{ display:none; }
+
+/* EVENLY-SPACED TABS
+   Grid flows columns; every tab gets the same width (min->max).
+   If there isn’t enough space, the row stays one line and becomes scrollable. */
+.navList{
+  display: grid;
+  grid-auto-flow: column;                 /* single row, columns auto create */
+  grid-auto-columns: minmax(100px, 1fr);  /* 👈 equal width per tab */
+  column-gap: 14px;
+
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.navItem {
-  flex: 1 1 0; /* equal widths */
+
+  /* keep labels on one line */
+  white-space: nowrap;
 }
 
-.tabButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.navItem{ min-width: 0; }                 /* allow item to shrink in grid */
+
+.tabButton{
+  display: block;                         /* take full grid column width */
   width: 100%;
-  padding: 14px 8px;
-  font-weight: 600;
-  /* Grow text to use the space but stay readable */
-  font-size: clamp(14px, 1.3vw + 0.5rem, 20px);
-  color: #0f172a;
+  text-align: center;                     /* center the label */
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+
   text-decoration: none;
-  line-height: 1.1;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-.tabButton:hover {
-  background: rgba(37, 99, 235, 0.08);
-}
-.tabButtonActive {
-  color: #1d4ed8;
-  border-bottom: 3px solid #2563eb;
-}
-
-/* Save/Reset area on the right */
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
-.saveRosterButton {
-  background: #1d4ed8;
-  color: #fff;
-  border: 0;
+  color: #1f2937;
+  background: transparent;
+  padding: 8px 10px;
   border-radius: 8px;
-  padding: 10px 14px;
-  font-weight: 700;
-  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  transition: background-color .15s ease, color .15s ease;
+  user-select: none;
 }
-.saveRosterButton:hover { opacity: 0.92; }
-.resetButton { background: #c62828; }
+.tabButton:hover{ background:#edf2f7; }
+.tabButtonActive{ color:#1d4ed8; background:#e0e7ff; }
 
-/* Responsive tweaks */
-@media (max-width: 860px) {
-  .tabButton { padding: 12px 6px; }
-}
-@media (max-width: 640px) {
-  .navList { flex-wrap: wrap; }
-  .navItem { flex: 1 1 50%; } /* two per row on very small screens */
+/* Right column (Save/Reset) stays pinned */
+.actions{ display:flex; align-items:center; gap:8px; white-space:nowrap; }
+
+/* Tweak for small screens: slightly smaller min width, tighter gaps */
+@media (max-width: 640px){
+  .navList{
+    grid-auto-columns: minmax(84px, 1fr); /* narrower tab min on mobile */
+    column-gap: 10px;
+  }
+  .tabButton{ font-size: 13px; padding: 7px 8px; }
 }

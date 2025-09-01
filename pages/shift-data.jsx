@@ -1,13 +1,14 @@
 // pages/shift-data.jsx
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useRouter } from "next/router";
+import { toast } from "react-toastify";
+
 import Tabs from "../components/Tabs";
 import styles from "./ShiftData.module.css";
-import { toast } from "react-toastify";
-import { useRouter } from "next/router";
 
 /* ----------------------- Constants ----------------------- */
-const allDepartments = [
+const ALL_DEPS = [
   "Foods","Liquids","Candy","Wine","Dairy","97 Wall","Frozen","Infants",
   "Paper","Chem","Pets","OTC","HBA","Beauty",
   "Stationary","Crafts","Celebration","Home Decor","Bath & Shower",
@@ -16,40 +17,41 @@ const allDepartments = [
   "L&G","Seasonal","Apparel",
 ];
 
-const foodAndConsumablesDepartments = [
+const FNC_DEPS = [
   "Foods","Liquids","Candy","Wine","Dairy","97 Wall","Frozen","Infants",
   "Paper","Chem","Pets","OTC","HBA","Beauty",
 ];
 
-const generalMerchandiseDepartments = [
+const GM_DEPS = [
   "Stationary","Crafts","Celebration","Home Decor","Bath & Shower",
   "Bedding","Closet Organization","Auto","Hardware","Motor Oil","Paint",
   "Sporting","Kitchen & Dining","Furniture & Luggage","Toys","L&G",
   "Seasonal","Apparel",
 ];
 
-const defaultRateMap = Object.fromEntries(allDepartments.map(d => [d, 70]));
+const defaultRateMap = Object.fromEntries(ALL_DEPS.map((d) => [d, 70]));
 const defaultWorkload = Object.fromEntries(
-  allDepartments.map(d => [d, { cases: 0, breakCases: 0, hours: 0 }])
+  ALL_DEPS.map((d) => [d, { cases: 0, breakCases: 0, hours: 0 }])
 );
 
-const formatNumber = (num, decimals = 2) =>
-  typeof num === "number" && !Number.isNaN(num) ? num.toFixed(decimals) : "";
+const fmt = (n, d = 2) =>
+  typeof n === "number" && !Number.isNaN(n) ? n.toFixed(d) : "";
 
 /* ----------------------- Helpers ----------------------- */
 const isoToday = () => new Date().toISOString().split("T")[0];
 const addDays = (iso, n) => {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + n);
-  return d.toISOString().split("T")[0];
+  const dt = new Date(iso);
+  dt.setDate(dt.getDate() + n);
+  return dt.toISOString().split("T")[0];
 };
+
 const makeDefaultDoc = (date) => ({
   id: `shiftdata-${date}`,
   date,
   siteId: "NH-01",
-  cph: defaultRateMap,
-  bcph: defaultRateMap,
-  workloadData: defaultWorkload,
+  cph: { ...defaultRateMap },
+  bcph: { ...defaultRateMap },
+  workloadData: JSON.parse(JSON.stringify(defaultWorkload)),
   totals: { assocHours: 0, workloadHours: 0, gap: 0 },
   metrics: { hoursPVA: 0, callOutPct: 0 },
   notWorked: [],
@@ -64,34 +66,39 @@ export default function ShiftDataPage() {
 
   // Day selection
   const [date, setDate] = useState(qDate || isoToday());
+  const [loading, setLoading] = useState(false);
 
   // Core state
   const [totalAssociateHours, setTotalAssociateHours] = useState(0);
   const [totalWorkLoadHours, setTotalWorkLoadHours] = useState(0);
   const [associateHoursToWorkLoad, setAssociateHoursToWorkLoad] = useState(0);
 
-  const [cph, setCph] = useState(defaultRateMap);
-  const [bcph, setBcph] = useState(defaultRateMap);
-  const [workloadData, setWorkloadData] = useState(defaultWorkload);
+  const [cph, setCph] = useState({ ...defaultRateMap });
+  const [bcph, setBcph] = useState({ ...defaultRateMap });
+  const [workloadData, setWorkloadData] = useState(
+    JSON.parse(JSON.stringify(defaultWorkload))
+  );
+
+  const [freight, setFreight] = useState({
+    fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0,
+  });
 
   const [categoryBreakdown, setCategoryBreakdown] = useState({
     FoodAndConsumables: { hours: 0, suggestedStaffing: 0 },
     GeneralMerchandise: { hours: 0, suggestedStaffing: 0 },
   });
 
-  const [freight, setFreight] = useState({
-    fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0,
-  });
-
-  const [loading, setLoading] = useState(false);
-
-  /* ----------------------- Keep URL in sync ----------------------- */
+  /* ----------------------- Keep ?date= in the URL ----------------------- */
   useEffect(() => {
     if (!router.isReady) return;
-    router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
+    router.replace(
+      { pathname: router.pathname, query: { date } },
+      undefined,
+      { shallow: true }
+    );
   }, [date, router]);
 
-  /* ----------------------- Load Shift Data for the day ----------------------- */
+  /* ----------------------- Load Shift Data for day ----------------------- */
   useEffect(() => {
     if (!router.isReady) return;
 
@@ -99,19 +106,15 @@ export default function ShiftDataPage() {
       try {
         setLoading(true);
 
-        // Load shift data
         const res = await axios.get("/api/shift-data", { params: { date } });
-        const doc = Array.isArray(res.data) ? res.data[0] : res.data;
-        const d = doc && doc.date ? doc : makeDefaultDoc(date);
+        const raw = Array.isArray(res.data) ? res.data[0] : res.data;
+        const d = raw && raw.date ? raw : makeDefaultDoc(date);
 
-        setCph(d.cph || defaultRateMap);
-        setBcph(d.bcph || defaultRateMap);
-        setWorkloadData(d.workloadData || defaultWorkload);
-        setFreight(
-          d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 }
-        );
+        setCph(d.cph || { ...defaultRateMap });
+        setBcph(d.bcph || { ...defaultRateMap });
+        setWorkloadData(d.workloadData || JSON.parse(JSON.stringify(defaultWorkload)));
+        setFreight(d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 });
 
-        // CHANGED: prefer totals.*, then fall back to legacy roots; if both present, take the max
         const assoc = Math.max(
           Number(d?.totals?.assocHours ?? 0) || 0,
           Number(d?.totalAssociateHours ?? 0) || 0
@@ -125,7 +128,7 @@ export default function ShiftDataPage() {
         setTotalWorkLoadHours(work);
         setAssociateHoursToWorkLoad(assoc - work);
       } catch (e) {
-        console.error("Failed to fetch shift-data:", e?.response?.data || e.message);
+        console.error("Shift-data load failed:", e?.response?.data || e);
         toast.error("Failed to load day.");
       } finally {
         setLoading(false);
@@ -133,14 +136,13 @@ export default function ShiftDataPage() {
     })();
   }, [date, router.isReady]);
 
-  /* ----------------------- Backfill assoc hours from Roster ----------------------- */
+  /* -------- Backfill associate hours from roster if missing/0 -------- */
   useEffect(() => {
     (async () => {
       try {
         const r = await axios.get("/api/roster", { params: { date } });
         const rosterDoc = Array.isArray(r.data) ? r.data[0] : r.data;
 
-        // CHANGED: support new API shape and compute fallback if total is missing
         const rows = Array.isArray(rosterDoc?.rows)
           ? rosterDoc.rows
           : Array.isArray(rosterDoc?.roster)
@@ -149,15 +151,17 @@ export default function ShiftDataPage() {
 
         let hours = Number(rosterDoc?.finalTotalHoursSummary);
         if (!Number.isFinite(hours)) {
-          hours = rows.length * 6; // fallback: 6 hours per active associate
+          // crude fallback: 6 hours per active associate entry
+          const active = rows.filter((x) => (x?.name || "").trim() !== "");
+          hours = active.length * 6;
         }
 
-        if (Number.isFinite(hours)) {
+        if (Number.isFinite(hours) && hours > 0) {
           setTotalAssociateHours(hours);
           setAssociateHoursToWorkLoad(hours - (Number(totalWorkLoadHours) || 0));
         }
       } catch {
-        // it's okay if roster isn't there yet
+        // ok if roster isn't there yet
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -166,69 +170,80 @@ export default function ShiftDataPage() {
   /* ----------------------- Recompute workload & breakdown ----------------------- */
   useEffect(() => {
     let newTotalWorkLoadHours = 0;
-    const newData = { ...workloadData };
+    const next = { ...workloadData };
     let changed = false;
 
-    allDepartments.forEach(dep => {
+    ALL_DEPS.forEach((dep) => {
       const depData = workloadData[dep] || { cases: 0, breakCases: 0 };
       const cases = parseFloat(depData.cases) || 0;
       const breaks = parseFloat(depData.breakCases) || 0;
 
-      const effectiveCph = (cph[dep] || 70) === 0 ? 1 : (cph[dep] || 70);
-      const effectiveBcph = (bcph[dep] || 70) === 0 ? 1 : (bcph[dep] || 70);
+      const effectiveCph = (cph[dep] || 70) || 1;
+      const effectiveBcph = (bcph[dep] || 70) || 1;
 
-      const hours = cases / effectiveCph + breaks / effectiveBcph;
+      const hours = (cases / effectiveCph) + (breaks / effectiveBcph);
 
-      if (newData[dep]?.hours !== hours) {
-        newData[dep] = { ...depData, hours };
+      if ((next[dep]?.hours ?? 0) !== hours) {
+        next[dep] = { ...depData, hours };
         changed = true;
       }
       newTotalWorkLoadHours += hours;
     });
 
-    if (changed) setWorkloadData(newData);
+    if (changed) setWorkloadData(next);
 
     setTotalWorkLoadHours(newTotalWorkLoadHours);
-    setAssociateHoursToWorkLoad((Number(totalAssociateHours) || 0) - newTotalWorkLoadHours);
+    setAssociateHoursToWorkLoad(
+      (Number(totalAssociateHours) || 0) - newTotalWorkLoadHours
+    );
 
-    const foodHours = foodAndConsumablesDepartments.reduce(
-      (sum, d) => sum + (newData[d]?.hours || 0),
-      0
-    );
-    const gmHours = generalMerchandiseDepartments.reduce(
-      (sum, d) => sum + (newData[d]?.hours || 0),
-      0
-    );
+    const fncHours = FNC_DEPS.reduce((s, d) => s + (next[d]?.hours || 0), 0);
+    const gmHours = GM_DEPS.reduce((s, d) => s + (next[d]?.hours || 0), 0);
 
     setCategoryBreakdown({
-      FoodAndConsumables: { hours: foodHours, suggestedStaffing: foodHours / 6 },
+      FoodAndConsumables: { hours: fncHours, suggestedStaffing: fncHours / 6 },
       GeneralMerchandise: { hours: gmHours, suggestedStaffing: gmHours / 6 },
     });
   }, [workloadData, cph, bcph, totalAssociateHours]);
 
   /* ----------------------- Handlers ----------------------- */
-  const handleCphChange = (department, value) =>
-    setCph(prev => ({ ...prev, [department]: parseFloat(value) || 0 }));
+  const handleCphChange = (dep, value) =>
+    setCph((prev) => ({ ...prev, [dep]: parseFloat(value) || 0 }));
 
-  const handleBcphChange = (department, value) =>
-    setBcph(prev => ({ ...prev, [department]: parseFloat(value) || 0 }));
+  const handleBcphChange = (dep, value) =>
+    setBcph((prev) => ({ ...prev, [dep]: parseFloat(value) || 0 }));
 
-  const handleWorkloadChange = (department, field, value) =>
-    setWorkloadData(prev => ({
+  const handleWorkloadChange = (dep, field, value) =>
+    setWorkloadData((prev) => ({
       ...prev,
-      [department]: { ...(prev[department] || {}), [field]: parseFloat(value) || 0 },
+      [dep]: { ...(prev[dep] || {}), [field]: parseFloat(value) || 0 },
     }));
 
   const handleResetShiftData = async () => {
-    if (window.confirm("Reset ALL shift data (roster, assignments, summary)?")) {
-      try {
-        await axios.post("/api/app-data", { type: "reset_all_data" });
-        toast.success("All shift data has been reset!");
-        window.location.reload();
-      } catch (error) {
-        console.error("Error resetting shift data:", error);
-        toast.error("An error occurred while resetting the data.");
-      }
+    if (!date) return;
+    const sure = window.confirm(
+      `Reset ALL data for ${date} (roster, assignments, heat map, shift data, summary)?`
+    );
+    if (!sure) return;
+
+    try {
+      await axios.post("/api/day-reset", { date });
+
+      const d = makeDefaultDoc(date);
+      setCph(d.cph);
+      setBcph(d.bcph);
+      setWorkloadData(d.workloadData);
+      setFreight(d.freight);
+      setTotalAssociateHours(0);
+      setTotalWorkLoadHours(0);
+      setAssociateHoursToWorkLoad(0);
+
+      toast.success(`Data for ${date} has been reset.`);
+      // If you prefer a hard refresh instead:
+      // window.location.reload();
+    } catch (e) {
+      console.error("Reset failed:", e?.response?.data || e);
+      toast.error(e?.response?.data?.error || "Failed to reset this day.");
     }
   };
 
@@ -241,13 +256,15 @@ export default function ShiftDataPage() {
         cph,
         bcph,
         workloadData,
-        // keep both legacy roots and canonical totals block in sync
+        // root + totals (keep both in sync for legacy readers)
         totalAssociateHours: Number(totalAssociateHours) || 0,
         totalWorkLoadHours: Number(totalWorkLoadHours) || 0,
         totals: {
           assocHours: Number(totalAssociateHours) || 0,
           workloadHours: Number(totalWorkLoadHours) || 0,
-          gap: (Number(totalAssociateHours) || 0) - (Number(totalWorkLoadHours) || 0),
+          gap:
+            (Number(totalAssociateHours) || 0) -
+            (Number(totalWorkLoadHours) || 0),
         },
         metrics: { hoursPVA: 0, callOutPct: 0 },
         notWorked: [],
@@ -261,21 +278,24 @@ export default function ShiftDataPage() {
       } else {
         toast.error("Failed to save Shift Data.");
       }
-    } catch (error) {
-      console.error("Error saving Shift Data:", error?.response?.data || error.message);
-      toast.error(error?.response?.data?.error || "An error occurred while saving Shift Data.");
+    } catch (e) {
+      console.error("Save failed:", e?.response?.data || e);
+      toast.error(e?.response?.data?.error || "An error occurred while saving.");
     }
   };
 
   /* ----------------------- Render ----------------------- */
   return (
     <div className={styles.shiftDataContainer}>
-      <Tabs onSaveShiftData={handleSaveShiftData} onResetShiftData={handleResetShiftData} />
+      <Tabs
+        onSaveShiftData={handleSaveShiftData}
+        onResetShiftData={handleResetShiftData}
+      />
 
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <button onClick={() => setDate(addDays(date, +1))}>▶</button>
         {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
       </div>
@@ -285,11 +305,11 @@ export default function ShiftDataPage() {
       {/* CPH / BCPH */}
       <div className={styles.topHeaderSection}>
         <div className={styles.cphSection}>
-          {/* CPH column */}
+          {/* CPH col */}
           <div className={styles.cphColumn}>
             <h3 className={styles.sectionTitle}>CPH (Cases Per Hour)</h3>
             <div className={styles.gridCols2Gap2}>
-              {allDepartments.map((dep, idx) => (
+              {ALL_DEPS.map((dep, idx) => (
                 <div
                   key={`cph-${dep}`}
                   className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
@@ -301,18 +321,18 @@ export default function ShiftDataPage() {
                     type="number"
                     className={`${styles.w24} ${styles.inputYellow} ${styles.textRight}`}
                     value={cph[dep] ?? ""}
-                    onChange={e => handleCphChange(dep, e.target.value)}
+                    onChange={(e) => handleCphChange(dep, e.target.value)}
                   />
                 </div>
               ))}
             </div>
           </div>
 
-          {/* BCPH column */}
+          {/* BCPH col */}
           <div className={styles.cphColumn}>
             <h3 className={styles.sectionTitle}>BCPH (Breakpack Cases Per Hour)</h3>
             <div className={styles.gridCols2Gap2}>
-              {allDepartments.map((dep, idx) => (
+              {ALL_DEPS.map((dep, idx) => (
                 <div
                   key={`bcph-${dep}`}
                   className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
@@ -324,7 +344,7 @@ export default function ShiftDataPage() {
                     type="number"
                     className={`${styles.w24} ${styles.inputYellow} ${styles.textRight}`}
                     value={bcph[dep] ?? ""}
-                    onChange={e => handleBcphChange(dep, e.target.value)}
+                    onChange={(e) => handleBcphChange(dep, e.target.value)}
                   />
                 </div>
               ))}
@@ -337,17 +357,15 @@ export default function ShiftDataPage() {
       <div className={styles.gridCols3Gap4}>
         <div className={`${styles.displayBlue} ${styles.tableCell}`}>
           <label className={styles.labelSmall}>Total Associate Hours</label>
-          <div className={`${styles.textRight} font-bold`}>{formatNumber(totalAssociateHours)}</div>
+          <div className={`${styles.textRight} font-bold`}>{fmt(totalAssociateHours)}</div>
         </div>
         <div className={`${styles.displayBlue} ${styles.tableCell}`}>
           <label className={styles.labelSmall}>Total Workload Hours</label>
-          <div className={`${styles.textRight} font-bold`}>{formatNumber(totalWorkLoadHours)}</div>
+          <div className={`${styles.textRight} font-bold`}>{fmt(totalWorkLoadHours)}</div>
         </div>
         <div className={`${styles.displayBlue} ${styles.tableCell}`}>
           <label className={styles.labelSmall}>Associate Hours to Workload</label>
-          <div className={`${styles.textRight} font-bold`}>
-            {formatNumber(associateHoursToWorkLoad)}
-          </div>
+          <div className={`${styles.textRight} font-bold`}>{fmt(associateHoursToWorkLoad)}</div>
         </div>
       </div>
 
@@ -367,7 +385,7 @@ export default function ShiftDataPage() {
                 </tr>
               </thead>
               <tbody>
-                {allDepartments.map(dep => (
+                {ALL_DEPS.map((dep) => (
                   <tr key={dep} className={styles.tableRowHover}>
                     <td className={`${styles.tableCell} ${styles.textLeft}`}>{dep}</td>
                     <td className={`${styles.tableCell} ${styles.textCenter}`}>
@@ -375,7 +393,7 @@ export default function ShiftDataPage() {
                         type="number"
                         className={`${styles.inputYellow} ${styles.textRight} border rounded`}
                         value={workloadData[dep]?.cases ?? ""}
-                        onChange={e => handleWorkloadChange(dep, "cases", e.target.value)}
+                        onChange={(e) => handleWorkloadChange(dep, "cases", e.target.value)}
                       />
                     </td>
                     <td className={`${styles.tableCell} ${styles.textCenter}`}>
@@ -383,24 +401,24 @@ export default function ShiftDataPage() {
                         type="number"
                         className={`${styles.inputYellow} ${styles.textRight} border rounded`}
                         value={workloadData[dep]?.breakCases ?? ""}
-                        onChange={e => handleWorkloadChange(dep, "breakCases", e.target.value)}
+                        onChange={(e) => handleWorkloadChange(dep, "breakCases", e.target.value)}
                       />
                     </td>
                     <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                      {formatNumber(workloadData[dep]?.hours)}
+                      {fmt(workloadData[dep]?.hours)}
                     </td>
                   </tr>
                 ))}
                 <tr className={`${styles.tableRowHover} font-bold bg-gray-100`}>
                   <td className={`${styles.tableCell} ${styles.textLeft}`}>Total</td>
                   <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    {formatNumber(Object.values(workloadData).reduce((s, i) => s + (i.cases || 0), 0))}
+                    {fmt(Object.values(workloadData).reduce((s, i) => s + (i.cases || 0), 0))}
                   </td>
                   <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    {formatNumber(Object.values(workloadData).reduce((s, i) => s + (i.breakCases || 0), 0))}
+                    {fmt(Object.values(workloadData).reduce((s, i) => s + (i.breakCases || 0), 0))}
                   </td>
                   <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {formatNumber(Object.values(workloadData).reduce((s, i) => s + (i.hours || 0), 0))}
+                    {fmt(Object.values(workloadData).reduce((s, i) => s + (i.hours || 0), 0))}
                   </td>
                 </tr>
               </tbody>
@@ -420,61 +438,27 @@ export default function ShiftDataPage() {
                 </tr>
               </thead>
               <tbody>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>FDD</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    <input
-                      type="number"
-                      className={`${styles.inputYellow} ${styles.textRight}`}
-                      value={freight.fdd}
-                      onChange={e => setFreight({ ...freight, fdd: Number(e.target.value) || 0 })}
-                    />
-                  </td>
-                </tr>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>HDVC</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    <input
-                      type="number"
-                      className={`${styles.inputYellow} ${styles.textRight}`}
-                      value={freight.hdvc1}
-                      onChange={e => setFreight({ ...freight, hdvc1: Number(e.target.value) || 0 })}
-                    />
-                  </td>
-                </tr>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>HDVC</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    <input
-                      type="number"
-                      className={`${styles.inputYellow} ${styles.textRight}`}
-                      value={freight.hdvc2}
-                      onChange={e => setFreight({ ...freight, hdvc2: Number(e.target.value) || 0 })}
-                    />
-                  </td>
-                </tr>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>RDC</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    <input
-                      type="number"
-                      className={`${styles.inputYellow} ${styles.textRight}`}
-                      value={freight.rdc1}
-                      onChange={e => setFreight({ ...freight, rdc1: Number(e.target.value) || 0 })}
-                    />
-                  </td>
-                </tr>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>RDC</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    <input
-                      type="number"
-                      className={`${styles.inputYellow} ${styles.textRight}`}
-                      value={freight.rdc2}
-                      onChange={e => setFreight({ ...freight, rdc2: Number(e.target.value) || 0 })}
-                    />
-                  </td>
-                </tr>
+                {[
+                  ["FDD", "fdd"],
+                  ["HDVC", "hdvc1"],
+                  ["HDVC", "hdvc2"],
+                  ["RDC", "rdc1"],
+                  ["RDC", "rdc2"],
+                ].map(([label, key]) => (
+                  <tr className={styles.tableRowHover} key={key}>
+                    <td className={`${styles.tableCell} ${styles.textLeft}`}>{label}</td>
+                    <td className={`${styles.tableCell} ${styles.textCenter}`}>
+                      <input
+                        type="number"
+                        className={`${styles.inputYellow} ${styles.textRight}`}
+                        value={freight[key]}
+                        onChange={(e) =>
+                          setFreight((f) => ({ ...f, [key]: Number(e.target.value) || 0 }))
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
                 <tr className={`${styles.tableRowHover} font-bold`}>
                   <td className={`${styles.tableCell} ${styles.textLeft}`}>Total</td>
                   <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
@@ -508,26 +492,25 @@ export default function ShiftDataPage() {
                 <tr className={styles.tableRowHover}>
                   <td className={`${styles.tableCell} ${styles.textLeft}`}>Food and Consumables</td>
                   <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {formatNumber(categoryBreakdown.FoodAndConsumables.hours)}
+                    {fmt(categoryBreakdown.FoodAndConsumables.hours)}
                   </td>
                   <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {formatNumber(categoryBreakdown.FoodAndConsumables.suggestedStaffing)}
+                    {fmt(categoryBreakdown.FoodAndConsumables.suggestedStaffing)}
                   </td>
                 </tr>
                 <tr className={styles.tableRowHover}>
                   <td className={`${styles.tableCell} ${styles.textLeft}`}>General Merchandise</td>
                   <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {formatNumber(categoryBreakdown.GeneralMerchandise.hours)}
+                    {fmt(categoryBreakdown.GeneralMerchandise.hours)}
                   </td>
                   <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {formatNumber(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
+                    {fmt(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
-
       </div>
     </div>
   );
