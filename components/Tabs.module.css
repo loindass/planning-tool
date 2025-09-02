@@ -1,81 +1,88 @@
 /* components/Tabs.module.css */
-
-/* Whole bar uses 2 columns: tabs row (fills) + actions (auto width) */
 .nav {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 10px;
-
-  padding: 8px 12px;
-  background: #f7fafc;
-  border-bottom: 1px solid #e2e8f0;
-
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 20;
+  background: #f7fbff;
+  border-bottom: 1px solid #e7eef6;
 }
 
-/* … keep everything else from the previous file … */
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+}
 
-/* LEFT column: horizontal scroller container */
-.tabsScroller{
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+/* The tabs row */
+.navList {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;             /* stays one line & scrolls sideways on mobile */
+  white-space: nowrap;
+  flex: 1 1 auto;
+  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  scrollbar-width: none;        /* Firefox */
 }
-.tabsScroller::-webkit-scrollbar{ display:none; }
-
-/* EVENLY-SPACED TABS
-   Grid flows columns; every tab gets the same width (min->max).
-   If there isn’t enough space, the row stays one line and becomes scrollable. */
-.navList{
-  display: grid;
-  grid-auto-flow: column;                 /* single row, columns auto create */
-  grid-auto-columns: minmax(100px, 1fr);  /* 👈 equal width per tab */
-  column-gap: 14px;
-
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  /* keep labels on one line */
-  white-space: nowrap;
+.navList::-webkit-scrollbar {   /* Safari/Chrome */
+  display: none;
 }
 
-.navItem{ min-width: 0; }                 /* allow item to shrink in grid */
+/* Each tab */
+.navItem {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
 
-.tabButton{
-  display: block;                         /* take full grid column width */
-  width: 100%;
-  text-align: center;                     /* center the label */
-  white-space: nowrap;
-  word-break: keep-all;
-  overflow-wrap: normal;
-
-  text-decoration: none;
+.tabButton {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  text-decoration: none;        /* remove underline */
+  font-weight: 600;
   color: #1f2937;
   background: transparent;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1;
-  transition: background-color .15s ease, color .15s ease;
-  user-select: none;
+  border: 1px solid transparent;
+  transition: all .15s ease;
 }
-.tabButton:hover{ background:#edf2f7; }
-.tabButtonActive{ color:#1d4ed8; background:#e0e7ff; }
+.tabButton:hover {
+  background: #eef6ff;
+  border-color: #cfe2ff;
+}
+.tabButtonActive {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
 
-/* Right column (Save/Reset) stays pinned */
-.actions{ display:flex; align-items:center; gap:8px; white-space:nowrap; }
+/* Right-side action buttons (Save / Reset) */
+.actions {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.saveRosterButton {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resetButton {
+  background: #f3f4f6;
+  color: #111827;
+  margin-left: 8px;
+  border: 1px solid #d1d5db;
+}
 
-/* Tweak for small screens: slightly smaller min width, tighter gaps */
-@media (max-width: 640px){
-  .navList{
-    grid-auto-columns: minmax(84px, 1fr); /* narrower tab min on mobile */
-    column-gap: 10px;
+/* On larger screens, spread the tabs across the row evenly
+   and remove horizontal scrolling. */
+@media (min-width: 900px) {
+  .navList {
+    justify-content: space-between;
+    overflow-x: visible;
   }
-  .tabButton{ font-size: 13px; padding: 7px 8px; }
 }
