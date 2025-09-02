@@ -1,163 +1,98 @@
 // pages/api/shift-assignments.js
-import { DateTime } from "luxon";
-import { getContainer } from "../../lib/cosmosClient";
+import { CosmosClient } from "@azure/cosmos";
 
-const TZ = "America/New_York";
-const DB_ID = process.env.DATABASE_ID || "shiftplanningdb";
+const ENDPOINT = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
+const KEY      = process.env.COSMOSDB_KEY      || process.env.COSMOS_DB_KEY;
+const DB_ID    = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || "shiftplanningdb";
 
-// Try both possible containers for assignments and roster
-const ASSIGNMENT_CONTAINERS = ["shift_assignments", "shiftAssignments_v2"];
-const ROSTER_CONTAINERS = ["daily_roster", "roster_v2"];
+const ASSIGN_CANDS = [
+  process.env.SHIFT_ASSIGN_CONTAINER,
+  "shiftassignments_v2",
+  "shiftAssignments_v2",
+  "shift_assignments_v2",
+  "shift_assignments",
+  "assignments_v2",
+].filter(Boolean);
 
-// Helper: query every listed container for docs for a date
-async function queryAll(database, containers, date) {
-  const sql = {
-    query: "SELECT * FROM c WHERE c.date = @d",
-    parameters: [{ name: "@d", value: date }],
-  };
-  const results = [];
-  for (const name of containers) {
-    try {
-      const cont = database.container(name);
-      const { resources } = await cont.items
-        .query(sql, { enableCrossPartitionQuery: true })
-        .fetchAll();
-      for (const doc of resources || []) {
-        results.push({ container: name, doc });
-      }
-    } catch {
-      // container might not exist; ignore
-    }
-  }
-  return results;
+const ROSTER_CANDS = [
+  process.env.ROSTER_CONTAINER,
+  "roster_v2",
+  "roster",
+].filter(Boolean);
+
+function cors(res, methods = "GET, OPTIONS") {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", methods);
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
 
-// Prefer docs that actually have rows, and with underscore id
-function pickBest(candidates) {
-  if (!candidates.length) return null;
+const iso = (s) => {
+  if (!s) return null;
+  const d = String(s).slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+};
 
-  const withData = candidates.filter(({ doc }) => {
-    const len =
-      (Array.isArray(doc.rows) ? doc.rows.length : 0) ||
-      (Array.isArray(doc.assignments) ? doc.assignments.length : 0);
-    return len > 0;
-  });
-
-  const pool = withData.length ? withData : candidates;
-
-  pool.sort((a, b) => {
-    const aId = a.doc?.id || "";
-    const bId = b.doc?.id || "";
-    const aScore = aId.startsWith("assignments_")
-      ? 2
-      : aId.startsWith("assignments-")
-      ? 1
-      : 0;
-    const bScore = bId.startsWith("assignments_")
-      ? 2
-      : bId.startsWith("assignments-")
-      ? 1
-      : 0;
-    return bScore - aScore;
-  });
-
-  return pool[0];
+async function pick(db, names) {
+  const tried = [];
+  for (const n of names) {
+    try { await db.container(n).read(); return db.container(n); }
+    catch (e) { if (e?.code === 404) { tried.push(n); continue; } throw e; }
+  }
+  throw new Error(`No container found. Tried: ${tried.join(", ")}`);
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+  if (req.method === "OPTIONS") { cors(res); return res.status(200).end(); }
+  if (req.method !== "GET") { cors(res); return res.status(405).json({ error: "Method not allowed" }); }
+  if (!ENDPOINT || !KEY) { cors(res); return res.status(500).json({ error: "Cosmos DB env vars not set" }); }
 
   try {
-    const date =
-      typeof req.query.date === "string" && req.query.date.length
-        ? req.query.date
-        : DateTime.now().setZone(TZ).toFormat("yyyy-LL-dd");
+    const date = iso(req.query.date);
+    if (!date) { cors(res); return res.status(400).json({ error: "Missing/invalid date (YYYY-MM-DD)" }); }
 
-    const { database } = await getContainer(DB_ID);
+    const client = new CosmosClient({ endpoint: ENDPOINT, key: KEY });
+    const db = client.database(DB_ID);
 
-    // 1) Look for an assignments doc
-    const allAssignments = await queryAll(
-      database,
-      ASSIGNMENT_CONTAINERS,
-      date
-    );
+    // 1) Try to read saved assignments
+    try {
+      const c = await pick(db, ASSIGN_CANDS);
+      const { resources } = await c.items.query({
+        query: "SELECT TOP 1 * FROM c WHERE c.date = @d ORDER BY c._ts DESC",
+        parameters: [{ name: "@d", value: date }],
+      }, { partitionKey: date }).fetchAll();
 
-    if (allAssignments.length) {
-      const chosen = pickBest(allAssignments);
-      const rows = Array.isArray(chosen.doc.rows)
-        ? chosen.doc.rows
-        : Array.isArray(chosen.doc.assignments)
-        ? chosen.doc.assignments
-        : [];
-      return res
-        .status(200)
-        .json({ date, rows, containerUsed: chosen.container, seededFrom: null });
+      cors(res);
+      return res.status(200).json(resources?.[0] || { date, rows: [] });
+    } catch (e) {
+      // fall through to roster seeding only if we truly couldn't find the container
+      if (e?.message?.startsWith("No container found.")) {
+        // Try to seed from roster (so the page still loads with names)
+        try {
+          const rC = await pick(db, ROSTER_CANDS);
+          const { resources } = await rC.items.query({
+            query: "SELECT TOP 1 * FROM c WHERE c.date = @d ORDER BY c._ts DESC",
+            parameters: [{ name: "@d", value: date }],
+          }, { partitionKey: date }).fetchAll();
+
+          const roster = resources?.[0] || {};
+          const rows = (Array.isArray(roster.rows) ? roster.rows :
+                        Array.isArray(roster.roster) ? roster.roster : [])
+            .map(r => ({ name: (r?.name || "").trim(), assignment1: "", assignment2: "", assignment3: "" }))
+            .filter(r => r.name);
+
+          cors(res);
+          return res.status(200).json({ date, rows });
+        } catch {
+          cors(res);
+          return res.status(200).json({ date, rows: [] });
+        }
+      }
+      throw e;
     }
-
-    // 2) Seed from roster if no assignments doc exists
-    const allRosters = await queryAll(database, ROSTER_CONTAINERS, date);
-    if (!allRosters.length) {
-      return res.status(200).json({
-        date,
-        rows: [],
-        containerUsed: null,
-        seededFrom: null,
-        note: "No assignments or roster found.",
-      });
-    }
-
-    // choose the best roster doc and build seed rows for assignments
-    const rosterChoice = (() => {
-      const withData = allRosters.filter(({ doc }) => {
-        const len =
-          (Array.isArray(doc.rows) ? doc.rows.length : 0) ||
-          (Array.isArray(doc.roster) ? doc.roster.length : 0);
-        return len > 0;
-      });
-      const pool = withData.length ? withData : allRosters;
-      pool.sort((a, b) => {
-        const aId = a.doc?.id || "";
-        const bId = b.doc?.id || "";
-        const aScore = aId.startsWith("roster_")
-          ? 2
-          : aId.startsWith("roster-")
-          ? 1
-          : 0;
-        const bScore = bId.startsWith("roster_")
-          ? 2
-          : bId.startsWith("roster-")
-          ? 1
-          : 0;
-        return bScore - aScore;
-      });
-      return pool[0];
-    })();
-
-    const rosterRows = Array.isArray(rosterChoice.doc.rows)
-      ? rosterChoice.doc.rows
-      : Array.isArray(rosterChoice.doc.roster)
-      ? rosterChoice.doc.roster
-      : [];
-
-    const seed = rosterRows.map((r) => ({
-      name: r.name || "",
-      // add your assignment fields here; leaving blank defaults is safe
-      assignment: "",
-      area: "",
-      notes: "",
-    }));
-
-    // Don’t write on GET; just return seed so the page shows names immediately
-    return res.status(200).json({
-      date,
-      rows: seed,
-      containerUsed: null,
-      seededFrom: "roster",
-    });
   } catch (e) {
-    console.error("GET /api/shift-assignments error:", e);
-    return res.status(500).json({ error: "Failed to read assignments" });
+    console.error("[/api/shift-assignments] error:", e);
+    cors(res);
+    // never block the page on NotFound
+    return res.status(200).json({ date: iso(req.query.date) || null, rows: [] });
   }
 }
