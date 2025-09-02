@@ -1,4 +1,6 @@
 /* components/Tabs.module.css */
+
+/* Bar container */
 .nav {
   position: sticky;
   top: 0;
@@ -7,6 +9,7 @@
   border-bottom: 1px solid #e7eef6;
 }
 
+/* Optional wrapper (ok if unused) */
 .inner {
   display: flex;
   align-items: center;
@@ -14,8 +17,13 @@
   gap: 12px;
 }
 
-/* Tabs row */
+/* -------- Tabs row -------- */
 .navList {
+  /* Remove bullets + default spacing */
+  list-style: none !important;
+  padding: 0;
+  margin: 0;
+
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -32,15 +40,24 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;          /* Firefox */
 }
-.navList::-webkit-scrollbar {     /* Safari/Chrome */
+
+/* Hide scrollbar (WebKit) */
+.navList::-webkit-scrollbar {
   display: none;
 }
 
+/* Belt-and-suspenders: ensure no markers anywhere */
+.navList > li::marker { content: "" !important; }
+.navList > li::before { content: none !important; }
+
+/* Each tab item */
 .navItem {
+  list-style: none !important;
   flex: 0 0 auto;
   scroll-snap-align: start;
 }
 
+/* Tab link/button */
 .tabButton {
   display: inline-block;
   padding: 10px 14px;             /* bigger tap target */
@@ -51,7 +68,7 @@
   color: #1f2937;
   background: transparent;
   border: 1px solid transparent;
-  text-decoration: none !important;        /* kill underline everywhere */
+  text-decoration: none !important;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: all .15s ease;
@@ -62,13 +79,19 @@
   border-color: #cfe2ff;
 }
 
+.tabButton:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
 .tabButtonActive {
   background: #2563eb;
   color: #ffffff;
   border-color: #2563eb;
 }
 
-/* Right-side actions (save/reset) */
+/* -------- Right-side actions (save/reset) -------- */
 .actions {
   margin-left: auto;
   flex: 0 0 auto;
@@ -91,7 +114,7 @@
   border: 1px solid #d1d5db;
 }
 
-/* Desktop: spread tabs evenly and remove scrolling */
+/* -------- Desktop: spread tabs evenly and remove scrolling -------- */
 @media (min-width: 900px) {
   .navList {
     justify-content: space-between;
