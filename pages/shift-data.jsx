@@ -59,6 +59,27 @@ const makeDefaultDoc = (date) => ({
   version: 1,
 });
 
+/* ----- Same hour math used on Shift Summary (roster fallback) ----- */
+const BASE_HOURS_PER_ASSOCIATE = 6;
+function calcAssocHours(a) {
+  let h = BASE_HOURS_PER_ASSOCIATE;
+  if (a?.earlyIn8)   h += 2;
+  if (a?.earlyIn830) h += 1.5;
+  if (a?.earlyIn9)   h += 1;
+  if (a?.lc1)        h += -3.3;
+  if (a?.lc2)        h += -1.5;
+  if (a?.lc3)        h += -0.9;
+  if (a?.lc4)        h += -0.3;
+  if (a?.nonStockFull) h += -6;
+  if (a?.nonStockHalf) h += -3;
+  if (a?.callOut)      h = 0;
+  return Math.max(0, parseFloat(h.toFixed(2)));
+}
+function sumRosterHours(rows = []) {
+  const active = rows.filter(r => (r?.name || "").trim() !== "");
+  return active.reduce((s, a) => s + calcAssocHours(a), 0);
+}
+
 /* ----------------------- Component ----------------------- */
 export default function ShiftDataPage() {
   const router = useRouter();
@@ -98,74 +119,78 @@ export default function ShiftDataPage() {
     );
   }, [date, router]);
 
-  /* ----------------------- Load Shift Data for day ----------------------- */
+  /* ----------------------- Load everything for the day ----------------------- */
   useEffect(() => {
     if (!router.isReady) return;
+
+    let cancelled = false;
 
     (async () => {
       try {
         setLoading(true);
 
-        const res = await axios.get("/api/shift-data", { params: { date } });
-        const raw = Array.isArray(res.data) ? res.data[0] : res.data;
+        // 1) Load shift-data
+        const sd = await axios.get("/api/shift-data", { params: { date } });
+        const raw = Array.isArray(sd.data) ? sd.data[0] : sd.data;
         const d = raw && raw.date ? raw : makeDefaultDoc(date);
 
-        setCph(d.cph || { ...defaultRateMap });
-        setBcph(d.bcph || { ...defaultRateMap });
-        setWorkloadData(d.workloadData || JSON.parse(JSON.stringify(defaultWorkload)));
-        setFreight(d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 });
+        // seed UI
+        if (!cancelled) {
+          setCph(d.cph || { ...defaultRateMap });
+          setBcph(d.bcph || { ...defaultRateMap });
+          setWorkloadData(d.workloadData || JSON.parse(JSON.stringify(defaultWorkload)));
+          setFreight(d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 });
+        }
 
-        const assoc = Math.max(
+        // Prefer totals from doc (root or totals block)
+        let assoc = Math.max(
           Number(d?.totals?.assocHours ?? 0) || 0,
           Number(d?.totalAssociateHours ?? 0) || 0
         );
-        const work = Math.max(
-          Number(d?.totals?.workloadHours ?? 0) || 0,
-          Number(d?.totalWorkLoadHours ?? 0) || 0
-        );
 
-        setTotalAssociateHours(assoc);
-        setTotalWorkLoadHours(work);
-        setAssociateHoursToWorkLoad(assoc - work);
+        // 2) If missing, compute from roster the same way as Shift Summary
+        if (!assoc) {
+          try {
+            const r = await axios.get("/api/roster", { params: { date } });
+            const rosterDoc = Array.isArray(r.data) ? r.data[0] : r.data;
+
+            const rows = Array.isArray(rosterDoc?.rows)
+              ? rosterDoc.rows
+              : Array.isArray(rosterDoc?.roster)
+              ? rosterDoc.roster
+              : [];
+
+            const fromSummary = Number(rosterDoc?.finalTotalHoursSummary);
+            if (Number.isFinite(fromSummary) && fromSummary > 0) {
+              assoc = fromSummary;
+            } else {
+              const computed = sumRosterHours(rows);
+              assoc = computed || (rows.length * 6);
+            }
+          } catch {
+            // roster missing is okay
+          }
+        }
+
+        // Workload total from doc data we already applied
+        const wl = d.workloadData || defaultWorkload;
+        const totalWL = Object.values(wl).reduce((s, dep) => s + (Number(dep?.hours) || 0), 0);
+
+        if (!cancelled) {
+          setTotalAssociateHours(assoc || 0);
+          setTotalWorkLoadHours(totalWL || 0);
+          setAssociateHoursToWorkLoad((assoc || 0) - (totalWL || 0));
+        }
       } catch (e) {
         console.error("Shift-data load failed:", e?.response?.data || e);
-        toast.error("Failed to load day.");
+        if (!cancelled) toast.error("Failed to load day.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+
+    return () => { cancelled = true; };
   }, [date, router.isReady]);
-
-  /* -------- Backfill associate hours from roster if missing/0 -------- */
-  useEffect(() => {
-    (async () => {
-      try {
-        const r = await axios.get("/api/roster", { params: { date } });
-        const rosterDoc = Array.isArray(r.data) ? r.data[0] : r.data;
-
-        const rows = Array.isArray(rosterDoc?.rows)
-          ? rosterDoc.rows
-          : Array.isArray(rosterDoc?.roster)
-          ? rosterDoc.roster
-          : [];
-
-        let hours = Number(rosterDoc?.finalTotalHoursSummary);
-        if (!Number.isFinite(hours)) {
-          // crude fallback: 6 hours per active associate entry
-          const active = rows.filter((x) => (x?.name || "").trim() !== "");
-          hours = active.length * 6;
-        }
-
-        if (Number.isFinite(hours) && hours > 0) {
-          setTotalAssociateHours(hours);
-          setAssociateHoursToWorkLoad(hours - (Number(totalWorkLoadHours) || 0));
-        }
-      } catch {
-        // ok if roster isn't there yet
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
 
   /* ----------------------- Recompute workload & breakdown ----------------------- */
   useEffect(() => {
@@ -239,8 +264,6 @@ export default function ShiftDataPage() {
       setAssociateHoursToWorkLoad(0);
 
       toast.success(`Data for ${date} has been reset.`);
-      // If you prefer a hard refresh instead:
-      // window.location.reload();
     } catch (e) {
       console.error("Reset failed:", e?.response?.data || e);
       toast.error(e?.response?.data?.error || "Failed to reset this day.");
