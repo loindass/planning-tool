@@ -10,27 +10,32 @@
 .inner {
   display: flex;
   align-items: center;
-  gap: 12px;
   padding: 8px 10px;
+  gap: 12px;
 }
 
-/* The tabs row */
+/* Tabs row */
 .navList {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 10px;
-  overflow-x: auto;             /* stays one line & scrolls sideways on mobile */
+
+  /* mobile: one line, sideways scroll */
+  overflow-x: auto;
   white-space: nowrap;
+  flex-wrap: nowrap !important;   /* hard prevent wrapping */
+  min-width: 0;                   /* allow overflow/scroll in Safari flex */
   flex: 1 1 auto;
+
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;        /* Firefox */
+  scrollbar-width: none;          /* Firefox */
 }
-.navList::-webkit-scrollbar {   /* Safari/Chrome */
+.navList::-webkit-scrollbar {     /* Safari/Chrome */
   display: none;
 }
 
-/* Each tab */
 .navItem {
   flex: 0 0 auto;
   scroll-snap-align: start;
@@ -38,30 +43,37 @@
 
 .tabButton {
   display: inline-block;
-  padding: 8px 12px;
-  border-radius: 999px;
-  text-decoration: none;        /* remove underline */
+  padding: 10px 14px;             /* bigger tap target */
+  border-radius: 9999px;
   font-weight: 600;
+  font-size: 16px;                /* prevents iOS zoom on tap */
+  line-height: 1.25;
   color: #1f2937;
   background: transparent;
   border: 1px solid transparent;
+  text-decoration: none !important;        /* kill underline everywhere */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: all .15s ease;
 }
+
 .tabButton:hover {
   background: #eef6ff;
   border-color: #cfe2ff;
 }
+
 .tabButtonActive {
   background: #2563eb;
   color: #ffffff;
   border-color: #2563eb;
 }
 
-/* Right-side action buttons (Save / Reset) */
+/* Right-side actions (save/reset) */
 .actions {
   margin-left: auto;
   flex: 0 0 auto;
 }
+
 .saveRosterButton {
   background: #2563eb;
   color: #fff;
@@ -71,6 +83,7 @@
   font-weight: 600;
   cursor: pointer;
 }
+
 .resetButton {
   background: #f3f4f6;
   color: #111827;
@@ -78,8 +91,7 @@
   border: 1px solid #d1d5db;
 }
 
-/* On larger screens, spread the tabs across the row evenly
-   and remove horizontal scrolling. */
+/* Desktop: spread tabs evenly and remove scrolling */
 @media (min-width: 900px) {
   .navList {
     justify-content: space-between;
