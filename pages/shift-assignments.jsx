@@ -61,36 +61,80 @@ export default function ShiftAssignmentsPage() {
     router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
   }, [date, router]);
 
-  /* Load assignments for THIS date (seeds from roster server-side) */
+  /* Load assignments for THIS date with roster fallback */
   useEffect(() => {
     let cancelled = false;
+
+    const normalizeAssignments = (doc) => {
+      const raw = Array.isArray(doc?.rows)
+        ? doc.rows
+        : Array.isArray(doc?.assignments)
+        ? doc.assignments
+        : [];
+
+      return raw
+        .map(r => ({
+          associateName: r.associateName || r.name || '',
+          primary: r.primary ?? r.assignment1 ?? r.assignment ?? '',
+          secondary: r.secondary ?? r.assignment2 ?? r.area ?? '',
+          tertiary: r.tertiary ?? r.assignment3 ?? r.notes ?? '',
+        }))
+        .filter(row => (row.associateName || '').trim() !== '');
+    };
 
     (async () => {
       if (!date) return;
       try {
         setLoading(true);
 
-        // New API already seeds from roster when there is no saved doc.
+        // 1) Try to read saved assignments
         const aRes = await axios.get('/api/shift-assignments', { params: { date } });
-        const data = aRes?.data || {};
+        const aDoc = Array.isArray(aRes?.data) ? aRes.data[0] : (aRes?.data || {});
+        let list = normalizeAssignments(aDoc);
 
-        // Accept both shapes and normalize to UI shape
-        const raw = Array.isArray(data.rows)
-          ? data.rows
-          : Array.isArray(data.assignments)
-          ? data.assignments
-          : [];
+        // 2) Fallback to roster if nothing saved
+        if (list.length === 0) {
+          const ro = await axios.get('/api/roster', { params: { date } });
+          const rDoc = Array.isArray(ro?.data) ? ro.data[0] : (ro?.data || {});
+          const rows = Array.isArray(rDoc?.rows)
+            ? rDoc.rows
+            : Array.isArray(rDoc?.roster)
+            ? rDoc.roster
+            : [];
 
-        const normalized = raw.map(r => ({
-          associateName: r.associateName || r.name || '',
-          primary: r.primary ?? r.assignment1 ?? r.assignment ?? '',
-          secondary: r.secondary ?? r.assignment2 ?? r.area ?? '',
-          tertiary: r.tertiary ?? r.assignment3 ?? r.notes ?? '',
-        })).filter(row => (row.associateName || '').trim() !== '');
+          list = rows
+            .map(r => (r?.name || '').trim())
+            .filter(Boolean)
+            .sort((a, b) => a.localeCompare(b))
+            .map(name => ({ associateName: name, primary: '', secondary: '', tertiary: '' }));
 
-        if (!cancelled) setAssignments(normalized);
+          if (list.length && !cancelled) {
+            toast.info('No saved assignments found — loaded names from the roster.');
 
-        // Optional: workload (for right-side table)
+            // (optional) Save the seed so other pages (e.g., Heat Map) can use it immediately.
+            try {
+              const rowsPayload = list.map(a => ({
+                name: a.associateName,
+                assignment1: a.primary,
+                assignment2: a.secondary,
+                assignment3: a.tertiary,
+              }));
+              await axios.post('/api/shift-assignments-save', {
+                id: `assignments_${date}`,
+                date,
+                siteId: 'NH-01',
+                rows: rowsPayload,
+                version: 1,
+              });
+            } catch {
+              // Non-fatal if save fails; UI still shows seeded data.
+            }
+          }
+        }
+
+        if (!cancelled) setAssignments(list);
+
+        // 3) Load workload data for the right-side table (best effort)
         try {
           const sd = await axios.get('/api/shift-data', { params: { date } });
           const sdDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
@@ -99,7 +143,7 @@ export default function ShiftAssignmentsPage() {
           if (!cancelled) setWorkloadData({});
         }
       } catch (err) {
-        console.error('Failed to load assignments for day:', err);
+        console.error('Failed to load assignments for day:', err?.response?.data || err);
         if (!cancelled) {
           setAssignments([]);
           toast.error('Could not load assignments for that day.');
