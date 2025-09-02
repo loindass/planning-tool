@@ -1,94 +1,65 @@
 // pages/api/shift-data.js
-import { CosmosClient } from '@azure/cosmos';
+import { CosmosClient } from "@azure/cosmos";
 
-const DB_ID =
-  process.env.DATABASE_ID ||
-  process.env.COSMOS_DB_DATABASE_ID ||
-  'shiftplanningdb';
+const ENDPOINT = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
+const KEY      = process.env.COSMOSDB_KEY      || process.env.COSMOS_DB_KEY;
+const DB_ID    = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || "shiftplanningdb";
 
-const ENDPOINT =
-  process.env.COSMOSDB_ENDPOINT ||
-  process.env.COSMOS_DB_ENDPOINT;
+const NAME_CANDIDATES = [
+  process.env.SHIFT_DATA_CONTAINER,    // preferred from env
+  "shiftdata_v2",
+  "shiftData_v2",
+  "shift_data_v2",
+  "shift_data",
+].filter(Boolean);
 
-const KEY =
-  process.env.COSMOSDB_KEY ||
-  process.env.COSMOS_DB_KEY;
+function cors(res, methods="GET, OPTIONS") {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", methods);
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+}
 
-// Pin the container name (exact ID in Cosmos)
-const CONTAINER = process.env.SHIFT_DATA_CONTAINER || 'shiftdata_v2';
+const iso = (s) => {
+  if (!s) return null;
+  const d = String(s).slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+};
 
-export default async function handler(req, res){
-  if (req.method === 'OPTIONS') { cors(res,'GET, OPTIONS'); return res.status(200).end(); }
-  if (req.method !== 'GET') { res.setHeader('Allow',['GET','OPTIONS']); return res.status(405).json({ error:'Method Not Allowed' }); }
-  if (!ENDPOINT || !KEY) return res.status(500).json({ error:'CosmosDB configuration missing.' });
+async function pickContainer(db) {
+  const tried = [];
+  for (const name of NAME_CANDIDATES) {
+    try { await db.container(name).read(); return db.container(name); }
+    catch (e) { if (e?.code === 404) { tried.push(name); continue; } throw e; }
+  }
+  throw new Error(`No shift data container found. Tried: ${tried.join(", ")}`);
+}
 
-  const date = normISO(Array.isArray(req.query?.date) ? req.query.date[0] : req.query?.date);
+export default async function handler(req, res) {
+  if (req.method === "OPTIONS") { cors(res); return res.status(200).end(); }
+  if (req.method !== "GET")      { cors(res); return res.status(405).json({ error: "Method not allowed" }); }
 
   try {
-    const client = new CosmosClient({ endpoint: ENDPOINT, key: KEY });
-    const container = client.database(DB_ID).container(CONTAINER);
+    const date = iso(req.query.date);
+    if (!date) return res.status(400).json({ error: "Missing/invalid date (YYYY-MM-DD)" });
+    if (!ENDPOINT || !KEY) return res.status(500).json({ error: "Cosmos DB env vars not set" });
 
-    const querySpec = {
-      query: `
-        SELECT TOP 1 * FROM c
-        WHERE c.date = @date
-        ORDER BY c._ts DESC
-      `,
-      parameters: [{ name: '@date', value: date }],
-    };
+    const client    = new CosmosClient({ endpoint: ENDPOINT, key: KEY });
+    const db        = client.database(DB_ID);
+    const container = await pickContainer(db);
 
-    const { resources } = await container.items.query(querySpec, { partitionKey: date }).fetchAll();
-    const raw = resources?.[0] ?? defaultDoc(date);
-    const doc = normalizeDoc(raw);
+    // Fetch latest doc for that /date partition
+    const { resources } = await container.items
+      .query({
+        query: "SELECT TOP 1 * FROM c WHERE c.date = @d ORDER BY c._ts DESC",
+        parameters: [{ name: "@d", value: date }],
+      }, { partitionKey: date })
+      .fetchAll();
 
-    cors(res,'GET'); 
-    return res.status(200).json(doc);
-  } catch(e){
-    console.error('GET /api/shift-data error:', e);
-    return res.status(500).json({ error:'Failed to load shift data', message:e?.message || String(e) });
+    cors(res);
+    return res.status(200).json(resources ?? []);
+  } catch (e) {
+    console.error("[/api/shift-data] error:", e);
+    cors(res);
+    return res.status(500).json({ error: e?.message || "shift-data failed" });
   }
 }
-
-/* ---------- helpers ---------- */
-function defaultDoc(date){
-  return {
-    id:`shiftdata_${date}`,
-    date,
-    siteId: 'NH-01',
-    totals:{ assocHours:0, workloadHours:0, gap:0 },
-    workloadData:{},
-    freight:{},      // e.g. fdd, hdvc1, hdvc2, rdc1, rdc2
-    totalAssociateHours:0,
-    totalWorkLoadHours:0,
-    associateHoursToWorkLoad:0,
-    version:1,
-    _updatedAt:new Date().toISOString()
-  };
-}
-
-// Make sure legacy & new fields are always present and in-sync
-function normalizeDoc(d){
-  const assoc = num(d?.totals?.assocHours ?? d?.totalAssociateHours);
-  const work  = num(d?.totals?.workloadHours ?? d?.totalWorkLoadHours);
-  const gap   = assoc - work;
-
-  return {
-    ...d,
-    totals: {
-      ...(d?.totals || {}),
-      assocHours: assoc,
-      workloadHours: work,
-      gap,
-    },
-    totalAssociateHours: assoc,
-    totalWorkLoadHours: work,
-    associateHoursToWorkLoad: gap,
-    workloadData: d?.workloadData || {},
-    freight: d?.freight || {},
-  };
-}
-
-function num(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
-function normISO(d){ if(!d) return localISO(); const m = String(d).slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(m) ? m : localISO(); }
-function localISO(dt=new Date()){ const t = new Date(dt.getTime() - dt.getTimezoneOffset()*60000); return t.toISOString().slice(0,10); }
-function cors(res, methods){ res.setHeader('Access-Control-Allow-Origin','*'); res.setHeader('Access-Control-Allow-Methods',methods); res.setHeader('Access-Control-Allow-Headers','Content-Type'); }
