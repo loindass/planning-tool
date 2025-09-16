@@ -5,6 +5,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import Tabs from '../components/Tabs';
 import styles from './GroceryHeatMap.module.css';
+import { addDays, isoToday, parseISODate } from '../src/utils/date';
 
 const AISLE_LAYOUT = [
   { aisles: ['A1', 'A2'] }, { aisles: ['A3', 'A4'] }, { aisles: ['A8', 'A9'] },
@@ -18,13 +19,11 @@ const AISLE_LAYOUT = [
 const getDepartmentForAisle = (aisle) =>
   (['A26', 'A27', 'A28', 'A29', 'A30'].includes(aisle) ? 'Liquids' : 'Foods');
 
-const isoToday = () => new Date().toISOString().split('T')[0];
-const addDays = (iso, n) => { const d = new Date(iso); d.setDate(d.getDate() + n); return d.toISOString().split('T')[0]; };
 const uniq = (arr) => Array.from(new Set(arr));
 
 export default function GroceryHeatMapPage() {
   const router = useRouter();
-  const qDate = typeof router.query.date === 'string' ? router.query.date : null;
+  const qDate = parseISODate(router.query.date);
 
   const [date, setDate] = useState(qDate || isoToday());
   const [loading, setLoading] = useState(false);
@@ -60,7 +59,7 @@ export default function GroceryHeatMapPage() {
 
         // 3) Shift-data for CPH
         const sd = await axios.get('/api/shift-data', { params: { date } });
-        const shiftDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
+        const shiftDoc = sd.data ?? null;
         setCphData(shiftDoc?.cph || {});
 
         // 4) Roster fallback (names only) — silent

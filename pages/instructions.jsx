@@ -1,6 +1,6 @@
 // pages/instructions.jsx
 import React from 'react';
-import Image from "next/legacy/image";
+import Image from "next/image";
 import Tabs from '../components/Tabs';
 import styles from './Instructions.module.css';
 
@@ -28,8 +28,22 @@ export default function Instructions() {
           <li>Once complete, click <strong>Save Shift Data</strong>.</li>
         </ul>
         <div className={styles.imageContainer} style={{ transform: 'scale(0.67)', transformOrigin: 'top left' }}>
-          <Image src="/images/instructions/step1.1.png" alt="Step 1 Workload Breakdown" width={800} height={500} layout="responsive" />
-          <Image src="/images/instructions/step1.2.png" alt="Step 1 Save Button" width={300} height={100} layout="responsive" />
+          <Image
+            src="/images/instructions/step1.1.png"
+            alt="Step 1 Workload Breakdown"
+            width={800}
+            height={500}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
+          <Image
+            src="/images/instructions/step1.2.png"
+            alt="Step 1 Save Button"
+            width={300}
+            height={100}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
         </div>
       </section>
 
@@ -44,8 +58,22 @@ export default function Instructions() {
           <li>Once finalized, click <strong>Lock</strong> and then <strong>Save Template</strong>.</li>
         </ul>
         <div className={styles.imageContainer} style={{ transform: 'scale(0.67)', transformOrigin: 'top left' }}>
-          <Image src="/images/instructions/step2.1.png" alt="Step 2 Roster Actions" width={800} height={150} layout="responsive" />
-          <Image src="/images/instructions/step2.2.png" alt="Step 2 Save Template" width={300} height={100} layout="responsive" />
+          <Image
+            src="/images/instructions/step2.1.png"
+            alt="Step 2 Roster Actions"
+            width={800}
+            height={150}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
+          <Image
+            src="/images/instructions/step2.2.png"
+            alt="Step 2 Save Template"
+            width={300}
+            height={100}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
         </div>
       </section>
 
@@ -66,8 +94,22 @@ export default function Instructions() {
           <li>Click <strong>Save Roster</strong> to continue.</li>
         </ul>
         <div className={styles.imageContainer} style={{ transform: 'scale(0.67)', transformOrigin: 'top left' }}>
-          <Image src="/images/instructions/step3.1.png" alt="Step 3 Daily Roster" width={800} height={400} layout="responsive" />
-          <Image src="/images/instructions/step3.2.png" alt="Step 3 Save Roster" width={300} height={100} layout="responsive" />
+          <Image
+            src="/images/instructions/step3.1.png"
+            alt="Step 3 Daily Roster"
+            width={800}
+            height={400}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
+          <Image
+            src="/images/instructions/step3.2.png"
+            alt="Step 3 Save Roster"
+            width={300}
+            height={100}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
         </div>
       </section>
 
@@ -81,8 +123,22 @@ export default function Instructions() {
           <li>When finished, click <strong>Save Assignments</strong>.</li>
         </ul>
         <div className={styles.imageContainer} style={{ transform: 'scale(0.67)', transformOrigin: 'top left' }}>
-          <Image src="/images/instructions/step4.1.png" alt="Step 4 Daily Assignments" width={800} height={300} layout="responsive" />
-          <Image src="/images/instructions/step4.2.png" alt="Step 4 Save Assignments" width={300} height={100} layout="responsive" />
+          <Image
+            src="/images/instructions/step4.1.png"
+            alt="Step 4 Daily Assignments"
+            width={800}
+            height={300}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
+          <Image
+            src="/images/instructions/step4.2.png"
+            alt="Step 4 Save Assignments"
+            width={300}
+            height={100}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
         </div>
       </section>
 
@@ -96,8 +152,22 @@ export default function Instructions() {
           <li>Click <strong>Save Heat Map</strong> once done.</li>
         </ul>
         <div className={styles.imageContainer} style={{ transform: 'scale(0.67)', transformOrigin: 'top left' }}>
-          <Image src="/images/instructions/step5.1.png" alt="Step 5 Heat Map" width={800} height={300} layout="responsive" />
-          <Image src="/images/instructions/step5.2.png" alt="Step 5 Save Heat Map" width={300} height={100} layout="responsive" />
+          <Image
+            src="/images/instructions/step5.1.png"
+            alt="Step 5 Heat Map"
+            width={800}
+            height={300}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
+          <Image
+            src="/images/instructions/step5.2.png"
+            alt="Step 5 Save Heat Map"
+            width={300}
+            height={100}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
         </div>
       </section>
 
@@ -112,8 +182,22 @@ export default function Instructions() {
           <li>Click <strong>Save Shift Summary</strong> to store your input.</li>
         </ul>
         <div className={styles.imageContainer} style={{ transform: 'scale(0.67)', transformOrigin: 'top left' }}>
-          <Image src="/images/instructions/step6.1ng.png" alt="Step 6 Summary Fields" width={800} height={400} layout="responsive" />
-          <Image src="/images/instructions/step6.2png.png" alt="Step 6 Save and Email" width={400} height={150} layout="responsive" />
+          <Image
+            src="/images/instructions/step6.1ng.png"
+            alt="Step 6 Summary Fields"
+            width={800}
+            height={400}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
+          <Image
+            src="/images/instructions/step6.2png.png"
+            alt="Step 6 Save and Email"
+            width={400}
+            height={150}
+            sizes="100vw"
+            style={{ width: '100%', height: 'auto' }}
+          />
         </div>
       </section>
     </div>

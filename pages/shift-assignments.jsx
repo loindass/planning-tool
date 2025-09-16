@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import Tabs from '../components/Tabs';
 import styles from './ShiftAssignments.module.css';
+import { addDays, isoToday, parseISODate } from '../src/utils/date';
 
 /* ---------- Areas (unchanged) ---------- */
 const BREAKDOWN_CONFIG = [
@@ -25,7 +26,7 @@ const BREAKDOWN_CONFIG = [
   { name: 'Auto/Hardware/Sporting', departments: ['Auto', 'Hardware', 'Motor Oil', 'Paint', 'Sporting'] },
   { name: 'Housewares', departments: ['Kitchen & Dining', 'Furniture & Luggage', 'Housewares'] },
   { name: 'Toys', departments: ['Toys'] },
-  { name: 'L&G', departments: ['Lawn and Garden'] },
+  { name: 'L&G', departments: ['L&G'] },
   { name: 'Seasonal', departments: ['Seasonal'] },
   { name: 'Apparel', departments: ['Apparel'] },
 ];
@@ -36,13 +37,9 @@ const ASSIGNABLE_AREAS = [
   'Backroom',
 ].sort();
 
-/* ---------- Small date helpers ---------- */
-const isoToday = () => new Date().toISOString().split('T')[0];
-const addDays = (iso, n) => { const d = new Date(iso); d.setDate(d.getDate() + n); return d.toISOString().split('T')[0]; };
-
 export default function ShiftAssignmentsPage() {
   const router = useRouter();
-  const qDate = typeof router.query.date === 'string' ? router.query.date : null;
+  const qDate = parseISODate(router.query.date);
 
   const [date, setDate] = useState(qDate || isoToday());
   const [loading, setLoading] = useState(false);
@@ -137,7 +134,7 @@ export default function ShiftAssignmentsPage() {
         // 3) Load workload data for the right-side table (best effort)
         try {
           const sd = await axios.get('/api/shift-data', { params: { date } });
-          const sdDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
+          const sdDoc = sd.data ?? null;
           if (!cancelled) setWorkloadData(sdDoc?.workloadData || {});
         } catch {
           if (!cancelled) setWorkloadData({});

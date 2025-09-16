@@ -7,6 +7,7 @@ import { Bar } from 'react-chartjs-2';
 import { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import Tabs from '../components/Tabs';
 import styles from './Schedules.module.css';
+import { addDays, toISODate } from '../src/utils/date';
 
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -14,16 +15,13 @@ Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 const DAYS_OF_WEEK = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 4, thursday: 5, friday: 6 };
 
-const iso = (d) => new Date(d).toISOString().split('T')[0];
-const addDays = (isoStr, n) => { const d = new Date(isoStr); d.setDate(d.getDate() + n); return iso(d); };
-
 // Saturday of the week containing dateOrIso
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
   const day = d.getDay();            // 0..6
   const back = (day - 6 + 7) % 7;    // to previous Saturday
   d.setDate(d.getDate() - back);
-  return iso(d);
+  return toISODate(d);
 };
 
 export default function SchedulesPage() {

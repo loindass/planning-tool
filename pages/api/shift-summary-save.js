@@ -1,5 +1,6 @@
 // pages/api/shift-summary-save.js
 import { CosmosClient } from "@azure/cosmos";
+import cors from "./_util/cors";
 
 /* --- Env & constants --- */
 const ENDPOINT =
@@ -27,12 +28,6 @@ const SUMMARY_CANDIDATES = [
 ].filter(Boolean);
 
 /* --- Helpers --- */
-function cors(res, methods = "POST, OPTIONS") {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", methods);
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-}
-
 function normalizeISO(d) {
   if (!d || typeof d !== "string") return null;
   const m = d.trim().slice(0, 10);
