@@ -15,30 +15,31 @@
   color: #1c64f2;
 }
 
-/* --- Color Classes --- */
+/* --- Color / Input Classes --- */
 .cphEntryContainer {
   border: 1px solid #d1d5db;
   padding: 4px;
   border-radius: 4px;
 }
 
-.cphRowEven {
-  background-color: #ffffff;
-}
-.cphRowOdd {
-  background-color: #f9f9f9;
-}
+.cphRowEven { background-color: #ffffff; }
+.cphRowOdd  { background-color: #f9f9f9; }
 
 .inputYellow {
   background-color: #fef3c7;
   border: 1px solid #d1d5db;
-  padding: 3px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: right;
   border-radius: 3px;
   box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
 }
+
+/* Shared input geometry so all inputs (including Freight Card) match */
+.inputField {
+  width: 96px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.textRight { text-align: right; }
 
 .inputBlue {
   background-color: #dbeafe;
@@ -90,10 +91,7 @@
   flex-wrap: wrap;
 }
 
-.cphColumn {
-  width: 48%;
-  min-width: 240px;
-}
+.cphColumn { width: 48%; min-width: 240px; }
 
 .gridCols2Gap2 {
   display: grid;
@@ -109,17 +107,7 @@
   flex-wrap: wrap;
 }
 
-.textRight {
-  text-align: right;
-}
-
-.w24 {
-  width: 96px;
-}
-
-.labelSmall {
-  font-size: 0.875rem;
-}
+.labelSmall { font-size: 0.875rem; }
 
 .buttonRed {
   padding: 8px 16px;
@@ -130,9 +118,7 @@
   border: none;
   cursor: pointer;
 }
-.buttonRed:hover {
-  background-color: #dc2626;
-}
+.buttonRed:hover { background-color: #dc2626; }
 
 .resetButtonBig {
   padding: 1rem 2rem;
@@ -148,9 +134,7 @@
   min-width: 180px;
   align-self: flex-start;
 }
-.resetButtonBig:hover {
-  background-color: #dc2626;
-}
+.resetButtonBig:hover { background-color: #dc2626; }
 
 .buttonGreen {
   padding: 8px 16px;
@@ -161,13 +145,9 @@
   border: none;
   cursor: pointer;
 }
-.buttonGreen:hover {
-  background-color: #16a34a;
-}
+.buttonGreen:hover { background-color: #16a34a; }
 
-.selfEnd {
-  align-self: flex-end;
-}
+.selfEnd { align-self: flex-end; }
 
 .mainContentGrid {
   display: grid;
@@ -185,19 +165,19 @@
   padding: 0 16px;
 }
 
-.overflowXAuto {
-  overflow-x: auto;
-}
+.overflowXAuto { overflow-x: auto; }
+.minWFull { min-width: 100%; }
 
-.minWFull {
-  min-width: 100%;
-}
-
+/* Tables */
 .tableContainer {
   background-color: white;
   border: 1px solid #d1d5db;
-  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
 }
+
+/* Force even columns + prevent weird wrapping on mobile */
+.tableFixed { table-layout: fixed; }
 
 .tableHeaderCell {
   padding: 8px 16px;
@@ -205,19 +185,11 @@
   background-color: #bfdbfe;
 }
 
-.textLeft {
-  text-align: left;
-}
-.textCenter {
-  text-align: center;
-}
+.textLeft { text-align: left; }
+.textCenter { text-align: center; }
 
-.tableRowHover {
-  transition: background-color 0.1s ease;
-}
-.tableRowHover:hover {
-  background-color: #f9fafb;
-}
+.tableRowHover { transition: background-color 0.1s ease; }
+.tableRowHover:hover { background-color: #f9fafb; }
 
 .tableCell {
   padding: 8px 16px;
@@ -244,12 +216,9 @@
   right: 25px;
   z-index: 10;
 }
-.saveButtonTop:hover {
-  background-color: #218838;
-}
+.saveButtonTop:hover { background-color: #218838; }
 
 /* ===== Responsive Adjustments ===== */
-
 @media (max-width: 1024px) {
   .mainContentGrid,
   .gridCols3Gap4 {
@@ -262,9 +231,7 @@
     align-items: stretch;
   }
 
-  .cphColumn {
-    width: 100%;
-  }
+  .cphColumn { width: 100%; }
 
   .resetButtonBig {
     width: 100%;
@@ -280,17 +247,10 @@
 }
 
 @media (max-width: 600px) {
-  .pageHeading {
-    font-size: 1.2rem;
-  }
+  .pageHeading { font-size: 1.2rem; }
+  .sectionTitle { font-size: 1rem; }
 
-  .sectionTitle {
-    font-size: 1rem;
-  }
-
-  .gridCols2Gap2 {
-    grid-template-columns: 1fr;
-  }
+  .gridCols2Gap2 { grid-template-columns: 1fr; }
 
   .tableCell,
   .tableHeaderCell {
@@ -305,7 +265,10 @@
     padding: 10px;
   }
 
-  .w24 {
-    width: auto;
+  /* Let inputs fill available space nicely on narrow screens,
+     but stay visually identical across the app */
+  .inputField {
+    width: 100%;
+    max-width: 120px; /* keeps them from getting huge */
   }
 }
