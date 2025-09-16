@@ -36,6 +36,20 @@ const calcAssocHours = (a) => {
   return Math.max(0, parseFloat(h.toFixed(2)));
 };
 
+/* ---------- Email helpers ---------- */
+const buildOutlookWebHref = (subject, body) =>
+  `https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+// Keep body modest for URL handlers (mailto/app). ~1800 is a safe ceiling for many clients.
+const clampBody = (s, limit = 1800) =>
+  s.length <= limit ? s : `${s.slice(0, limit - 20)}\n\n...(truncated)`;
+
+// Outlook app deep links (both schemes for broader coverage)
+const buildOutlookAppHref = (subject, body, to = "") =>
+  `ms-outlook://compose?${to ? `to=${encodeURIComponent(to)}&` : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+const buildOutlookAppHrefAlt = (subject, body, to = "") =>
+  `outlook://compose?${to ? `to=${encodeURIComponent(to)}&` : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
 export default function ShiftSummary() {
   const router = useRouter();
   const qDate = parseISODate(router.query.date);
@@ -74,42 +88,61 @@ export default function ShiftSummary() {
     router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
   }, [date, router]);
 
-  // Load data for the day
+  // Load data for the day (resilient to partial backend failures)
   useEffect(() => {
     if (!router.isReady) return;
     let cancelled = false;
 
+    const warn = (msg, err) => {
+      console.error(msg, err?.response?.data || err);
+      if (!cancelled) toast.warn(msg);
+    };
+
     (async () => {
       setLoading(true);
       try {
-        const results = await Promise.allSettled([
-          axios.get("/api/shift-summary", { params: { date } }),
-          axios.get("/api/shift-data",    { params: { date } }),
-          axios.get("/api/roster",        { params: { date } }),
+        // Independent calls so one failure doesn't kill the whole load
+        const [ssData, sdData, roData] = await Promise.all([
+          (async () => {
+            try {
+              const r = await axios.get("/api/shift-summary", { params: { date } });
+              return r?.data ?? {};
+            } catch (e) {
+              warn("Shift Summary service failed; using defaults.", e);
+              return {};
+            }
+          })(),
+          (async () => {
+            try {
+              const r = await axios.get("/api/shift-data", { params: { date } });
+              return r?.data ?? {};
+            } catch (e) {
+              warn("Shift Data service failed; using defaults.", e);
+              return {};
+            }
+          })(),
+          (async () => {
+            try {
+              const r = await axios.get("/api/roster", { params: { date } });
+              return Array.isArray(r?.data) ? r.data[0] : (r?.data || {});
+            } catch (e) {
+              warn("Roster service failed; using defaults.", e);
+              return {};
+            }
+          })(),
         ]);
 
-        const [ss, sd, ro] = results;
+        if (cancelled) return;
 
-        if (ss.status === "rejected") console.error("shift-summary failed:", ss.reason?.response?.data || ss.reason);
-        if (sd.status === "rejected") console.error("shift-data failed:",    sd.reason?.response?.data || sd.reason);
-        if (ro.status === "rejected") console.error("roster failed:",        ro.reason?.response?.data || ro.reason);
-
-        const firstFail = results.find(r => r.status === "rejected");
-        if (firstFail) throw firstFail.reason;
-
-        const ssData = ss.value?.data || {};
-        const sdData = sd.value?.data ?? {};
-        const roData = Array.isArray(ro.value?.data) ? ro.value.data[0] : (ro.value?.data || {});
-
-        // Roster list (new key = rows; legacy = roster)
+        // ----- Roster rows -----
         const rows = Array.isArray(roData?.rows)
           ? roData.rows
           : Array.isArray(roData?.roster)
           ? roData.roster
           : [];
-        if (!cancelled) setRosterRows(rows);
+        setRosterRows(rows);
 
-        // Totals (prefer Shift Data, fallback to roster calc)
+        // ----- Totals (prefer Shift Data, fallback to roster math) -----
         const assocSD = Number(sdData?.totals?.assocHours ?? sdData?.totalAssociateHours ?? 0) || 0;
         const workloadSD = Number(sdData?.totals?.workloadHours ?? sdData?.totalWorkLoadHours ?? 0) || 0;
 
@@ -119,36 +152,36 @@ export default function ShiftSummary() {
           assocFinal = active.reduce((s, a) => s + calcAssocHours(a), 0);
         }
 
-        if (!cancelled) {
-          setShiftDataTotals({
-            totalAssociateHours: assocFinal,
-            totalWorkLoadHours: workloadSD,
-            gap: assocFinal - workloadSD,
-          });
+        setShiftDataTotals({
+          totalAssociateHours: assocFinal,
+          totalWorkLoadHours: workloadSD,
+          gap: assocFinal - workloadSD,
+        });
 
-          // Freight total from Shift Data
-          const fr = sdData?.freight || {};
-          const vol =
-            (Number(fr.fdd)   || 0) +
-            (Number(fr.hdvc1) || 0) +
-            (Number(fr.hdvc2) || 0) +
-            (Number(fr.rdc1)  || 0) +
-            (Number(fr.rdc2)  || 0);
-          setFreightTotal(vol);
+        // ----- Freight total (from Shift Data if present) -----
+        const fr = sdData?.freight || {};
+        const vol =
+          (Number(fr.fdd)   || 0) +
+          (Number(fr.hdvc1) || 0) +
+          (Number(fr.hdvc2) || 0) +
+          (Number(fr.rdc1)  || 0) +
+          (Number(fr.rdc2)  || 0);
+        setFreightTotal(vol);
 
-          // Workload per department
-          const wl = sdData?.workloadData || {};
-          const map = {};
-          departmentsList.forEach((dep) => (map[dep] = parseFloat(wl?.[dep]?.hours) || 0));
-          setWorkloadHoursByDep(map);
+        // ----- Workload per department -----
+        const wl = sdData?.workloadData || {};
+        const map = {};
+        departmentsList.forEach((dep) => (map[dep] = parseFloat(wl?.[dep]?.hours) || 0));
+        setWorkloadHoursByDep(map);
 
-          // Previously saved summary
-          setNotes(ssData?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" });
-          setSelectedDepartmentsNotWorked(ssData?.selectedDepartmentsNotWorked || []);
-        }
+        // ----- Previously saved summary (if any) -----
+        const safeNotes = ssData?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" };
+        setNotes(safeNotes);
+        setSelectedDepartmentsNotWorked(ssData?.selectedDepartmentsNotWorked || []);
       } catch (e) {
-        console.error("ShiftSummary load failed", e);
-        if (!cancelled) toast.error("Failed to load data — check console for which endpoint failed.");
+        // Truly unexpected
+        console.error("Unexpected load error", e);
+        if (!cancelled) toast.error("Unexpected error while loading.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -238,7 +271,7 @@ export default function ShiftSummary() {
     notes,
   ]);
 
-  /* ---------- Email helpers (default mail client) ---------- */
+  /* ---------- Email helpers (Outlook app → mailto → Outlook Web) ---------- */
   const buildSummaryBody = () => {
     const sep = "----------------------------------------\r\n";
     const line = (k, v) => `${k}: ${v}\r\n`;
@@ -283,15 +316,12 @@ export default function ShiftSummary() {
     return body;
   };
 
-  // Precompute subject and a stable mailto href (anchor is most reliable)
   const emailSubject = `Shift Summary — ${date}`;
-  const mailtoHref = useMemo(() => {
-    const body = buildSummaryBody();
-    return `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(body)}`;
-    // Rebuild when relevant inputs change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    emailSubject,
+  const toAddress = ""; // Optional: put a default recipient like "manager@company.com"
+
+  const emailBody = useMemo(() => clampBody(buildSummaryBody()), [
+    // rebuild when inputs change
+    date,
     shiftDataTotals.totalAssociateHours,
     shiftDataTotals.totalWorkLoadHours,
     shiftDataTotals.gap,
@@ -307,6 +337,50 @@ export default function ShiftSummary() {
     selectedNotWorkedHours,
   ]);
 
+  const outlookAppHref    = useMemo(() => buildOutlookAppHref(emailSubject, emailBody, toAddress), [emailSubject, emailBody, toAddress]);
+  const outlookAppHrefAlt = useMemo(() => buildOutlookAppHrefAlt(emailSubject, emailBody, toAddress), [emailSubject, emailBody, toAddress]);
+  const mailtoHref        = useMemo(() => `mailto:${toAddress}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`, [emailSubject, emailBody, toAddress]);
+  const outlookWebHref    = useMemo(() => buildOutlookWebHref(emailSubject, emailBody), [emailSubject, emailBody]);
+
+  // Try Outlook app first; if not handled, fall back to mailto, then Outlook Web
+  const handleEmailClick = (e) => {
+    e.preventDefault();
+
+    let opened = false;
+    const onVis = () => { opened = true; };
+    document.addEventListener("visibilitychange", onVis, { once: true });
+
+    const tryNavigate = (href) => {
+      try {
+        window.location.assign(href);
+      } catch {
+        /* no-op */
+      }
+    };
+
+    // 1) Outlook app
+    tryNavigate(outlookAppHref);
+
+    // 1a) Alternate scheme
+    setTimeout(() => {
+      if (!opened) tryNavigate(outlookAppHrefAlt);
+    }, 350);
+
+    // 2) mailto:
+    setTimeout(() => {
+      if (!opened) tryNavigate(mailtoHref);
+    }, 900);
+
+    // 3) Outlook Web (new tab)
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", onVis);
+      if (!opened) {
+        window.open(outlookWebHref, "_blank", "noopener,noreferrer");
+        try { toast?.info?.("No mail app detected — opened Outlook Web."); } catch {}
+      }
+    }, 1600);
+  };
+
   return (
     <div className={styles.shiftSummaryContainer}>
       <Tabs onSaveShiftSummary={handleSaveShiftSummary} />
@@ -314,11 +388,13 @@ export default function ShiftSummary() {
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        {/* keep your existing picker helper if you have pickDate defined */}
         <input
           type="date"
           value={date}
-          onChange={(e) => setDate(pickDate ? pickDate(e.target.value) || date : e.target.value)}
+          onChange={(e) =>
+            // If you have pickDate util elsewhere, this preserves it; otherwise use raw value.
+            setDate(typeof pickDate === "function" ? (pickDate(e.target.value) || date) : e.target.value)
+          }
         />
         <button onClick={() => setDate(addDays(date, +1))}>▶</button>
         {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
@@ -472,20 +548,15 @@ export default function ShiftSummary() {
         </div>
       </div>
 
-      {/* Single email action: default email client */}
+      {/* Email action: Outlook app → mailto → Outlook Web */}
       <div className={styles.buttonContainer} style={{ gap: 8 }}>
-        <a href={mailtoHref} className={styles.emailButton}>
+        <a
+          href={outlookAppHref}          // initial deep link
+          onClick={handleEmailClick}     // orchestrates fallbacks
+          className={styles.emailButton}
+        >
           Email Summary
         </a>
-        {/* Optional fallback: Outlook Web
-        <a
-          className={styles.emailButton}
-          href={`https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(buildSummaryBody())}`}
-          target="_blank" rel="noopener noreferrer"
-        >
-          Open in Outlook Web
-        </a>
-        */}
       </div>
     </div>
   );
