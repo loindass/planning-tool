@@ -299,7 +299,7 @@ export default function ShiftDataPage() {
         <div className={styles.cphSection}>
 
           {/* CPH collapsible */}
-          <details className={styles.collapseBox} open>
+          <details className={styles.collapseBox}
             <summary className={styles.collapseSummary}>
               <span>CPH (Cases Per Hour)</span>
               <span className={styles.chevron} aria-hidden>▾</span>
@@ -327,7 +327,7 @@ export default function ShiftDataPage() {
           </details>
 
           {/* BCPH collapsible */}
-          <details className={styles.collapseBox} open>
+          <details className={styles.collapseBox}
             <summary className={styles.collapseSummary}>
               <span>BCPH (Breakpack Cases Per Hour)</span>
               <span className={styles.chevron} aria-hidden>▾</span>
