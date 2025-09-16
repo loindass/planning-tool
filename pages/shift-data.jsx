@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import Tabs from "../components/Tabs";
 import styles from "./ShiftData.module.css";
+import { sumRosterHours } from "../src/utils/hours";
 
 /* ----------------------- Constants ----------------------- */
 const ALL_DEPS = [
@@ -58,27 +59,6 @@ const makeDefaultDoc = (date) => ({
   freight: { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 },
   version: 1,
 });
-
-/* ----- Same hour math used on Shift Summary (roster fallback) ----- */
-const BASE_HOURS_PER_ASSOCIATE = 6;
-function calcAssocHours(a) {
-  let h = BASE_HOURS_PER_ASSOCIATE;
-  if (a?.earlyIn8)   h += 2;
-  if (a?.earlyIn830) h += 1.5;
-  if (a?.earlyIn9)   h += 1;
-  if (a?.lc1)        h += -3.3;
-  if (a?.lc2)        h += -1.5;
-  if (a?.lc3)        h += -0.9;
-  if (a?.lc4)        h += -0.3;
-  if (a?.nonStockFull) h += -6;
-  if (a?.nonStockHalf) h += -3;
-  if (a?.callOut)      h = 0;
-  return Math.max(0, parseFloat(h.toFixed(2)));
-}
-function sumRosterHours(rows = []) {
-  const active = rows.filter(r => (r?.name || "").trim() !== "");
-  return active.reduce((s, a) => s + calcAssocHours(a), 0);
-}
 
 /* ----------------------- Component ----------------------- */
 export default function ShiftDataPage() {
