@@ -3,10 +3,8 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/router";
 import { toast } from "react-toastify";
-
 import Tabs from "../components/Tabs";
 import styles from "./ShiftData.module.css";
-
 import { sumRosterHours } from "../src/utils/hours";
 import { addDays, isoToday, parseISODate } from "../src/utils/date";
 
@@ -92,7 +90,7 @@ export default function ShiftDataPage() {
       undefined,
       { shallow: true }
     );
-  }, [date, router.isReady]); // only depend on the primitive flag
+  }, [date, router.isReady]);
 
   /* ----------------------- Load everything for the day ----------------------- */
   useEffect(() => {
@@ -109,7 +107,6 @@ export default function ShiftDataPage() {
         const raw = sd.data ?? null;
         const d = raw && raw.date ? raw : makeDefaultDoc(date);
 
-        // seed UI
         if (!cancelled) {
           setCph(d.cph || { ...defaultRateMap });
           setBcph(d.bcph || { ...defaultRateMap });
@@ -117,7 +114,6 @@ export default function ShiftDataPage() {
           setFreight(d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 });
         }
 
-        // Prefer totals from doc (root or totals block)
         let assoc = Math.max(
           Number(d?.totals?.assocHours ?? 0) || 0,
           Number(d?.totalAssociateHours ?? 0) || 0
@@ -147,7 +143,6 @@ export default function ShiftDataPage() {
           }
         }
 
-        // Workload total from doc data we already applied
         const wl = d.workloadData || defaultWorkload;
         const totalWL = Object.values(wl).reduce((s, dep) => s + (Number(dep?.hours) || 0), 0);
 
@@ -316,7 +311,7 @@ export default function ShiftDataPage() {
                   <label className={styles.labelSmall}>{dep}</label>
                   <input
                     type="number"
-                    className={`${styles.w24} ${styles.inputYellow} ${styles.textRight}`}
+                    className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                     value={cph[dep] ?? ""}
                     onChange={(e) => handleCphChange(dep, e.target.value)}
                   />
@@ -339,7 +334,7 @@ export default function ShiftDataPage() {
                   <label className={styles.labelSmall}>{dep}</label>
                   <input
                     type="number"
-                    className={`${styles.w24} ${styles.inputYellow} ${styles.textRight}`}
+                    className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                     value={bcph[dep] ?? ""}
                     onChange={(e) => handleBcphChange(dep, e.target.value)}
                   />
@@ -372,7 +367,7 @@ export default function ShiftDataPage() {
         <div>
           <h3 className={styles.sectionTitle}>Workload Breakdown</h3>
           <div className={styles.overflowXAuto}>
-            <table className={styles.tableContainer}>
+            <table className={`${styles.tableContainer} ${styles.tableFixed}`}>
               <thead>
                 <tr>
                   <th className={`${styles.tableHeaderCell} ${styles.textLeft}`}>Department</th>
@@ -388,7 +383,7 @@ export default function ShiftDataPage() {
                     <td className={`${styles.tableCell} ${styles.textCenter}`}>
                       <input
                         type="number"
-                        className={`${styles.inputYellow} ${styles.textRight} border rounded`}
+                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                         value={workloadData[dep]?.cases ?? ""}
                         onChange={(e) => handleWorkloadChange(dep, "cases", e.target.value)}
                       />
@@ -396,7 +391,7 @@ export default function ShiftDataPage() {
                     <td className={`${styles.tableCell} ${styles.textCenter}`}>
                       <input
                         type="number"
-                        className={`${styles.inputYellow} ${styles.textRight} border rounded`}
+                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                         value={workloadData[dep]?.breakCases ?? ""}
                         onChange={(e) => handleWorkloadChange(dep, "breakCases", e.target.value)}
                       />
@@ -423,11 +418,11 @@ export default function ShiftDataPage() {
           </div>
         </div>
 
-        {/* Middle: Freight Card */}
-        <div style={{ marginLeft: "140px" }}>
+        {/* Middle: Freight Card (now mirrors the same table/input styling) */}
+        <div>
           <h3 className={styles.sectionTitle}>Freight Card</h3>
           <div className={styles.overflowXAuto}>
-            <table className={styles.tableContainer}>
+            <table className={`${styles.tableContainer} ${styles.tableFixed}`}>
               <thead>
                 <tr>
                   <th className={`${styles.tableHeaderCell} ${styles.textLeft}`}>Freight Card</th>
@@ -447,7 +442,7 @@ export default function ShiftDataPage() {
                     <td className={`${styles.tableCell} ${styles.textCenter}`}>
                       <input
                         type="number"
-                        className={`${styles.inputYellow} ${styles.textRight}`}
+                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                         value={freight[key]}
                         onChange={(e) =>
                           setFreight((f) => ({ ...f, [key]: Number(e.target.value) || 0 }))
@@ -477,7 +472,7 @@ export default function ShiftDataPage() {
         <div>
           <h3 className={styles.sectionTitle}>Category Breakdown</h3>
           <div className={styles.overflowXAuto}>
-            <table className={styles.tableContainer}>
+            <table className={`${styles.tableContainer} ${styles.tableFixed}`}>
               <thead>
                 <tr>
                   <th className={`${styles.tableHeaderCell} ${styles.textLeft}`}>Category Breakdown</th>
