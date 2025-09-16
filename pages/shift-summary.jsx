@@ -283,13 +283,29 @@ export default function ShiftSummary() {
     return body;
   };
 
-  // Open the user's default email client with subject/body prefilled
-  const openDefaultEmail = () => {
-    const subject = `Shift Summary — ${date}`;
+  // Precompute subject and a stable mailto href (anchor is most reliable)
+  const emailSubject = `Shift Summary — ${date}`;
+  const mailtoHref = useMemo(() => {
     const body = buildSummaryBody();
-    const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href; // launches the registered default mail app/handler
-  };
+    return `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(body)}`;
+    // Rebuild when relevant inputs change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    emailSubject,
+    shiftDataTotals.totalAssociateHours,
+    shiftDataTotals.totalWorkLoadHours,
+    shiftDataTotals.gap,
+    selectedDepartmentsNotWorked.join("|"),
+    JSON.stringify(workloadHoursByDep),
+    callOutPercent,
+    freightTotal,
+    callOutNames.join("|"),
+    notes.wins,
+    notes.opportunities,
+    notes.barriers,
+    notes.otherNotes,
+    selectedNotWorkedHours,
+  ]);
 
   return (
     <div className={styles.shiftSummaryContainer}>
@@ -298,8 +314,12 @@ export default function ShiftSummary() {
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        {/* keep your existing picker logic (pickDate) if defined elsewhere */}
-        <input type="date" value={date} onChange={(e) => setDate(pickDate(e.target.value) || date)} />
+        {/* keep your existing picker helper if you have pickDate defined */}
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(pickDate ? pickDate(e.target.value) || date : e.target.value)}
+        />
         <button onClick={() => setDate(addDays(date, +1))}>▶</button>
         {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
       </div>
@@ -454,9 +474,18 @@ export default function ShiftSummary() {
 
       {/* Single email action: default email client */}
       <div className={styles.buttonContainer} style={{ gap: 8 }}>
-        <button onClick={openDefaultEmail} className={styles.emailButton}>
+        <a href={mailtoHref} className={styles.emailButton}>
           Email Summary
-        </button>
+        </a>
+        {/* Optional fallback: Outlook Web
+        <a
+          className={styles.emailButton}
+          href={`https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(buildSummaryBody())}`}
+          target="_blank" rel="noopener noreferrer"
+        >
+          Open in Outlook Web
+        </a>
+        */}
       </div>
     </div>
   );
