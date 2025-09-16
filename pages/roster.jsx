@@ -5,9 +5,20 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import Tabs from "../components/Tabs";
 import styles from "./Roster.module.css";
+
+import { BASE_HOURS_PER_ASSOCIATE, calcAssocHours } from "../src/utils/hours";
+
+const isoToday = () => new Date().toISOString().split("T")[0];
+const addDays = (iso, n) => {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split("T")[0];
+};
+
 import { addDays, isoToday, parseISODate } from "../src/utils/date";
 
 const BASE_HOURS_PER_ASSOCIATE = 6;
+main
 
 /* ---------- Helpers ---------- */
 const sortRosterByName = (list) => {
@@ -25,21 +36,6 @@ const sortRosterByName = (list) => {
     return a.idx - b.idx;
   });
   return withIndex.map((x) => x.item);
-};
-
-const calculateHours = (assoc) => {
-  let h = BASE_HOURS_PER_ASSOCIATE;
-  if (assoc.earlyIn8) h += 2;
-  if (assoc.earlyIn830) h += 1.5;
-  if (assoc.earlyIn9) h += 1;
-  if (assoc.lc1) h += -3.3;
-  if (assoc.lc2) h += -1.5;
-  if (assoc.lc3) h += -0.9;
-  if (assoc.lc4) h += -0.3;
-  if (assoc.nonStockFull) h += -6;
-  if (assoc.nonStockHalf) h += -3;
-  if (assoc.callOut) h = 0;
-  return Math.max(0, parseFloat(h.toFixed(2)));
 };
 
 export default function RosterPage() {
@@ -149,10 +145,10 @@ export default function RosterPage() {
 
   const hoursWorkedByAssociatesSummary = totalCount * BASE_HOURS_PER_ASSOCIATE;
   const associateExtraHoursSummary = active.reduce(
-    (s, a) => s + (calculateHours(a) - BASE_HOURS_PER_ASSOCIATE),
+    (s, a) => s + (calcAssocHours(a) - BASE_HOURS_PER_ASSOCIATE),
     0
   );
-  const finalTotalHoursSummary = active.reduce((s, a) => s + calculateHours(a), 0);
+  const finalTotalHoursSummary = active.reduce((s, a) => s + calcAssocHours(a), 0);
 
   /* Save THIS day’s roster via /api/roster-save (normalized keys) */
   const handleSaveRoster = async () => {
