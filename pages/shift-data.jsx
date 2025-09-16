@@ -25,7 +25,7 @@ const FNC_DEPS = [
 const GM_DEPS = [
   "Stationary","Crafts","Celebration","Home Decor","Bath & Shower",
   "Bedding","Closet Organization","Auto","Hardware","Motor Oil","Paint",
-  "Sporting","Kitchen & Dining","Furniture & Luggage","Toys","L&G",
+  "Sporting","Kitchen & Dining","Furniture & Luggage","Toys","Lawn and Gardening",
   "Seasonal","Apparel",
 ];
 
