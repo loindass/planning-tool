@@ -131,7 +131,7 @@ export default function ShiftDataPage() {
 
         // 1) Load shift-data
         const sd = await axios.get("/api/shift-data", { params: { date } });
-        const raw = Array.isArray(sd.data) ? sd.data[0] : sd.data;
+        const raw = sd.data ?? null;
         const d = raw && raw.date ? raw : makeDefaultDoc(date);
 
         // seed UI

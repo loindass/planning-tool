@@ -60,7 +60,7 @@ export default function GroceryHeatMapPage() {
 
         // 3) Shift-data for CPH
         const sd = await axios.get('/api/shift-data', { params: { date } });
-        const shiftDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
+        const shiftDoc = sd.data ?? null;
         setCphData(shiftDoc?.cph || {});
 
         // 4) Roster fallback (names only) — silent
