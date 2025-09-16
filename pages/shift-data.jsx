@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import Tabs from "../components/Tabs";
 import styles from "./ShiftData.module.css";
+import { addDays, isoToday, parseISODate } from "../src/utils/date";
 
 /* ----------------------- Constants ----------------------- */
 const ALL_DEPS = [
@@ -38,13 +39,6 @@ const fmt = (n, d = 2) =>
   typeof n === "number" && !Number.isNaN(n) ? n.toFixed(d) : "";
 
 /* ----------------------- Helpers ----------------------- */
-const isoToday = () => new Date().toISOString().split("T")[0];
-const addDays = (iso, n) => {
-  const dt = new Date(iso);
-  dt.setDate(dt.getDate() + n);
-  return dt.toISOString().split("T")[0];
-};
-
 const makeDefaultDoc = (date) => ({
   id: `shiftdata-${date}`,
   date,
@@ -83,7 +77,7 @@ function sumRosterHours(rows = []) {
 /* ----------------------- Component ----------------------- */
 export default function ShiftDataPage() {
   const router = useRouter();
-  const qDate = typeof router.query.date === "string" ? router.query.date : null;
+  const qDate = parseISODate(router.query.date);
 
   // Day selection
   const [date, setDate] = useState(qDate || isoToday());

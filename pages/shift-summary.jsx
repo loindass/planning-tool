@@ -5,6 +5,7 @@ import Tabs from "../components/Tabs";
 import axios from "axios";
 import styles from "./ShiftSummary.module.css";
 import { toast } from "react-toastify";
+import { addDays, isoToday, parseISODate } from "../src/utils/date";
 
 /* Keep this list aligned with Shift Data departments */
 const departmentsList = [
@@ -17,20 +18,6 @@ const departmentsList = [
 
 const fmt = (v, d = 2) =>
   typeof v === "number" && !Number.isNaN(v) ? v.toFixed(d) : "0.00";
-
-/* ---------- Local-date helpers (avoid UTC slip) ---------- */
-const localISO = (d = new Date()) => {
-  const t = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return t.toISOString().slice(0, 10);
-};
-const isoToday = () => localISO();
-const addDays = (iso, n) => {
-  const base = new Date(`${iso}T00:00:00`);
-  base.setDate(base.getDate() + n);
-  return localISO(base);
-};
-const pickDate = (d) =>
-  typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null;
 
 /** Same rules used on the roster page, for fallback hour math */
 const BASE_HOURS_PER_ASSOCIATE = 6;
@@ -51,7 +38,7 @@ const calcAssocHours = (a) => {
 
 export default function ShiftSummary() {
   const router = useRouter();
-  const qDate = pickDate(router.query.date);
+  const qDate = parseISODate(router.query.date);
 
   const [date, setDate] = useState(qDate || isoToday());
   const [loading, setLoading] = useState(false);

@@ -5,14 +5,9 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import Tabs from "../components/Tabs";
 import styles from "./Roster.module.css";
+import { addDays, isoToday, parseISODate } from "../src/utils/date";
 
 const BASE_HOURS_PER_ASSOCIATE = 6;
-const isoToday = () => new Date().toISOString().split("T")[0];
-const addDays = (iso, n) => {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + n);
-  return d.toISOString().split("T")[0];
-};
 
 /* ---------- Helpers ---------- */
 const sortRosterByName = (list) => {
@@ -58,7 +53,7 @@ export default function RosterPage() {
   /* Initialize date from ?date= if present; otherwise set to today and write URL once */
   useEffect(() => {
     if (!router.isReady) return;
-    const incoming = (typeof router.query.date === "string" && router.query.date) ? router.query.date : "";
+    const incoming = parseISODate(router.query.date);
     if (incoming) {
       setDate(incoming); // use the date passed from Schedules
     } else {
