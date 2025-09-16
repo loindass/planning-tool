@@ -283,16 +283,14 @@ export default function ShiftSummary() {
     return body;
   };
 
-  // Open Outlook Web compose with the summary in the body
-  const openOutlookWeb = () => {
-    const subject = `Shift Summary — ${date}`;
-    const body = buildSummaryBody();
-    const href = `https://outlook.office.com/mail/deeplink/compose?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
-    window.open(href, "_blank", "noopener,noreferrer");
-  };
-
+  // Open the user's default email client with subject/body prefilled
+const openDefaultEmail = () => {
+  const subject = `Shift Summary — ${date}`;
+  const body = buildSummaryBody();
+  const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = href; // launches the registered default mail app/handler
+};
+  
   return (
     <div className={styles.shiftSummaryContainer}>
       <Tabs onSaveShiftSummary={handleSaveShiftSummary} />
