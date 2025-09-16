@@ -25,7 +25,7 @@ const BREAKDOWN_CONFIG = [
   { name: 'Auto/Hardware/Sporting', departments: ['Auto', 'Hardware', 'Motor Oil', 'Paint', 'Sporting'] },
   { name: 'Housewares', departments: ['Kitchen & Dining', 'Furniture & Luggage', 'Housewares'] },
   { name: 'Toys', departments: ['Toys'] },
-  { name: 'L&G', departments: ['Lawn and Garden'] },
+  { name: 'L&G', departments: ['L&G'] },
   { name: 'Seasonal', departments: ['Seasonal'] },
   { name: 'Apparel', departments: ['Apparel'] },
 ];
