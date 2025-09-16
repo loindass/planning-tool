@@ -59,23 +59,37 @@ export default function ShiftSummary() {
   };
 
   const handleEmailSummary = () => {
-    // In real usage: open a mailto link or call a backend to send the email
-    console.log('Email Summary triggered!');
-    console.table({
-      totalAssociateHours,
-      totalWorkLoadHours,
-      associateHoursToWorkLoad,
-      notWorked,
-      wins,
-      opportunities,
-      barriers,
-      notes,
-      hoursPVA,
-      totalVolume,
-      callOutPercent,
-      uLearnsCompleted,
-    });
-    alert('Email Summary triggered! Check the console for data.');
+    const sanitizedNotWorked = notWorked.filter((dept) => dept && dept.trim());
+
+    const summaryLines = [
+      'Shift Summary Details',
+      '',
+      `Total Associate Hours: ${totalAssociateHours}`,
+      `Total Work Load Hours: ${totalWorkLoadHours}`,
+      `Associate Hours to Work Load: ${associateHoursToWorkLoad}`,
+      '',
+      `Departments Not Worked: ${
+        sanitizedNotWorked.length ? sanitizedNotWorked.join(', ') : 'None'
+      }`,
+      '',
+      `Wins: ${wins.trim() ? wins : 'N/A'}`,
+      `Opportunities: ${opportunities.trim() ? opportunities : 'N/A'}`,
+      `Barriers: ${barriers.trim() ? barriers : 'N/A'}`,
+      `Notes: ${notes.trim() ? notes : 'N/A'}`,
+      '',
+      `Hours PVA: ${hoursPVA}`,
+      `Total Volume: ${totalVolume}`,
+      `Call Out Percent: ${callOutPercent}%`,
+      `uLearns Completed: ${uLearnsCompleted}`,
+    ];
+
+    const subject = encodeURIComponent('Shift Summary Report');
+    const body = encodeURIComponent(summaryLines.join('\n'));
+    const mailtoLink = `mailto:?subject=${subject}&body=${body}`;
+
+    if (typeof window !== 'undefined') {
+      window.location.href = mailtoLink;
+    }
   };
 
   return (
