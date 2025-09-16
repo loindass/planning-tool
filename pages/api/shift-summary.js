@@ -1,5 +1,6 @@
 // pages/api/shift-summary.js
 import { CosmosClient } from '@azure/cosmos';
+import cors from './_util/cors';
 
 const DB_ID =
   process.env.DATABASE_ID ||
@@ -27,7 +28,10 @@ const SUMMARY_CANDIDATES = [
 const SITE_ID = 'NH-01';
 
 export default async function handler(req, res) {
-  if (req.method === 'OPTIONS') return allow(res, 'GET, OPTIONS');
+  if (req.method === 'OPTIONS') {
+    cors(res, 'GET, OPTIONS');
+    return res.status(200).end();
+  }
   if (req.method !== 'GET') {
     res.setHeader('Allow', ['GET', 'OPTIONS']);
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -51,7 +55,7 @@ export default async function handler(req, res) {
     const { resources } = await container.items.query(querySpec, { partitionKey: date }).fetchAll();
     const doc = resources?.[0] ?? defaultSummary(date);
 
-    allow(res, 'GET');
+    cors(res, 'GET');
     return res.status(200).json(doc);
   } catch (e) {
     console.error('GET /api/shift-summary error:', e);
@@ -84,10 +88,4 @@ async function pickContainer(db, names, label){
     catch (e) { if (e?.code === 404) { tried.push(name); continue; } throw e; }
   }
   throw new Error(`No ${label} container found. Tried: ${tried.join(', ')}`);
-}
-function allow(res, methods){
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', methods);
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  return res.status(200).end();
 }

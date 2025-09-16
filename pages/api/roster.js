@@ -1,5 +1,6 @@
 // pages/api/roster.js
 import { CosmosClient } from '@azure/cosmos';
+import cors from './_util/cors';
 
 const DB_ID     = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || 'shiftplanningdb';
 const ENDPOINT  = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
@@ -37,9 +38,4 @@ function normalizeISO(d){
   if (!d) return new Date().toISOString().slice(0,10);
   const t = new Date(d); 
   return Number.isNaN(+t) ? new Date().toISOString().slice(0,10) : d.slice(0,10);
-}
-function cors(res, methods='GET'){ 
-  res.setHeader('Access-Control-Allow-Origin','*'); 
-  res.setHeader('Access-Control-Allow-Methods',methods); 
-  res.setHeader('Access-Control-Allow-Headers','Content-Type'); 
 }

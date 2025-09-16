@@ -1,5 +1,6 @@
 // pages/api/app-data.js
 import { CosmosClient } from '@azure/cosmos';
+import cors from './_util/cors';
 
 // Env (supports both COSMOSDB_* and COSMOS_DB_*)
 const DB_ID =
@@ -90,12 +91,6 @@ export default async function handler(req, res) {
 }
 
 /* helpers */
-function cors(res, methods = 'GET') {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', methods);
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-}
-
 function defaultSchedule() {
   return {
     overnightAssociate: [],

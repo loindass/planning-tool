@@ -1,5 +1,6 @@
 // pages/api/day-reset.js
 import { CosmosClient } from "@azure/cosmos";
+import cors from "./_util/cors";
 
 /**
  * Robust env picking (supports both naming schemes you’ve used)
@@ -36,12 +37,6 @@ const CONTAINERS = [
   "shiftsummaries_v2",
   "shiftsummaris_v2", // seen typo in earlier messages; include just in case
 ];
-
-function cors(res, methods = "POST, OPTIONS") {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", methods);
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-}
 
 function normalizeISO(d) {
   if (!d || typeof d !== "string") return null;
