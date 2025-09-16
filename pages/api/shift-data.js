@@ -56,7 +56,7 @@ export default async function handler(req, res) {
       .fetchAll();
 
     cors(res);
-    return res.status(200).json(resources ?? []);
+    return res.status(200).json(resources?.[0] || null);
   } catch (e) {
     console.error("[/api/shift-data] error:", e);
     cors(res);

@@ -137,7 +137,7 @@ export default function ShiftAssignmentsPage() {
         // 3) Load workload data for the right-side table (best effort)
         try {
           const sd = await axios.get('/api/shift-data', { params: { date } });
-          const sdDoc = Array.isArray(sd.data) ? sd.data[0] : sd.data;
+          const sdDoc = sd.data ?? null;
           if (!cancelled) setWorkloadData(sdDoc?.workloadData || {});
         } catch {
           if (!cancelled) setWorkloadData({});

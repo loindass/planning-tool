@@ -111,7 +111,7 @@ export default function ShiftSummary() {
         if (firstFail) throw firstFail.reason;
 
         const ssData = ss.value?.data || {};
-        const sdData = Array.isArray(sd.value?.data) ? sd.value.data[0] : (sd.value?.data || {});
+        const sdData = sd.value?.data ?? {};
         const roData = Array.isArray(ro.value?.data) ? ro.value.data[0] : (ro.value?.data || {});
 
         // Roster list (new key = rows; legacy = roster)
