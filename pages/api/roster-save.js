@@ -1,5 +1,6 @@
 // pages/api/roster-save.js
 import { CosmosClient } from '@azure/cosmos';
+import cors from './_util/cors';
 
 const DB_ID     = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || 'shiftplanningdb';
 const ENDPOINT  = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
@@ -38,8 +39,3 @@ export default async function handler(req, res) {
   }
 }
 
-function cors(res, methods='GET'){ 
-  res.setHeader('Access-Control-Allow-Origin','*'); 
-  res.setHeader('Access-Control-Allow-Methods',methods); 
-  res.setHeader('Access-Control-Allow-Headers','Content-Type'); 
-}

@@ -1,5 +1,6 @@
 // pages/api/roster-range.js
 import { CosmosClient } from '@azure/cosmos';
+import cors from './_util/cors';
 
 const DB_ID     = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || 'shiftplanningdb';
 const ENDPOINT  = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
@@ -55,4 +56,3 @@ function shapeDay(date, id, rows, fths, updatedAt){
 }
 function startOfWeekSat(input){ const base=input?new Date(input):new Date(); const day=base.getDay(); const back=(day-6+7)%7; base.setDate(base.getDate()-back); return base.toISOString().slice(0,10); }
 function buildWeek(startISO){ const out=[]; const b=new Date(startISO); for(let i=0;i<7;i++){ const d=new Date(b); d.setDate(b.getDate()+i); out.push(d.toISOString().slice(0,10)); } return out; }
-function cors(res, methods='GET'){ res.setHeader('Access-Control-Allow-Origin','*'); res.setHeader('Access-Control-Allow-Methods',methods); res.setHeader('Access-Control-Allow-Headers','Content-Type'); }

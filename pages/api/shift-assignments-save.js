@@ -1,5 +1,6 @@
 // pages/api/shift-assignments-save.js
 import { CosmosClient } from "@azure/cosmos";
+import cors from "./_util/cors";
 
 const ENDPOINT = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
 const KEY      = process.env.COSMOSDB_KEY      || process.env.COSMOS_DB_KEY;
@@ -13,12 +14,6 @@ const ASSIGN_CANDS = [
   "shift_assignments",
   "assignments_v2",
 ].filter(Boolean);
-
-function cors(res, methods="POST, OPTIONS"){
-  res.setHeader("Access-Control-Allow-Origin","*");
-  res.setHeader("Access-Control-Allow-Methods", methods);
-  res.setHeader("Access-Control-Allow-Headers","Content-Type");
-}
 
 const iso = (d)=> (d && /^\d{4}-\d{2}-\d{2}$/.test(String(d).slice(0,10))) ? String(d).slice(0,10) : null;
 

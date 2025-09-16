@@ -1,5 +1,6 @@
 // pages/api/shift-data.js
 import { CosmosClient } from "@azure/cosmos";
+import cors from "./_util/cors";
 
 const ENDPOINT = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
 const KEY      = process.env.COSMOSDB_KEY      || process.env.COSMOS_DB_KEY;
@@ -12,12 +13,6 @@ const NAME_CANDIDATES = [
   "shift_data_v2",
   "shift_data",
 ].filter(Boolean);
-
-function cors(res, methods="GET, OPTIONS") {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", methods);
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-}
 
 const iso = (s) => {
   if (!s) return null;
