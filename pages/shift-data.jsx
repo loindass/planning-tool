@@ -440,10 +440,10 @@ export default function ShiftDataPage() {
               <tbody>
                 {[
                   ["FDD", "fdd"],
-                  ["HDVC", "hdvc1"],
-                  ["HDVC", "hdvc2"],
-                  ["RDC", "rdc1"],
-                  ["RDC", "rdc2"],
+                  ["HDVC1", "hdvc1"],
+                  ["HDVC2", "hdvc2"],
+                  ["RDC1", "rdc1"],
+                  ["RDC2", "rdc2"],
                 ].map(([label, key]) => (
                   <tr className={styles.tableRowHover} key={key}>
                     <td className={`${styles.tableCell} ${styles.textLeft}`}>{label}</td>
