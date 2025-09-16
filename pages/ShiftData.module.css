@@ -231,18 +231,17 @@
   background: transparent;
 }
 
-..collapseSummaryH3 {
+.collapseSummaryH3 {
   display: flex;
   align-items: center;
-  justify-content: flex-start; /* was space-between */
+  justify-content: flex-start; /* chevron sits right after the ) */
   gap: 0;                      /* no extra space between title and chevron */
-
 }
 
 .collapseSummaryH3::-webkit-details-marker { display: none; }
 
 .collapseSummaryH3 h3 {
-  margin: 0;     /* matches your .sectionTitle usage */
+  margin: 0;                   /* matches your .sectionTitle usage */
 }
 
 .chevron {
@@ -256,7 +255,7 @@
 }
 
 .collapseBodyTight {
-  margin-top: 8px; /* equals the old space under the h3 */
+  margin-top: 8px;             /* equals the old space under the h3 */
 }
 
 /* Shared input geometry used across tables (CPH/BCPH/Freight) */
