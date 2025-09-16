@@ -294,54 +294,66 @@ export default function ShiftDataPage() {
 
       <h2 className={styles.pageHeading}>Shift Data</h2>
 
-      {/* CPH / BCPH */}
+      {/* CPH / BCPH — now collapsible */}
       <div className={styles.topHeaderSection}>
         <div className={styles.cphSection}>
-          {/* CPH col */}
-          <div className={styles.cphColumn}>
-            <h3 className={styles.sectionTitle}>CPH (Cases Per Hour)</h3>
-            <div className={styles.gridCols2Gap2}>
-              {ALL_DEPS.map((dep, idx) => (
-                <div
-                  key={`cph-${dep}`}
-                  className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
-                    idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
-                  }`}
-                >
-                  <label className={styles.labelSmall}>{dep}</label>
-                  <input
-                    type="number"
-                    className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                    value={cph[dep] ?? ""}
-                    onChange={(e) => handleCphChange(dep, e.target.value)}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
 
-          {/* BCPH col */}
-          <div className={styles.cphColumn}>
-            <h3 className={styles.sectionTitle}>BCPH (Breakpack Cases Per Hour)</h3>
-            <div className={styles.gridCols2Gap2}>
-              {ALL_DEPS.map((dep, idx) => (
-                <div
-                  key={`bcph-${dep}`}
-                  className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
-                    idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
-                  }`}
-                >
-                  <label className={styles.labelSmall}>{dep}</label>
-                  <input
-                    type="number"
-                    className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                    value={bcph[dep] ?? ""}
-                    onChange={(e) => handleBcphChange(dep, e.target.value)}
-                  />
-                </div>
-              ))}
+          {/* CPH collapsible */}
+          <details className={styles.collapseBox} open>
+            <summary className={styles.collapseSummary}>
+              <span>CPH (Cases Per Hour)</span>
+              <span className={styles.chevron} aria-hidden>▾</span>
+            </summary>
+            <div className={styles.collapseBody}>
+              <div className={styles.gridCols2Gap2}>
+                {ALL_DEPS.map((dep, idx) => (
+                  <div
+                    key={`cph-${dep}`}
+                    className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
+                      idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
+                    }`}
+                  >
+                    <label className={styles.labelSmall}>{dep}</label>
+                    <input
+                      type="number"
+                      className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
+                      value={cph[dep] ?? ""}
+                      onChange={(e) => handleCphChange(dep, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </details>
+
+          {/* BCPH collapsible */}
+          <details className={styles.collapseBox} open>
+            <summary className={styles.collapseSummary}>
+              <span>BCPH (Breakpack Cases Per Hour)</span>
+              <span className={styles.chevron} aria-hidden>▾</span>
+            </summary>
+            <div className={styles.collapseBody}>
+              <div className={styles.gridCols2Gap2}>
+                {ALL_DEPS.map((dep, idx) => (
+                  <div
+                    key={`bcph-${dep}`}
+                    className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
+                      idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
+                    }`}
+                  >
+                    <label className={styles.labelSmall}>{dep}</label>
+                    <input
+                      type="number"
+                      className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
+                      value={bcph[dep] ?? ""}
+                      onChange={(e) => handleBcphChange(dep, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </details>
+
         </div>
       </div>
 
@@ -418,7 +430,7 @@ export default function ShiftDataPage() {
           </div>
         </div>
 
-        {/* Middle: Freight Card (now mirrors the same table/input styling) */}
+        {/* Middle: Freight Card */}
         <div>
           <h3 className={styles.sectionTitle}>Freight Card</h3>
           <div className={styles.overflowXAuto}>
