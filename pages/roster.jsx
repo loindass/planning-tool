@@ -7,18 +7,7 @@ import Tabs from "../components/Tabs";
 import styles from "./Roster.module.css";
 
 import { BASE_HOURS_PER_ASSOCIATE, calcAssocHours } from "../src/utils/hours";
-
-const isoToday = () => new Date().toISOString().split("T")[0];
-const addDays = (iso, n) => {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + n);
-  return d.toISOString().split("T")[0];
-};
-
 import { addDays, isoToday, parseISODate } from "../src/utils/date";
-
-const BASE_HOURS_PER_ASSOCIATE = 6;
-main
 
 /* ---------- Helpers ---------- */
 const sortRosterByName = (list) => {
@@ -41,7 +30,7 @@ const sortRosterByName = (list) => {
 export default function RosterPage() {
   const router = useRouter();
 
-  // Important: leave empty until we know if ?date= exists (prevents overwriting Schedules' date)
+  // leave empty until we know if ?date= exists (prevents overwriting Schedules' date)
   const [date, setDate] = useState("");
   const [loading, setLoading] = useState(false);
   const [roster, setRoster] = useState([]);
@@ -55,7 +44,11 @@ export default function RosterPage() {
     } else {
       const today = isoToday();
       setDate(today);
-      router.replace({ pathname: router.pathname, query: { date: today } }, undefined, { shallow: true });
+      router.replace(
+        { pathname: router.pathname, query: { date: today } },
+        undefined,
+        { shallow: true }
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.isReady, router.query.date]);
@@ -72,7 +65,6 @@ export default function RosterPage() {
       .get("/api/roster", { params: { date }, headers: { "Cache-Control": "no-cache" } })
       .then(({ data }) => {
         if (cancelled) return;
-        // Prefer new shape (rows); fall back to legacy (roster)
         const list = Array.isArray(data?.rows)
           ? data.rows
           : Array.isArray(data?.roster)
@@ -155,10 +147,10 @@ export default function RosterPage() {
     try {
       const rosterToSave = sortRosterByName(active);
       const payload = {
-        id: `roster_${date}`,   // normalized underscore id
+        id: `roster_${date}`,
         date,
         siteId: "NH-01",
-        rows: rosterToSave,     // normalized field
+        rows: rosterToSave,
         finalTotalHoursSummary,
         version: 1,
       };
@@ -223,6 +215,7 @@ export default function RosterPage() {
                       onChange={(e) => handleNameChange(idx, e.target.value)}
                     />
                   </td>
+
                   <td className={styles.tableCell}>
                     <input
                       type="checkbox"
@@ -309,7 +302,7 @@ export default function RosterPage() {
                   </td>
 
                   <td className={`${styles.tableCell} ${styles.outputHours}`}>
-                    {calculateHours(assoc).toFixed(2)}
+                    {calcAssocHours(assoc).toFixed(2)}
                   </td>
 
                   <td className={styles.tableCell}>
