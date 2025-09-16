@@ -302,9 +302,11 @@ export default function ShiftDataPage() {
     <div className={styles.cphColumn}>
       <details className={styles.collapseBare}>
         <summary className={styles.collapseSummaryH3}>
-          <h3 className={styles.sectionTitle}>CPH (Cases Per Hour)</h3>
-          <span className={styles.chevron} aria-hidden="true">▾</span>
-        </summary>
+  <h3 className={styles.sectionTitle}>
+    CPH (Cases Per Hour)
+    <span className={styles.chevron} aria-hidden="true">▾</span>
+  </h3>
+</summary>
 
         <div className={styles.collapseBodyTight}>
           <div className={styles.gridCols2Gap2}>
@@ -333,9 +335,11 @@ export default function ShiftDataPage() {
     <div className={styles.cphColumn}>
       <details className={styles.collapseBare}>
         <summary className={styles.collapseSummaryH3}>
-          <h3 className={styles.sectionTitle}>BCPH (Breakpack Cases Per Hour)</h3>
-          <span className={styles.chevron} aria-hidden="true">▾</span>
-        </summary>
+  <h3 className={styles.sectionTitle}>
+    BCPH (Breakpack Cases Per Hour)
+    <span className={styles.chevron} aria-hidden="true">▾</span>
+  </h3>
+</summary>
 
         <div className={styles.collapseBodyTight}>
           <div className={styles.gridCols2Gap2}>
