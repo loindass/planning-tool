@@ -236,7 +236,7 @@
   align-items: center;
   justify-content: flex-start; /* was space-between */
   gap: 0;                      /* no extra space between title and chevron */
-}
+
 }
 
 .collapseSummaryH3::-webkit-details-marker { display: none; }
