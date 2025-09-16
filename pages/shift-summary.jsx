@@ -238,7 +238,7 @@ export default function ShiftSummary() {
     notes,
   ]);
 
-  /* ---------- Email helpers (Outlook Web only) ---------- */
+  /* ---------- Email helpers (default mail client) ---------- */
   const buildSummaryBody = () => {
     const sep = "----------------------------------------\r\n";
     const line = (k, v) => `${k}: ${v}\r\n`;
@@ -284,13 +284,13 @@ export default function ShiftSummary() {
   };
 
   // Open the user's default email client with subject/body prefilled
-const openDefaultEmail = () => {
-  const subject = `Shift Summary — ${date}`;
-  const body = buildSummaryBody();
-  const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  window.location.href = href; // launches the registered default mail app/handler
-};
-  
+  const openDefaultEmail = () => {
+    const subject = `Shift Summary — ${date}`;
+    const body = buildSummaryBody();
+    const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = href; // launches the registered default mail app/handler
+  };
+
   return (
     <div className={styles.shiftSummaryContainer}>
       <Tabs onSaveShiftSummary={handleSaveShiftSummary} />
@@ -298,6 +298,7 @@ const openDefaultEmail = () => {
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
+        {/* keep your existing picker logic (pickDate) if defined elsewhere */}
         <input type="date" value={date} onChange={(e) => setDate(pickDate(e.target.value) || date)} />
         <button onClick={() => setDate(addDays(date, +1))}>▶</button>
         {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
@@ -451,9 +452,9 @@ const openDefaultEmail = () => {
         </div>
       </div>
 
-      {/* Single email action: Outlook Web */}
+      {/* Single email action: default email client */}
       <div className={styles.buttonContainer} style={{ gap: 8 }}>
-        <button onClick={openOutlookWeb} className={styles.emailButton}>
+        <button onClick={openDefaultEmail} className={styles.emailButton}>
           Email Summary
         </button>
       </div>
