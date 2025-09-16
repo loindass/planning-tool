@@ -64,9 +64,9 @@
 
 /* --- Layout Classes --- */
 .sectionTitle {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 8px;
+  display: inline-flex;        /* add this if not already inline-flex */
+  align-items: center;
+  gap: 6px;                    /* small space before the chevron */
 }
 
 .topHeaderSection {
@@ -231,15 +231,12 @@
   background: transparent;
 }
 
-.collapseSummaryH3 {
+..collapseSummaryH3 {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  cursor: pointer;
-  list-style: none;
-  padding: 0;     /* preserves your original spacing */
-  margin: 0;
+  justify-content: flex-start; /* was space-between */
+  gap: 0;                      /* no extra space between title and chevron */
+}
 }
 
 .collapseSummaryH3::-webkit-details-marker { display: none; }
