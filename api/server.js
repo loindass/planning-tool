@@ -9,6 +9,13 @@ const endpoint = process.env.COSMOS_ENDPOINT;
 const key = process.env.COSMOS_KEY;
 const databaseId = process.env.DATABASE_ID;
 
+if (!endpoint || !key || !databaseId) {
+  console.error(
+    'Cosmos DB configuration is incomplete. Ensure COSMOS_ENDPOINT, COSMOS_KEY, and DATABASE_ID are set.'
+  );
+  process.exit(1);
+}
+
 const client = new CosmosClient({ endpoint, key });
 
 app.get('/', (req, res) => {
