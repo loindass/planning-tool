@@ -35,17 +35,15 @@ export default function SchedulesPage() {
     overnightAssociate: [],
     overnightMaintenance: [],
     modTeam: [],
-    apparel: [],
     teamLead: [],
   });
 
   // Locking per team
   const initialLockState = {
-    overnightAssociate: false,
-    overnightMaintenance: false,
-    modTeam: false,
-    apparel: false,
-    teamLead: false,
+    overnightAssociate: true,
+    overnightMaintenance: true,
+    modTeam: true,
+    teamLead: true,
   };
   const [isLocked, setIsLocked] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -58,11 +56,11 @@ export default function SchedulesPage() {
   // Weekly roster snapshot (what's actually in Cosmos for this week)
   const [weekRosters, setWeekRosters] = useState({ weekStart: weekBase, days: [] });
 
+  // Teams to render (Apparel removed)
   const TEAMS = [
     { id: 'overnightAssociate', name: 'Overnight Associate', targetHeadcount: 5 },
     { id: 'overnightMaintenance', name: 'Overnight Maintenance', targetHeadcount: 2 },
     { id: 'modTeam', name: 'Mod Team', targetHeadcount: 3 },
-    { id: 'apparel', name: 'Apparel', targetHeadcount: 4 },
     { id: 'teamLead', name: 'Team Lead', targetHeadcount: 1 },
   ];
 
@@ -76,7 +74,6 @@ export default function SchedulesPage() {
           overnightAssociate: scheduleData.overnightAssociate || [],
           overnightMaintenance: scheduleData.overnightMaintenance || [],
           modTeam: scheduleData.modTeam || [],
-          apparel: scheduleData.apparel || [],
           teamLead: scheduleData.teamLead || [],
         });
       } catch {
@@ -155,7 +152,7 @@ export default function SchedulesPage() {
   // Compute real YYYY-MM-DD for a given day in the current week
   const dateForDay = (day) => addDays(weekBase, DAY_OFFSETS[day]);
 
-  // Create/overwrite a day’s roster from the template
+  // Create/overwrite a day’s roster from the template (Overnight Associate only)
   const handleLoadRoster = async (day) => {
     if (isLocked.overnightAssociate) return toast.info('Cannot load roster while locked.');
 

@@ -78,15 +78,18 @@
   font-weight: bold;
 }
 
+/* dropdown inputs */
 .tableCell select {
   width: 100%;
   padding: 4px;
   padding-right: 25px;
-  border: none;
-  background-color: transparent;
+  border: 1px solid #e5e7eb;           /* subtle border */
+  background-color: #FFF7D6;           /* beige */
   box-sizing: border-box;
   text-align: center;
-  border-radius: 0;
+  border-radius: 4px;
+
+  /* keep native arrow */
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
@@ -98,7 +101,14 @@
 
 .tableCell select:focus {
   outline: 2px solid #3b82f6;
-  outline-offset: -2px;
+  outline-offset: 0;
+  background-color: #FFF1BF;           /* slightly deeper beige on focus (optional) */
+}
+
+/* dropdown menu panel items (browser support varies, but helps on most) */
+.tableCell select option {
+  background-color: #FFF7D6;           /* beige inside the opened list */
+  color: #111827;
 }
 
 .totalRow {
