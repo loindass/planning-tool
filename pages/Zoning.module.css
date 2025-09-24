@@ -56,3 +56,41 @@
 .totalRow td { background: #eef5ff; font-weight: 700; border-top: 1px solid #d7e3ff; }
 .neg { color: #b00020; font-weight: 600; }
 .pos { color: #2563eb; font-weight: 600; }
+
+/* === Mobile fixes ======================================================== */
+@media (max-width: 768px) {
+  /* Let the map be wider than the screen and scroll around it */
+  .canvasWrap {
+    overflow: auto;                 /* enable pan/scroll */
+    -webkit-overflow-scrolling: touch;
+  }
+  .canvas {
+    width: 1500px;                  /* fixed drawing size for phone */
+    max-width: none;                /* don't shrink to viewport */
+    aspect-ratio: auto;             /* let height be driven by content */
+    height: 980px;                  /* keeps label positions proportional */
+  }
+
+  /* Tighten cards */
+  .zoneHeader { font-size: 11px; padding: 1px 2px; }
+  .zoneBody   { gap: 4px; padding: 3px; font-size: 11px; }
+  .aisleRow   { gap: 4px; }
+  .aisleInput { width: 44px; height: 24px; font-size: 11px; padding: 2px 4px; }
+
+  .personSelect {
+    font-size: 11px;
+    padding: 2px 4px;
+    min-height: 24px;
+  }
+
+  /* Hide the small 'Suggested: X' line to save vertical space; the table still shows it */
+  .suggestText { display: none; }
+}
+
+/* Optional: very small phones */
+@media (max-width: 360px) {
+  .canvas { width: 1700px; height: 1100px; }
+  .zoneHeader { font-size: 10px; }
+  .zoneBody   { font-size: 10px; }
+}
+
