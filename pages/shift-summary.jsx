@@ -50,6 +50,39 @@ const buildOutlookAppHref = (subject, body, to = "") =>
 const buildOutlookAppHrefAlt = (subject, body, to = "") =>
   `outlook://compose?${to ? `to=${encodeURIComponent(to)}&` : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
+// Always take total associate hours from the Daily Roster (Final Total Hours)
+async function fetchRosterAndTotals(date) {
+  const { data } = await axios.get("/api/roster", { params: { date } /*, withCredentials: true*/ });
+  const doc = Array.isArray(data) ? data[0] : (data || {});
+
+  const rows = Array.isArray(doc?.rows)
+    ? doc.rows
+    : Array.isArray(doc?.roster)
+    ? doc.roster
+    : [];
+
+  const final = Number(doc?.finalTotalHoursSummary);
+  const totalAssociateHours = Number.isFinite(final) && final > 0
+    ? final
+    : rows.reduce((s, a) => s + calcAssocHours(a), 0);
+
+  const active = rows.filter((a) => (a?.name || "").trim() !== "");
+  const callOuts = active.filter((a) => !!a?.callOut);
+  const callOutCount = callOuts.length;
+  const totalAssociates = active.length;
+  const callOutPercent = totalAssociates > 0 ? (callOutCount / totalAssociates) * 100 : 0;
+  const callOutNames = callOuts.map((a) => (a?.name || "").trim()).filter(Boolean);
+
+  return {
+    rows,
+    totalAssociateHours,
+    callOutPercent: Number(callOutPercent.toFixed(2)),
+    callOutCount,
+    totalAssociates,
+    callOutNames,
+  };
+}
+
 export default function ShiftSummary() {
   const router = useRouter();
   const qDate = parseISODate(router.query.date);
@@ -79,7 +112,7 @@ export default function ShiftSummary() {
     otherNotes: "",
   });
 
-  // Roster (for call outs + possible hours fallback)
+  // Roster (for call outs + email details)
   const [rosterRows, setRosterRows] = useState([]);
 
   // Keep shareable URL
@@ -102,7 +135,7 @@ export default function ShiftSummary() {
       setLoading(true);
       try {
         // Independent calls so one failure doesn't kill the whole load
-        const [ssData, sdData, roData] = await Promise.all([
+        const [ssData, sdData, rosterAgg] = await Promise.all([
           (async () => {
             try {
               const r = await axios.get("/api/shift-summary", { params: { date } });
@@ -123,42 +156,32 @@ export default function ShiftSummary() {
           })(),
           (async () => {
             try {
-              const r = await axios.get("/api/roster", { params: { date } });
-              return Array.isArray(r?.data) ? r.data[0] : (r?.data || {});
+              return await fetchRosterAndTotals(date);
             } catch (e) {
               warn("Roster service failed; using defaults.", e);
-              return {};
+              return { rows: [], totalAssociateHours: 0, callOutPercent: 0, callOutCount: 0, totalAssociates: 0, callOutNames: [] };
             }
           })(),
         ]);
 
         if (cancelled) return;
 
-        // ----- Roster rows -----
-        const rows = Array.isArray(roData?.rows)
-          ? roData.rows
-          : Array.isArray(roData?.roster)
-          ? roData.roster
-          : [];
-        setRosterRows(rows);
+        // ----- Roster rows & associate hours (ALWAYS from roster) -----
+        setRosterRows(rosterAgg.rows || []);
+        const assocHours = Number(rosterAgg.totalAssociateHours) || 0;
 
-        // ----- Totals (prefer Shift Data, fallback to roster math) -----
-        const assocSD = Number(sdData?.totals?.assocHours ?? sdData?.totalAssociateHours ?? 0) || 0;
-        const workloadSD = Number(sdData?.totals?.workloadHours ?? sdData?.totalWorkLoadHours ?? 0) || 0;
-
-        let assocFinal = assocSD;
-        if (!assocFinal && rows.length) {
-          const active = rows.filter(r => (r?.name || "").trim() !== "");
-          assocFinal = active.reduce((s, a) => s + calcAssocHours(a), 0);
-        }
-
-        setShiftDataTotals({
-          totalAssociateHours: assocFinal,
-          totalWorkLoadHours: workloadSD,
-          gap: assocFinal - workloadSD,
+        // ----- Workload per department (from shift-data) -----
+        const wl = sdData?.workloadData || {};
+        const map = {};
+        let workloadTotal = 0;
+        departmentsList.forEach((dep) => {
+          const hrs = parseFloat(wl?.[dep]?.hours) || 0;
+          map[dep] = hrs;
+          workloadTotal += hrs;
         });
+        setWorkloadHoursByDep(map);
 
-        // ----- Freight total (from Shift Data if present) -----
+        // ----- Freight total (from shift-data) -----
         const fr = sdData?.freight || {};
         const vol =
           (Number(fr.fdd)   || 0) +
@@ -168,16 +191,25 @@ export default function ShiftSummary() {
           (Number(fr.rdc2)  || 0);
         setFreightTotal(vol);
 
-        // ----- Workload per department -----
-        const wl = sdData?.workloadData || {};
-        const map = {};
-        departmentsList.forEach((dep) => (map[dep] = parseFloat(wl?.[dep]?.hours) || 0));
-        setWorkloadHoursByDep(map);
+        // ----- Totals (associate hours from roster; workload from computed WL) -----
+        setShiftDataTotals({
+          totalAssociateHours: assocHours,
+          totalWorkLoadHours: workloadTotal,
+          gap: assocHours - workloadTotal,
+        });
 
         // ----- Previously saved summary (if any) -----
         const safeNotes = ssData?.notes || { wins: "", opportunities: "", barriers: "", otherNotes: "" };
         setNotes(safeNotes);
         setSelectedDepartmentsNotWorked(ssData?.selectedDepartmentsNotWorked || []);
+
+        // ----- Metrics from roster -----
+        setCalloutMetrics({
+          callOutPercent: rosterAgg.callOutPercent,
+          callOutCount: rosterAgg.callOutCount,
+          totalAssociates: rosterAgg.totalAssociates,
+          callOutNames: rosterAgg.callOutNames,
+        });
       } catch (e) {
         // Truly unexpected
         console.error("Unexpected load error", e);
@@ -190,29 +222,18 @@ export default function ShiftSummary() {
     return () => { cancelled = true; };
   }, [date, router.isReady]);
 
-  // Call-out % and details (from roster rows)
-  const { callOutPercent, callOutCount, callOutNames, totalAssociates } = useMemo(() => {
-    const active = (rosterRows || []).filter((a) => (a?.name || "").trim() !== "");
-    const total = active.length;
-    const outs = active.filter((a) => !!a?.callOut);
-    const outCount = outs.length;
-    const percent = total > 0 ? (outCount / total) * 100 : 0;
-    const names = outs.map((a) => (a?.name || "").trim()).filter(Boolean);
-    return {
-      callOutPercent: Number(percent.toFixed(2)),
-      callOutCount: outCount,
-      callOutNames: names,
-      totalAssociates: total,
-    };
-  }, [rosterRows]);
+  // Call-out % and details (state set from rosterAgg to avoid recompute churn)
+  const [calloutMetrics, setCalloutMetrics] = useState({
+    callOutPercent: 0,
+    callOutCount: 0,
+    totalAssociates: 0,
+    callOutNames: [],
+  });
+  const { callOutPercent, callOutCount, callOutNames, totalAssociates } = calloutMetrics;
 
   // Selected not-worked total hours
   const selectedNotWorkedHours = useMemo(
-    () =>
-      (selectedDepartmentsNotWorked || []).reduce(
-        (sum, dep) => sum + (parseFloat(workloadHoursByDep?.[dep]) || 0),
-        0
-      ),
+    () => (selectedDepartmentsNotWorked || []).reduce((sum, dep) => sum + (parseFloat(workloadHoursByDep?.[dep]) || 0), 0),
     [selectedDepartmentsNotWorked, workloadHoursByDep]
   );
 
@@ -319,23 +340,25 @@ export default function ShiftSummary() {
   const emailSubject = `Shift Summary — ${date}`;
   const toAddress = ""; // Optional: put a default recipient like "manager@company.com"
 
-  const emailBody = useMemo(() => clampBody(buildSummaryBody()), [
-    // rebuild when inputs change
-    date,
-    shiftDataTotals.totalAssociateHours,
-    shiftDataTotals.totalWorkLoadHours,
-    shiftDataTotals.gap,
-    selectedDepartmentsNotWorked.join("|"),
-    JSON.stringify(workloadHoursByDep),
-    callOutPercent,
-    freightTotal,
-    callOutNames.join("|"),
-    notes.wins,
-    notes.opportunities,
-    notes.barriers,
-    notes.otherNotes,
-    selectedNotWorkedHours,
-  ]);
+  const emailBody = useMemo(
+    () => clampBody(buildSummaryBody()),
+    [
+      date,
+      shiftDataTotals.totalAssociateHours,
+      shiftDataTotals.totalWorkLoadHours,
+      shiftDataTotals.gap,
+      selectedDepartmentsNotWorked.join("|"),
+      JSON.stringify(workloadHoursByDep),
+      callOutPercent,
+      freightTotal,
+      callOutNames.join("|"),
+      notes.wins,
+      notes.opportunities,
+      notes.barriers,
+      notes.otherNotes,
+      selectedNotWorkedHours,
+    ]
+  );
 
   const outlookAppHref    = useMemo(() => buildOutlookAppHref(emailSubject, emailBody, toAddress), [emailSubject, emailBody, toAddress]);
   const outlookAppHrefAlt = useMemo(() => buildOutlookAppHrefAlt(emailSubject, emailBody, toAddress), [emailSubject, emailBody, toAddress]);
@@ -351,25 +374,17 @@ export default function ShiftSummary() {
     document.addEventListener("visibilitychange", onVis, { once: true });
 
     const tryNavigate = (href) => {
-      try {
-        window.location.assign(href);
-      } catch {
-        /* no-op */
-      }
+      try { window.location.assign(href); } catch {}
     };
 
     // 1) Outlook app
     tryNavigate(outlookAppHref);
 
     // 1a) Alternate scheme
-    setTimeout(() => {
-      if (!opened) tryNavigate(outlookAppHrefAlt);
-    }, 350);
+    setTimeout(() => { if (!opened) tryNavigate(outlookAppHrefAlt); }, 350);
 
     // 2) mailto:
-    setTimeout(() => {
-      if (!opened) tryNavigate(mailtoHref);
-    }, 900);
+    setTimeout(() => { if (!opened) tryNavigate(mailtoHref); }, 900);
 
     // 3) Outlook Web (new tab)
     setTimeout(() => {
@@ -388,14 +403,7 @@ export default function ShiftSummary() {
       {/* Date toolbar */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) =>
-            // If you have pickDate util elsewhere, this preserves it; otherwise use raw value.
-            setDate(typeof pickDate === "function" ? (pickDate(e.target.value) || date) : e.target.value)
-          }
-        />
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <button onClick={() => setDate(addDays(date, +1))}>▶</button>
         {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
       </div>
@@ -454,10 +462,7 @@ export default function ShiftSummary() {
                       <span>
                         {dep} <span style={{ opacity: 0.8 }}>({fmt(hrs, 2)} hrs)</span>
                       </span>
-                      <button
-                        onClick={() => removeDepartmentNotWorked(dep)}
-                        className={styles.removeDepartmentButton}
-                      >
+                      <button onClick={() => removeDepartmentNotWorked(dep)} className={styles.removeDepartmentButton}>
                         &times;
                       </button>
                     </div>

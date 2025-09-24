@@ -1,0 +1,58 @@
+/* Page, Tabs right Save */
+.page { padding: 16px; }
+.page h1 { color: #2563eb; margin: 6px 0 10px; }
+.dateBar { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.dateInput { height: 28px; padding: 4px 6px; border: 1px solid #e5e7eb; border-radius: 4px; background: #fff; }
+.navBtn { width: 28px; height: 28px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; }
+.navBtn:hover { background: #f8fafc; }
+
+/* Controls */
+.controls { margin: 12px 0; }
+.row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.summaryPills { display: flex; gap: 12px; }
+.warn { color: #b00020; font-weight: 600; }
+.help { margin: 6px 0 0; font-size: 12px; opacity: 0.8; }
+.controls input[type="number"] { background: #fff6c7; border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 6px; height: 28px; box-sizing: border-box; }
+.controls input[type="number"]:focus { outline: none; border-color: #93c5fd; box-shadow: 0 0 0 2px #dbeafe; }
+
+/* Map card */
+.mapCard { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; overflow: hidden; margin: 12px 0 18px; }
+.mapHeader { padding: 10px 12px; background: #eaf2ff; border-bottom: 1px solid #d7e3ff; font-weight: 700; color: #111827; }
+.canvasWrap { position: relative; margin: 12px 0 18px; background: #f9fbff; }
+.canvas { position: relative; width: 100%; max-width: 1400px; aspect-ratio: 1152/768; border: 1px solid #ddd; overflow: hidden; margin-inline: auto; }
+.mapBg { position: absolute; inset: 0; background: url('/store-map.png') center / contain no-repeat; }
+
+/* Zone cards */
+.zone { position: absolute; background: rgba(255,255,255,0.92); border: 1px solid #cfd6e3; display: flex; flex-direction: column; pointer-events: auto; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 10px rgba(0,0,0,0.04); transition: box-shadow 120ms ease, border-color 120ms ease; }
+.zone:hover { border-color: #b9c3d6; box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 8px 16px rgba(0,0,0,0.06); }
+.zoneHeader { font-size: 12px; font-weight: 600; padding: 2px 3px; border-bottom: 1px solid #dbe2ef; background: #f7f9ff; }
+.zoneBody { padding: 4px; display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 12px; }
+
+.aisleRow { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.aisleRow > span { white-space: nowrap; }
+.aisleInput { width: 52px; max-width: 65%; box-sizing: border-box; text-align: center; font-size: 12px; background: #fff6c7; border: 1px solid #e5e7eb; border-radius: 4px; }
+
+.inlineAssign { display: inline-flex; gap: 6px; align-items: center; }
+.smallBtn { width: 26px; height: 26px; line-height: 24px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; }
+.smallBtn:hover { background: #f8fafc; }
+.assignedNum { min-width: 18px; text-align: center; }
+
+.personSelect { width: 100%; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 6px; }
+.suggestText { font-size: 11px; opacity: 0.9; }
+
+/* Table */
+.tableCard { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; margin-top: 14px; overflow: hidden; }
+.cardHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #eaf2ff; border-bottom: 1px solid #d7e3ff; }
+.collapseBtn { font-size: 14px; font-weight: 600; background: #ffffff; border: 1px solid #c7d2fe; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.collapseBtn:hover { background: #f6f9ff; }
+.pillsRight { display: flex; gap: 12px; font-size: 13px; }
+
+.tableWrap { overflow-x: auto; }
+.table { border-collapse: collapse; width: 100%; min-width: 980px; }
+.table th { background: #f3f6fb; color: #111827; font-weight: 700; text-align: left; border-bottom: 1px solid #e5ecf6; padding: 10px; white-space: nowrap; }
+.table td { border-bottom: 1px solid #edf2f7; padding: 8px 10px; vertical-align: middle; }
+.inputCell { width: 80px; background: #fff6c7; border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 6px; box-sizing: border-box; }
+.centerBold { background: #e7f0ff; text-align: center; font-weight: 600; }
+.totalRow td { background: #eef5ff; font-weight: 700; border-top: 1px solid #d7e3ff; }
+.neg { color: #b00020; font-weight: 600; }
+.pos { color: #2563eb; font-weight: 600; }

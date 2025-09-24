@@ -37,6 +37,61 @@ const ASSIGNABLE_AREAS = [
   'Backroom',
 ].sort();
 
+function normalizeAssignments(doc) {
+  const raw = Array.isArray(doc?.rows)
+    ? doc.rows
+    : Array.isArray(doc?.assignments)
+    ? doc.assignments
+    : [];
+
+  const clean = (s) => (s || '').trim();
+
+  return raw
+    .map(r => ({
+      associateName: clean(r.associateName || r.name),
+      primary: clean(r.primary ?? r.assignment1 ?? r.assignment),
+      secondary: clean(r.secondary ?? r.assignment2 ?? r.area),
+      tertiary: clean(r.tertiary ?? r.assignment3 ?? r.notes),
+    }))
+    .filter(r => r.associateName !== '');
+}
+
+function extractRosterNames(doc) {
+  const arr = Array.isArray(doc?.rows)
+    ? doc.rows
+    : Array.isArray(doc?.roster)
+    ? doc.roster
+    : Array.isArray(doc)
+    ? doc
+    : [];
+  const names = arr
+    .map(r => (typeof r === 'string' ? r : (r?.name || '')))
+    .map(s => (s || '').trim())
+    .filter(Boolean);
+  // unique + alpha
+  return Array.from(new Set(names)).sort((a,b) => a.localeCompare(b));
+}
+
+function alignToRoster(rosterNames, currentAssignments) {
+  const byKey = new Map(
+    currentAssignments.map(a => [a.associateName.trim().toLowerCase(), a])
+  );
+  const rosterSet = new Set(rosterNames.map(n => n.toLowerCase()));
+
+  const aligned = rosterNames.map(name => {
+    const k = name.toLowerCase();
+    const existing = byKey.get(k);
+    return existing
+      ? { ...existing, associateName: name } // keep their picks
+      : { associateName: name, primary: '', secondary: '', tertiary: '' };
+  });
+
+  const removed = currentAssignments.filter(a => !rosterSet.has(a.associateName.trim().toLowerCase()));
+  const added = rosterNames.filter(n => !byKey.has(n.toLowerCase()));
+
+  return { aligned, removedCount: removed.length, addedCount: added.length };
+}
+
 export default function ShiftAssignmentsPage() {
   const router = useRouter();
   const qDate = parseISODate(router.query.date);
@@ -58,87 +113,41 @@ export default function ShiftAssignmentsPage() {
     router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
   }, [date, router]);
 
-  /* Load assignments for THIS date with roster fallback */
+  /* Load assignments + roster and ALIGN so only current associates show */
   useEffect(() => {
     let cancelled = false;
-
-    const normalizeAssignments = (doc) => {
-      const raw = Array.isArray(doc?.rows)
-        ? doc.rows
-        : Array.isArray(doc?.assignments)
-        ? doc.assignments
-        : [];
-
-      return raw
-        .map(r => ({
-          associateName: r.associateName || r.name || '',
-          primary: r.primary ?? r.assignment1 ?? r.assignment ?? '',
-          secondary: r.secondary ?? r.assignment2 ?? r.area ?? '',
-          tertiary: r.tertiary ?? r.assignment3 ?? r.notes ?? '',
-        }))
-        .filter(row => (row.associateName || '').trim() !== '');
-    };
 
     (async () => {
       if (!date) return;
       try {
         setLoading(true);
 
-        // 1) Try to read saved assignments
-        const aRes = await axios.get('/api/shift-assignments', { params: { date } });
-        const aDoc = Array.isArray(aRes?.data) ? aRes.data[0] : (aRes?.data || {});
-        let list = normalizeAssignments(aDoc);
+        const [aRes, roRes, sdRes] = await Promise.all([
+          axios.get('/api/shift-assignments', { params: { date } }).catch(() => ({ data: null })),
+          axios.get('/api/roster', { params: { date } }).catch(() => ({ data: null })),
+          axios.get('/api/shift-data', { params: { date } }).catch(() => ({ data: null })),
+        ]);
 
-        // 2) Fallback to roster if nothing saved
-        if (list.length === 0) {
-          const ro = await axios.get('/api/roster', { params: { date } });
-          const rDoc = Array.isArray(ro?.data) ? ro.data[0] : (ro?.data || {});
-          const rows = Array.isArray(rDoc?.rows)
-            ? rDoc.rows
-            : Array.isArray(rDoc?.roster)
-            ? rDoc.roster
-            : [];
+        const rosterNames = extractRosterNames(Array.isArray(roRes?.data) ? roRes.data[0] : roRes?.data);
+        const saved = normalizeAssignments(Array.isArray(aRes?.data) ? aRes.data[0] : aRes?.data);
 
-          list = rows
-            .map(r => (r?.name || '').trim())
-            .filter(Boolean)
-            .sort((a, b) => a.localeCompare(b))
-            .map(name => ({ associateName: name, primary: '', secondary: '', tertiary: '' }));
-
-          if (list.length && !cancelled) {
-            toast.info('No saved assignments found — loaded names from the roster.');
-
-            // (optional) Save the seed so other pages (e.g., Heat Map) can use it immediately.
-            try {
-              const rowsPayload = list.map(a => ({
-                name: a.associateName,
-                assignment1: a.primary,
-                assignment2: a.secondary,
-                assignment3: a.tertiary,
-              }));
-              await axios.post('/api/shift-assignments-save', {
-                id: `assignments_${date}`,
-                date,
-                siteId: 'NH-01',
-                rows: rowsPayload,
-                version: 1,
-              });
-            } catch {
-              // Non-fatal if save fails; UI still shows seeded data.
-            }
+        let list = [];
+        if (rosterNames.length === 0) {
+          list = [];
+        } else {
+          const { aligned, removedCount, addedCount } = alignToRoster(rosterNames, saved);
+          list = aligned;
+          if (!cancelled) {
+            if (removedCount > 0) toast.info(`Removed ${removedCount} associate(s) not on the roster.`);
+            if (addedCount > 0 && saved.length > 0) toast.info(`Added ${addedCount} new associate(s) from the roster.`);
           }
         }
 
         if (!cancelled) setAssignments(list);
 
-        // 3) Load workload data for the right-side table (best effort)
-        try {
-          const sd = await axios.get('/api/shift-data', { params: { date } });
-          const sdDoc = sd.data ?? null;
-          if (!cancelled) setWorkloadData(sdDoc?.workloadData || {});
-        } catch {
-          if (!cancelled) setWorkloadData({});
-        }
+        // Right-side table data (best effort)
+        const sdDoc = Array.isArray(sdRes?.data) ? sdRes.data[0] : sdRes?.data;
+        if (!cancelled) setWorkloadData(sdDoc?.workloadData || {});
       } catch (err) {
         console.error('Failed to load assignments for day:', err?.response?.data || err);
         if (!cancelled) {

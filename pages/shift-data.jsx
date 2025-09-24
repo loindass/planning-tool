@@ -53,6 +53,18 @@ const makeDefaultDoc = (date) => ({
   version: 1,
 });
 
+async function fetchRosterHours(date) {
+  const { data } = await axios.get("/api/roster", { params: { date } });
+  const doc = Array.isArray(data) ? data[0] : data;
+
+  const rows =
+    Array.isArray(doc?.rows) ? doc.rows :
+    Array.isArray(doc?.roster) ? doc.roster : [];
+
+  const final = Number(doc?.finalTotalHoursSummary);
+  return Number.isFinite(final) && final > 0 ? final : sumRosterHours(rows);
+}
+
 /* ----------------------- Component ----------------------- */
 export default function ShiftDataPage() {
   const router = useRouter();
@@ -102,7 +114,7 @@ export default function ShiftDataPage() {
       try {
         setLoading(true);
 
-        // 1) Load shift-data
+        // 1) Load shift-data doc (for cph/bcph/workload/freight). We do NOT trust saved assoc hours.
         const sd = await axios.get("/api/shift-data", { params: { date } });
         const raw = sd.data ?? null;
         const d = raw && raw.date ? raw : makeDefaultDoc(date);
@@ -114,35 +126,16 @@ export default function ShiftDataPage() {
           setFreight(d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 });
         }
 
-        let assoc = Math.max(
-          Number(d?.totals?.assocHours ?? 0) || 0,
-          Number(d?.totalAssociateHours ?? 0) || 0
-        );
-
-        // 2) If missing, compute from roster the same way as Shift Summary
-        if (!assoc) {
-          try {
-            const r = await axios.get("/api/roster", { params: { date } });
-            const rosterDoc = Array.isArray(r.data) ? r.data[0] : r.data;
-
-            const rows = Array.isArray(rosterDoc?.rows)
-              ? rosterDoc.rows
-              : Array.isArray(rosterDoc?.roster)
-              ? rosterDoc.roster
-              : [];
-
-            const fromSummary = Number(rosterDoc?.finalTotalHoursSummary);
-            if (Number.isFinite(fromSummary) && fromSummary > 0) {
-              assoc = fromSummary;
-            } else {
-              const computed = sumRosterHours(rows);
-              assoc = computed || (rows.length * 6);
-            }
-          } catch {
-            // roster missing is okay
-          }
+        // 2) Always compute associate hours from the Daily Roster (Final Total Hours)
+        let assoc = 0;
+        try {
+          assoc = await fetchRosterHours(date);
+        } catch (e) {
+          console.warn("Roster hours unavailable; defaulting to 0", e);
+          assoc = 0;
         }
 
+        // 3) Compute workload total from doc's workloadData
         const wl = d.workloadData || defaultWorkload;
         const totalWL = Object.values(wl).reduce((s, dep) => s + (Number(dep?.hours) || 0), 0);
 
@@ -249,7 +242,7 @@ export default function ShiftDataPage() {
         cph,
         bcph,
         workloadData,
-        totalAssociateHours: Number(totalAssociateHours) || 0,
+        totalAssociateHours: Number(totalAssociateHours) || 0, // roster-driven
         totalWorkLoadHours: Number(totalWorkLoadHours) || 0,
         totals: {
           assocHours: Number(totalAssociateHours) || 0,
@@ -294,78 +287,76 @@ export default function ShiftDataPage() {
 
       <h2 className={styles.pageHeading}>Shift Data</h2>
 
-   {/* CPH / BCPH — same layout, now collapsible (closed by default) */}
-<div className={styles.topHeaderSection}>
-  <div className={styles.cphSection}>
+      {/* CPH / BCPH — same layout, now collapsible (closed by default) */}
+      <div className={styles.topHeaderSection}>
+        <div className={styles.cphSection}>
+          {/* Left column: CPH */}
+          <div className={styles.cphColumn}>
+            <details className={styles.collapseBare}>
+              <summary className={styles.collapseSummaryH3}>
+                <h3 className={styles.sectionTitle}>
+                  CPH (Cases Per Hour)
+                  <span className={styles.chevron} aria-hidden="true">▾</span>
+                </h3>
+              </summary>
 
-    {/* Left column: CPH */}
-    <div className={styles.cphColumn}>
-      <details className={styles.collapseBare}>
-        <summary className={styles.collapseSummaryH3}>
-  <h3 className={styles.sectionTitle}>
-    CPH (Cases Per Hour)
-    <span className={styles.chevron} aria-hidden="true">▾</span>
-  </h3>
-</summary>
-
-        <div className={styles.collapseBodyTight}>
-          <div className={styles.gridCols2Gap2}>
-            {ALL_DEPS.map((dep, idx) => (
-              <div
-                key={`cph-${dep}`}
-                className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
-                  idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
-                }`}
-              >
-                <label className={styles.labelSmall}>{dep}</label>
-                <input
-                  type="number"
-                  className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                  value={cph[dep] ?? ""}
-                  onChange={(e) => handleCphChange(dep, e.target.value)}
-                />
+              <div className={styles.collapseBodyTight}>
+                <div className={styles.gridCols2Gap2}>
+                  {ALL_DEPS.map((dep, idx) => (
+                    <div
+                      key={`cph-${dep}`}
+                      className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
+                        idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
+                      }`}
+                    >
+                      <label className={styles.labelSmall}>{dep}</label>
+                      <input
+                        type="number"
+                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
+                        value={cph[dep] ?? ""}
+                        onChange={(e) => handleCphChange(dep, e.target.value)}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+            </details>
+          </div>
+
+          {/* Right column: BCPH */}
+          <div className={styles.cphColumn}>
+            <details className={styles.collapseBare}>
+              <summary className={styles.collapseSummaryH3}>
+                <h3 className={styles.sectionTitle}>
+                  BCPH (Breakpack Cases Per Hour)
+                  <span className={styles.chevron} aria-hidden="true">▾</span>
+                </h3>
+              </summary>
+
+              <div className={styles.collapseBodyTight}>
+                <div className={styles.gridCols2Gap2}>
+                  {ALL_DEPS.map((dep, idx) => (
+                    <div
+                      key={`bcph-${dep}`}
+                      className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
+                        idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
+                      }`}
+                    >
+                      <label className={styles.labelSmall}>{dep}</label>
+                      <input
+                        type="number"
+                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
+                        value={bcph[dep] ?? ""}
+                        onChange={(e) => handleBcphChange(dep, e.target.value)}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
           </div>
         </div>
-      </details>
-    </div>
-
-    {/* Right column: BCPH */}
-    <div className={styles.cphColumn}>
-      <details className={styles.collapseBare}>
-        <summary className={styles.collapseSummaryH3}>
-  <h3 className={styles.sectionTitle}>
-    BCPH (Breakpack Cases Per Hour)
-    <span className={styles.chevron} aria-hidden="true">▾</span>
-  </h3>
-</summary>
-
-        <div className={styles.collapseBodyTight}>
-          <div className={styles.gridCols2Gap2}>
-            {ALL_DEPS.map((dep, idx) => (
-              <div
-                key={`bcph-${dep}`}
-                className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
-                  idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
-                }`}
-              >
-                <label className={styles.labelSmall}>{dep}</label>
-                <input
-                  type="number"
-                  className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                  value={bcph[dep] ?? ""}
-                  onChange={(e) => handleBcphChange(dep, e.target.value)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </details>
-    </div>
-
-  </div>
-</div>
+      </div>
 
       {/* Totals row */}
       <div className={styles.gridCols3Gap4}>
