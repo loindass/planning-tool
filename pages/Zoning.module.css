@@ -94,3 +94,6 @@
   .zoneBody   { font-size: 10px; }
 }
 
+@media (max-width: 920px) and (orientation: landscape) {
+  .mapCard { margin-top: 8px; }
+}
