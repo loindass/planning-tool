@@ -58,42 +58,38 @@
 .pos { color: #2563eb; font-weight: 600; }
 
 /* === Mobile fixes ======================================================== */
-@media (max-width: 768px) {
-  /* Let the map be wider than the screen and scroll around it */
-  .canvasWrap {
-    overflow: auto;                 /* enable pan/scroll */
-    -webkit-overflow-scrolling: touch;
-  }
-  .canvas {
-    width: 1500px;                  /* fixed drawing size for phone */
-    max-width: none;                /* don't shrink to viewport */
-    aspect-ratio: auto;             /* let height be driven by content */
-    height: 980px;                  /* keeps label positions proportional */
-  }
-
-  /* Tighten cards */
-  .zoneHeader { font-size: 11px; padding: 1px 2px; }
-  .zoneBody   { gap: 4px; padding: 3px; font-size: 11px; }
-  .aisleRow   { gap: 4px; }
-  .aisleInput { width: 44px; height: 24px; font-size: 11px; padding: 2px 4px; }
-
-  .personSelect {
-    font-size: 11px;
-    padding: 2px 4px;
-    min-height: 24px;
-  }
-
-  /* Hide the small 'Suggested: X' line to save vertical space; the table still shows it */
+/* === Phone: PORTRAIT keeps large scrollable canvas (what you added) === */
+@media (max-width: 768px) and (orientation: portrait) {
+  .canvasWrap { overflow: auto; -webkit-overflow-scrolling: touch; }
+  .canvas { width: 1500px; max-width: none; aspect-ratio: auto; height: 980px; }
+  .zoneHeader { font-size: 11px; }
+  .zoneBody   { font-size: 11px; gap: 4px; }
+  .aisleInput, .personSelect { font-size: 11px; height: 24px; padding: 2px 4px; }
   .suggestText { display: none; }
 }
 
-/* Optional: very small phones */
-@media (max-width: 360px) {
-  .canvas { width: 1700px; height: 1100px; }
-  .zoneHeader { font-size: 10px; }
-  .zoneBody   { font-size: 10px; }
+/* === Phone: LANDSCAPE fits canvas to viewport width (no horizontal scroll) === */
+@media (max-width: 920px) and (orientation: landscape) {
+  .canvasWrap { overflow: hidden; }
+  .canvas {
+    width: 100vw;              /* fill the wide screen */
+    max-width: 100vw;
+    aspect-ratio: 1152 / 768;  /* keep map proportions so cards line up */
+    height: auto;              /* let height follow ratio */
+  }
+
+  /* Slightly compact UI so cards don’t crowd */
+  .zoneHeader { font-size: 11px; padding: 1px 2px; }
+  .zoneBody   { font-size: 11px; gap: 4px; padding: 3px; }
+  .aisleInput { width: 44px; height: 24px; padding: 2px 4px; }
+  .personSelect { font-size: 11px; min-height: 24px; padding: 2px 4px; }
 }
 
+/* Ultra-small devices in landscape (older iPhones, etc.) */
+@media (max-width: 740px) and (orientation: landscape) {
+  .zoneHeader { font-size: 10px; }
+  .zoneBody, .aisleInput, .personSelect { font-size: 10px; }
+}
 @media (max-width: 920px) and (orientation: landscape) {
   .mapCard { margin-top: 8px; }
 }
