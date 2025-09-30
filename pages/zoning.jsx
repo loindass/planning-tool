@@ -16,14 +16,13 @@ const peopleNeeded = (units, minutesPerAisle, minutesAvailable) => {
 };
 
 // ───────────────────────────────────────────────────────────────────────────────
-// ZONES (original single Grocery + single Frozen; slotCount controls how many
-// name dropdown boxes show inside each card: Grocery=5, Frozen=2, others=1)
+// ZONES (slotCount = how many dropdowns appear in the map card)
 // ───────────────────────────────────────────────────────────────────────────────
 const ZONES = [
   /* Left wall & foods */
-  { id: "dairy",   name: "Dairy",   top: 6,   left: 7,  width: 12,  height: 10, units: 1, slotCount: 1 },
-  { id: "grocery", name: "Grocery", top: 30,  left: 7,  width: 12,  height: 25, units: 17, slotCount: 5 },
-  { id: "frozen",  name: "Frozen",  top: 58,  left: 7,  width: 12,  height: 16, units: 6,  slotCount: 2 },
+  { id: "dairy",   name: "Dairy",   top: 6,   left: 7,  width: 12, height: 10, units: 1,  slotCount: 1 },
+  { id: "grocery", name: "Grocery", top: 30,  left: 7,  width: 12, height: 25, units: 17, slotCount: 5 },
+  { id: "frozen",  name: "Frozen",  top: 58,  left: 7,  width: 12, height: 16, units: 6,  slotCount: 2 },
 
   { id: "liquids", name: "Liquids", top: 17.5, left: 7,  width: 12, height: 10, units: 1, slotCount: 1 },
   { id: "paper",   name: "Paper",   top: 15.5, left: 23, width: 11, height: 10, units: 0, slotCount: 1 },
@@ -64,101 +63,106 @@ export default function ZoningPage() {
   const [crewAvailable, setCrewAvailable]       = useState(0);
   const [showTable, setShowTable]               = useState(false);
 
-  // Roster names from Daily Roster tab (API: GET /api/roster?date=YYYY-MM-DD → [{name:"..."}, ...])
-  const [roster, setRoster] = useState([]);      // ["Alice", "Bob", ...]
+  // Names list (from Daily Assignments first, then fall back to roster)
+  const [names, setNames] = useState([]);
 
-  // Zoning data
+  // Zones state (assignees are what users change)
   const [zones, setZones] = useState(
     ZONES.map(z => ({
       ...z,
       units: z.units,
-      assigned: 0,
       assignees: Array.from({ length: z.slotCount }).map(() => ""),
     }))
   );
 
-  // Push router date on change
+  // Push ?date= in the URL
   useEffect(() => {
     if (date) router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
-  }, [date]);
+  }, [date, router]);
 
-  // Load roster for date (robust to different API shapes and waits for router)
+  // Load names from /api/shift-assignments (PRIMARY), then /api/roster (FALLBACK)
   useEffect(() => {
     if (!router.isReady || !date) return;
 
-    const extractNames = (data) => {
-      const pickName = (r) => {
-        if (typeof r === "string") return r.trim();
-        if (!r || typeof r !== "object") return "";
-        return (
-          r.name || r.fullName || r.displayName ||
-          [r.firstName, r.lastName].filter(Boolean).join(" ") || ""
-        ).trim();
-      };
-
-      const tryArrays = [
-        Array.isArray(data) ? data : null,
-        data && Array.isArray(data?.roster) ? data.roster : null,
-        data && Array.isArray(data?.results) ? data.results : null,
-        data && Array.isArray(data?.items) ? data.items : null,
-        data && Array.isArray(data?.data) ? data.data : null,
-      ].filter(Boolean);
-
-      for (const arr of tryArrays) {
-        const names = arr.map(pickName).filter(Boolean);
-        if (names.length) return [...new Set(names)].sort((a,b)=>a.localeCompare(b));
-      }
-      return [];
+    const normalizeAssignmentNames = (doc) => {
+      const rows = Array.isArray(doc?.rows)
+        ? doc.rows
+        : Array.isArray(doc?.assignments)
+        ? doc.assignments
+        : [];
+      const pulled = rows
+        .map(r => (r?.name || r?.associateName || "").trim())
+        .filter(Boolean);
+      return [...new Set(pulled)].sort((a, b) => a.localeCompare(b));
     };
 
-    let ignore = false;
-    async function loadRoster() {
-      const endpoints = [
-        { url: "/api/roster", params: { date } },
-        { url: "/api/daily-roster", params: { date } },
-      ];
+    const normalizeRosterNames = (doc) => {
+      const rows = Array.isArray(doc?.rows)
+        ? doc.rows
+        : Array.isArray(doc?.roster)
+        ? doc.roster
+        : [];
+      const pulled = rows.map(r => (r?.name || "").trim()).filter(Boolean);
+      return [...new Set(pulled)].sort((a, b) => a.localeCompare(b));
+    };
+
+    let cancel = false;
+    (async () => {
       try {
-        let names = [];
-        for (const ep of endpoints) {
+        // 1) Daily Assignments
+        let list = [];
+        try {
+          const a = await axios.get("/api/shift-assignments", { params: { date } });
+          const aDoc = Array.isArray(a?.data) ? a.data[0] : (a?.data || {});
+          list = normalizeAssignmentNames(aDoc);
+        } catch {/* noop */}
+
+        // 2) Fallback: Roster
+        if (!list.length) {
           try {
-            const res = await axios.get(ep.url, { params: ep.params });
-            names = extractNames(res.data);
-            if (names.length) break;
-          } catch (e) {
-            // try next endpoint
-          }
+            const r = await axios.get("/api/roster", { params: { date } });
+            const rDoc = Array.isArray(r?.data) ? r.data[0] : (r?.data || {});
+            list = normalizeRosterNames(rDoc);
+          } catch {/* noop */}
         }
-        if (!ignore) setRoster(names);
+
+        if (!cancel) {
+          setNames(list);
+          // If user hasn't set crewAvailable, default to number of names loaded
+          setCrewAvailable(prev => (prev && prev > 0 ? prev : list.length));
+        }
       } catch (e) {
-        if (!ignore) setRoster([]);
-        console.error("Roster load error", e);
+        if (!cancel) setNames([]);
       }
-    }
-    loadRoster();
-    return () => { ignore = true; };
+    })();
+
+    return () => { cancel = true; };
   }, [router.isReady, date]);
 
-  const withSuggestions = useMemo(
-    () => zones.map(z => ({
-      ...z,
-      suggested: peopleNeeded(z.units, minutesPerAisle, minutesAvailable),
-    })),
-    [zones, minutesPerAisle, minutesAvailable]
-  );
+  // Compute derived values: suggested, assigned (from non-empty selects), and gap
+  const computedZones = useMemo(() => {
+    return zones.map(z => {
+      const suggested = peopleNeeded(z.units, minutesPerAisle, minutesAvailable);
+      const assigned  = z.assignees.filter(Boolean).length;
+      const gap       = assigned - suggested;
+      return { ...z, suggested, assigned, gap };
+    });
+  }, [zones, minutesPerAisle, minutesAvailable]);
 
-  const totals = useMemo(
-    () => withSuggestions.reduce(
+  // Totals for header/table
+  const totals = useMemo(() => {
+    return computedZones.reduce(
       (acc, z) => {
-        acc.units += Number(z.units) || 0;
-        acc.suggested += z.suggested;
-        acc.assigned += z.assigned || 0;
+        acc.units     += Number(z.units) || 0;
+        acc.suggested += z.suggested || 0;
+        acc.assigned  += z.assigned  || 0;
         return acc;
       },
       { units: 0, suggested: 0, assigned: 0 }
-    ),
-    [withSuggestions]
-  );
+    );
+  }, [computedZones]);
 
+  // Handlers
   const setUnits = (id, units) =>
     setZones(prev => prev.map(z => (z.id === id ? { ...z, units } : z)));
 
@@ -167,38 +171,32 @@ export default function ZoningPage() {
       z.id !== id ? z : { ...z, assignees: z.assignees.map((v, i) => (i === idx ? name : v)) }
     )));
 
-  const bump = (id, delta) =>
-    setZones(prev => prev.map(z => (
-      z.id === id ? { ...z, assigned: Math.max(0, (z.assigned || 0) + delta) } : z
-    )));
-
   const handleSave = async () => {
     const payload = {
       date,
       minutesAvailable,
       minutesPerAisle,
       crewAvailable,
-      zones: zones.map(({ id, name, units, assigned, assignees, top, left, width, height, slotCount }) => ({
-        id, name, units, assigned, assignees, top, left, width, height, slotCount,
+      zones: zones.map(({ id, name, units, assignees, top, left, width, height, slotCount }) => ({
+        id, name, units, assignees, top, left, width, height, slotCount,
       })),
     };
     try {
-      await axios.post("/api/zoning/save", payload);
-      alert("Zoning saved.");
+      await axios.post("/api/zoning-save", payload);
+      alert("Zoning Map saved.");
     } catch (e) {
       console.error(e);
-      alert("Failed to save zoning.");
+      alert("Failed to save Zoning Map.");
     }
   };
 
-  const goDay = (n) => setDate(isoToday(parseISODate(addDays(parseISODate(date), n))));
+  const goDay = (n) => setDate(addDays(date, n));
 
   return (
     <div className={styles.page}>
-      {/* Tabs with right-aligned Save button */}
       <Tabs onSaveZoning={handleSave} />
 
-      {/* Date strip ABOVE the title, matching your other pages */}
+      {/* Date strip ABOVE the title */}
       <div className={styles.dateBar}>
         <button className={styles.navBtn} onClick={() => goDay(-1)} aria-label="Previous Day">◀</button>
         <input
@@ -210,7 +208,7 @@ export default function ZoningPage() {
         <button className={styles.navBtn} onClick={() => goDay(+1)} aria-label="Next Day">▶</button>
       </div>
 
-      <h1>Zoning</h1>
+      <h1>Zoning Map</h1>
 
       {/* Top controls */}
       <section className={styles.controls}>
@@ -224,6 +222,7 @@ export default function ZoningPage() {
               onChange={e => setMinutesAvailable(Number(e.target.value))}
             />
           </label>
+
           <label>
             Minutes per aisle
             <input
@@ -233,6 +232,7 @@ export default function ZoningPage() {
               onChange={e => setMinutesPerAisle(Number(e.target.value))}
             />
           </label>
+
           <label>
             Associates available
             <input
@@ -248,7 +248,10 @@ export default function ZoningPage() {
             <span>Suggested: <b>{totals.suggested}</b></span>
             <span>Assigned: <b>{totals.assigned}</b></span>
             <span>
-              Remaining Associates: <b className={totals.assigned > crewAvailable ? styles.warn : ""}>{crewAvailable - totals.assigned}</b>
+              Remaining Associates:{" "}
+              <b className={totals.assigned > crewAvailable ? styles.warn : ""}>
+                {crewAvailable - totals.assigned}
+              </b>
             </span>
           </div>
         </div>
@@ -262,7 +265,7 @@ export default function ZoningPage() {
           <div className={styles.canvas}>
             <div className={styles.mapBg} aria-hidden="true" />
 
-            {withSuggestions.map((z) => (
+            {computedZones.map((z) => (
               <div
                 key={z.id}
                 className={styles.zone}
@@ -282,7 +285,7 @@ export default function ZoningPage() {
                     />
                   </label>
 
-                  {/* Fixed number of select boxes per zone based on slotCount (map only) */}
+                  {/* Dropdowns sourced from Daily Assignments */}
                   {z.assignees.map((name, idx) => (
                     <select
                       key={idx}
@@ -291,8 +294,8 @@ export default function ZoningPage() {
                       onChange={(e) => setAssignee(z.id, idx, e.target.value)}
                     >
                       <option value="">— Select —</option>
-                      {roster.map((r) => (
-                        <option key={r} value={r}>{r}</option>
+                      {names.map((n) => (
+                        <option key={n} value={n}>{n}</option>
                       ))}
                     </select>
                   ))}
@@ -307,7 +310,7 @@ export default function ZoningPage() {
         </div>
       </section>
 
-      {/* Collapsible table (UNCHANGED layout: includes Assigned +/- and Gap; NO dropdowns) */}
+      {/* Collapsible table (Assigned & Gap auto from dropdowns) */}
       <section className={styles.tableCard} aria-label="Zoning Table">
         <div className={styles.cardHeader}>
           <button
@@ -342,7 +345,7 @@ export default function ZoningPage() {
                 </tr>
               </thead>
               <tbody>
-                {withSuggestions.map(z => (
+                {computedZones.map(z => (
                   <tr key={z.id}>
                     <td>{z.name}</td>
                     <td>
@@ -355,15 +358,9 @@ export default function ZoningPage() {
                       />
                     </td>
                     <td className={styles.centerBold}>{z.suggested}</td>
-                    <td>
-                      <div className={styles.inlineAssign}>
-                        <button onClick={() => bump(z.id, -1)} className={styles.smallBtn}>−</button>
-                        <span className={styles.assignedNum}>{z.assigned}</span>
-                        <button onClick={() => bump(z.id, +1)} className={styles.smallBtn}>＋</button>
-                      </div>
-                    </td>
-                    <td className={z.assigned < z.suggested ? styles.neg : styles.pos}>
-                      {z.assigned - z.suggested}
+                    <td className={styles.centerBold}>{z.assigned}</td>
+                    <td className={z.gap < 0 ? styles.neg : styles.pos}>
+                      {z.gap}
                     </td>
                   </tr>
                 ))}
@@ -371,8 +368,8 @@ export default function ZoningPage() {
                   <td>Total</td>
                   <td>{totals.units}</td>
                   <td className={styles.centerBold}>{totals.suggested}</td>
-                  <td>{totals.assigned}</td>
-                  <td className={totals.assigned < totals.suggested ? styles.neg : styles.pos}>
+                  <td className={styles.centerBold}>{totals.assigned}</td>
+                  <td className={(totals.assigned - totals.suggested) < 0 ? styles.neg : styles.pos}>
                     {totals.assigned - totals.suggested}
                   </td>
                 </tr>

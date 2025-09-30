@@ -65,7 +65,7 @@
   .zoneHeader { font-size: 11px; }
   .zoneBody   { font-size: 11px; gap: 4px; }
   .aisleInput, .personSelect { font-size: 11px; height: 24px; padding: 2px 4px; }
-  .suggestText { display: none; }
+  .suggestText { display: block !important; }
 }
 
 /* === Phone: LANDSCAPE fits canvas to viewport width (no horizontal scroll) === */

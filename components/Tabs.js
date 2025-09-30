@@ -10,7 +10,7 @@ const tabData = [
   { label: 'Daily Roster',      href: '/roster' },
   { label: 'Daily Assignments', href: '/shift-assignments' },
   { label: 'Grocery Heat Map',  href: '/grocery-heat-map' },
-  { label: 'Zoning',            href: '/zoning' },               
+  { label: 'Zoning Map',            href: '/zoning' },               
   { label: 'Shift Summary',     href: '/shift-summary' },
   { label: 'Schedules',         href: '/schedules' },
 ];
@@ -20,7 +20,7 @@ const pageSaveConfigs = {
   '/shift-data':        { propName: 'onSaveShiftData',    buttonText: 'Save Shift Data', resetProp: 'onResetShiftData' },
   '/shift-assignments': { propName: 'onSaveAssignments',  buttonText: 'Save Assignments' },
   '/grocery-heat-map':  { propName: 'onSaveHeatMap',      buttonText: 'Save Heat Map' },
-  '/zoning':            { propName: 'onSaveZoning',       buttonText: 'Save Zoning' },  
+  '/zoning':            { propName: 'onSaveZoning',       buttonText: 'Save Zoning Map' },  
   '/schedules':         { propName: 'onSaveSchedule',     buttonText: 'Save Schedules' },
   '/shift-summary':     { propName: 'onSaveShiftSummary', buttonText: 'Save Shift Summary' },
 };
