@@ -1,32 +1,28 @@
 // pages/api/zoning.js
 
-import { CosmosClient } from '@azure/cosmos';
+import cors from "./_util/cors";
+import { getCosmosContainer } from "./_util/cosmos";
 
-const DB_ID     = process.env.DATABASE_ID || process.env.COSMOS_DB_DATABASE_ID || 'shiftplanningdb';
-const ENDPOINT  = process.env.COSMOSDB_ENDPOINT || process.env.COSMOS_DB_ENDPOINT;
-const KEY       = process.env.COSMOSDB_KEY || process.env.COSMOS_DB_KEY;
-const CONTAINER = process.env.ZONING_CONTAINER || 'zoning';   // << zoning container (PK: /date)
-
-const client = new CosmosClient({ endpoint: ENDPOINT, key: KEY });
-const getContainer = () => client.database(DB_ID).container(CONTAINER);
+const CONTAINER = process.env.ZONING_CONTAINER || "zoning";
 
 export default async function handler(req, res) {
+  await cors(req, res);
   try {
     const { date } = req.query;
-    if (!date) return res.status(400).json({ error: 'Missing ?date' });
+    if (!date) return res.status(400).json({ error: "Missing ?date" });
 
-    const container = getContainer();
+    const container = await getCosmosContainer(CONTAINER);
     const id = `zoning_${date}`;
 
     try {
-      // second arg must be the PK value (date), because PK is /date
+      // read with PK = date
       const { resource } = await container.item(id, date).read();
       return res.status(200).json(resource || null);
     } catch {
-      return res.status(200).json(null); // not found is OK
+      return res.status(200).json(null);
     }
   } catch (e) {
-    console.error('zoning GET error', e);
-    return res.status(500).json({ error: 'Failed to load zoning map.' });
+    console.error("zoning GET error", e);
+    return res.status(500).json({ error: "Failed to load zoning map." });
   }
 }
