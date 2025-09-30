@@ -93,3 +93,32 @@
 @media (max-width: 920px) and (orientation: landscape) {
   .mapCard { margin-top: 8px; }
 }
+/* Make the map a big scrollable surface on small screens in BOTH orientations */
+@media (max-width: 920px) and (orientation: portrait) {
+  .canvasWrap { overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  .canvas { width: 1500px; max-width: none; aspect-ratio: auto; height: 980px; }
+  .zoneHeader { font-size: 11px; padding: 1px 2px; }
+  .zoneBody   { font-size: 11px; gap: 4px; padding: 3px; }
+  .aisleInput, .personSelect { height: 24px; font-size: 11px; padding: 2px 4px; }
+  .suggestText { display: none; }
+}
+
+/* Landscape phones: also use a large, scrollable canvas (no fit-to-width) */
+@media (max-width: 920px) and (orientation: landscape) {
+  .canvasWrap { overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  .canvas {
+    width: 1800px;          /* give the cards breathing room */
+    max-width: none;
+    aspect-ratio: auto;
+    height: 1200px;
+  }
+  .zoneHeader { font-size: 11px; padding: 1px 2px; }
+  .zoneBody   { font-size: 11px; gap: 4px; padding: 3px; }
+  .aisleInput, .personSelect { height: 24px; font-size: 11px; padding: 2px 4px; }
+  .suggestText { display: none; }
+}
+
+/* Ultra-small devices (old iPhones, etc.) */
+@media (max-width: 740px) and (orientation: landscape) {
+  .canvas { width: 2000px; height: 1300px; }  /* a bit larger if needed */
+}
