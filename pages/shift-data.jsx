@@ -1,5 +1,5 @@
 // pages/shift-data.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/router";
 import { toast } from "react-toastify";
@@ -37,6 +37,38 @@ const defaultWorkload = Object.fromEntries(
 
 const fmt = (n, d = 2) =>
   typeof n === "number" && !Number.isNaN(n) ? n.toFixed(d) : "";
+
+const getDateParts = (isoDate) => {
+  if (!isoDate) {
+    return {
+      dayName: "",
+      longDate: "",
+      shortDate: "",
+    };
+  }
+
+  const safeDate = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(safeDate.getTime())) {
+    return {
+      dayName: "",
+      longDate: isoDate,
+      shortDate: isoDate,
+    };
+  }
+
+  return {
+    dayName: safeDate.toLocaleDateString(undefined, { weekday: "long" }),
+    longDate: safeDate.toLocaleDateString(undefined, {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }),
+    shortDate: safeDate.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+    }),
+  };
+};
 
 /* ----------------------- Helpers ----------------------- */
 const makeDefaultDoc = (date) => ({
@@ -270,49 +302,154 @@ export default function ShiftDataPage() {
   };
 
   /* ----------------------- Render ----------------------- */
+  const dateParts = useMemo(() => getDateParts(date), [date]);
+  const coveragePct = useMemo(() => {
+    const assoc = Number(totalAssociateHours) || 0;
+    const workload = Number(totalWorkLoadHours) || 0;
+    if (!workload) return 0;
+    return Math.max(0, Math.min(150, (assoc / workload) * 100));
+  }, [totalAssociateHours, totalWorkLoadHours]);
+
+  const totalCases = useMemo(
+    () => Object.values(workloadData).reduce((s, i) => s + (i.cases || 0), 0),
+    [workloadData]
+  );
+  const totalBreakCases = useMemo(
+    () => Object.values(workloadData).reduce((s, i) => s + (i.breakCases || 0), 0),
+    [workloadData]
+  );
+  const totalWorkloadHours = useMemo(
+    () => Object.values(workloadData).reduce((s, i) => s + (i.hours || 0), 0),
+    [workloadData]
+  );
+
+  const totalFreight = useMemo(
+    () =>
+      (freight.fdd || 0) +
+      (freight.hdvc1 || 0) +
+      (freight.hdvc2 || 0) +
+      (freight.rdc1 || 0) +
+      (freight.rdc2 || 0),
+    [freight]
+  );
+
   return (
-    <div className={styles.shiftDataContainer}>
+    <div className={styles.pageRoot}>
       <Tabs
         onSaveShiftData={handleSaveShiftData}
         onResetShiftData={handleResetShiftData}
       />
 
-      {/* Date toolbar */}
-      <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
-        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, +1))}>▶</button>
-        {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
-      </div>
+      <div className={styles.pageContent}>
+        <h1 className={styles.pageHeading}>Shift Data</h1>
 
-      <h2 className={styles.pageHeading}>Shift Data</h2>
+        <section className={styles.visualBanner}>
+          <div className={styles.bannerTopRow}>
+            <div className={styles.bannerTitleBlock}>
+              <h2 className={styles.bannerTitle}>
+                {dateParts.dayName && `${dateParts.dayName}, `}
+                {dateParts.longDate || date}
+              </h2>
+            </div>
 
-      {/* CPH / BCPH — same layout, now collapsible (closed by default) */}
-      <div className={styles.topHeaderSection}>
-        <div className={styles.cphSection}>
-          {/* Left column: CPH */}
-          <div className={styles.cphColumn}>
-            <details className={styles.collapseBare}>
-              <summary className={styles.collapseSummaryH3}>
-                <h3 className={styles.sectionTitle}>
-                  CPH (Cases Per Hour)
-                  <span className={styles.chevron} aria-hidden="true">▾</span>
-                </h3>
+            <label className={styles.srOnly} htmlFor="shift-date-picker">
+              Select date
+            </label>
+            <div className={styles.dateNav}>
+              <button
+                type="button"
+                onClick={() => setDate(addDays(date, -1))}
+                aria-label="Previous day"
+              >
+                ◀
+              </button>
+              <input
+                id="shift-date-picker"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setDate(addDays(date, 1))}
+                aria-label="Next day"
+              >
+                ▶
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.bannerLowerGrid}>
+            <div className={styles.coverageCard}>
+              <div className={styles.coverageHeader}>
+                <p className={styles.coverageLabel}>Coverage to workload</p>
+                <span className={styles.coverageValue}>{Math.round(coveragePct)}%</span>
+              </div>
+              <p className={styles.coverageDetail}>
+                {fmt(totalAssociateHours)}h scheduled • {fmt(totalWorkLoadHours)}h needed
+              </p>
+              <div className={styles.coverageBar}>
+                <div
+                  className={styles.coverageFill}
+                  style={{ width: `${Math.min(100, coveragePct)}%` }}
+                />
+              </div>
+              {loading && <span className={styles.loadingPill}>Loading…</span>}
+            </div>
+
+            <div className={styles.hoursGrid}>
+              <div className={styles.hourTile}>
+                <p className={styles.hourTileLabel}>Associate hours</p>
+                <p className={styles.hourTileValue}>{fmt(totalAssociateHours)}</p>
+              </div>
+              <div className={styles.hourTile}>
+                <p className={styles.hourTileLabel}>Workload hours</p>
+                <p className={styles.hourTileValue}>{fmt(totalWorkLoadHours)}</p>
+              </div>
+              <div className={styles.hourTile}>
+                <p className={styles.hourTileLabel}>Gap</p>
+                <p className={styles.hourTileValue}>{fmt(associateHoursToWorkLoad)}</p>
+              </div>
+            </div>
+
+            <div className={styles.freightSummaryCard}>
+              <div className={styles.freightSummaryHeader}>
+                <p className={styles.freightSummaryLabel}>Freight overview</p>
+                <span className={styles.freightSummaryTotal}>{totalFreight.toFixed(0)} total</span>
+              </div>
+              <div className={styles.freightSummaryGrid}>
+                {["fdd", "hdvc1", "hdvc2", "rdc1", "rdc2"].map((key) => (
+                  <div key={key} className={styles.freightSummaryItem}>
+                    <span className={styles.freightSummaryKey}>{key.toUpperCase()}</span>
+                    <span className={styles.freightSummaryValue}>{fmt(freight[key], 0)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.collapseSection}>
+          <div className={styles.collapseCard}>
+            <details className={styles.collapseDetails}>
+              <summary className={styles.collapseSummary}>
+                <div className={styles.collapseSummaryText}>
+                  <span className={styles.collapseEyebrow}>CPH</span>
+                  <h3 className={styles.collapseTitle}>Cases Per Hour</h3>
+                </div>
+                <span className={styles.collapseIcon} aria-hidden="true">▾</span>
               </summary>
-
-              <div className={styles.collapseBodyTight}>
-                <div className={styles.gridCols2Gap2}>
-                  {ALL_DEPS.map((dep, idx) => (
+              <div className={styles.collapseBody}>
+                <div className={styles.rateGrid}>
+                  {ALL_DEPS.map((dep, index) => (
                     <div
                       key={`cph-${dep}`}
-                      className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
-                        idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
-                      }`}
+                      className={`${styles.rateRow} ${index % 2 === 0 ? styles.rateRowEven : styles.rateRowOdd}`}
                     >
-                      <label className={styles.labelSmall}>{dep}</label>
+                      <label htmlFor={`cph-${dep}`}>{dep}</label>
                       <input
+                        id={`cph-${dep}`}
                         type="number"
-                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                         value={cph[dep] ?? ""}
                         onChange={(e) => handleCphChange(dep, e.target.value)}
                       />
@@ -323,29 +460,26 @@ export default function ShiftDataPage() {
             </details>
           </div>
 
-          {/* Right column: BCPH */}
-          <div className={styles.cphColumn}>
-            <details className={styles.collapseBare}>
-              <summary className={styles.collapseSummaryH3}>
-                <h3 className={styles.sectionTitle}>
-                  BCPH (Breakpack Cases Per Hour)
-                  <span className={styles.chevron} aria-hidden="true">▾</span>
-                </h3>
+          <div className={styles.collapseCard}>
+            <details className={styles.collapseDetails}>
+              <summary className={styles.collapseSummary}>
+                <div className={styles.collapseSummaryText}>
+                  <span className={styles.collapseEyebrow}>BCPH</span>
+                  <h3 className={styles.collapseTitle}>Breakpack Cases Per Hour</h3>
+                </div>
+                <span className={styles.collapseIcon} aria-hidden="true">▾</span>
               </summary>
-
-              <div className={styles.collapseBodyTight}>
-                <div className={styles.gridCols2Gap2}>
-                  {ALL_DEPS.map((dep, idx) => (
+              <div className={styles.collapseBody}>
+                <div className={styles.rateGrid}>
+                  {ALL_DEPS.map((dep, index) => (
                     <div
                       key={`bcph-${dep}`}
-                      className={`${styles.flexItemsCenterJustifyBetween} ${styles.cphEntryContainer} ${styles.labelSmall} ${
-                        idx % 2 === 0 ? styles.cphRowEven : styles.cphRowOdd
-                      }`}
+                      className={`${styles.rateRow} ${index % 2 === 0 ? styles.rateRowEven : styles.rateRowOdd}`}
                     >
-                      <label className={styles.labelSmall}>{dep}</label>
+                      <label htmlFor={`bcph-${dep}`}>{dep}</label>
                       <input
+                        id={`bcph-${dep}`}
                         type="number"
-                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
                         value={bcph[dep] ?? ""}
                         onChange={(e) => handleBcphChange(dep, e.target.value)}
                       />
@@ -355,167 +489,133 @@ export default function ShiftDataPage() {
               </div>
             </details>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Totals row */}
-      <div className={styles.gridCols3Gap4}>
-        <div className={`${styles.displayBlue} ${styles.tableCell}`}>
-          <label className={styles.labelSmall}>Total Associate Hours</label>
-          <div className={`${styles.textRight} font-bold`}>{fmt(totalAssociateHours)}</div>
-        </div>
-        <div className={`${styles.displayBlue} ${styles.tableCell}`}>
-          <label className={styles.labelSmall}>Total Workload Hours</label>
-          <div className={`${styles.textRight} font-bold`}>{fmt(totalWorkLoadHours)}</div>
-        </div>
-        <div className={`${styles.displayBlue} ${styles.tableCell}`}>
-          <label className={styles.labelSmall}>Associate Hours to Workload</label>
-          <div className={`${styles.textRight} font-bold`}>{fmt(associateHoursToWorkLoad)}</div>
-        </div>
-      </div>
+        <section className={styles.breakdownSection}>
+          <div className={styles.workloadCard}>
+            <header className={styles.workloadHeader}>
+              <h3>Workload Breakdown</h3>
+            </header>
 
-      {/* Lower 3-column grid: Workload | Freight | Category */}
-      <div className={styles.gridCols3Gap4}>
-        {/* Left: Workload Breakdown */}
-        <div>
-          <h3 className={styles.sectionTitle}>Workload Breakdown</h3>
-          <div className={styles.overflowXAuto}>
-            <table className={`${styles.tableContainer} ${styles.tableFixed}`}>
-              <thead>
-                <tr>
-                  <th className={`${styles.tableHeaderCell} ${styles.textLeft}`}>Department</th>
-                  <th className={`${styles.tableHeaderCell} ${styles.textCenter}`}>Cases</th>
-                  <th className={`${styles.tableHeaderCell} ${styles.textCenter}`}>Break Cases</th>
-                  <th className={`${styles.tableHeaderCell} ${styles.textCenter}`}>Hours</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ALL_DEPS.map((dep) => (
-                  <tr key={dep} className={styles.tableRowHover}>
-                    <td className={`${styles.tableCell} ${styles.textLeft}`}>{dep}</td>
-                    <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                      <input
-                        type="number"
-                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                        value={workloadData[dep]?.cases ?? ""}
-                        onChange={(e) => handleWorkloadChange(dep, "cases", e.target.value)}
-                      />
-                    </td>
-                    <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                      <input
-                        type="number"
-                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                        value={workloadData[dep]?.breakCases ?? ""}
-                        onChange={(e) => handleWorkloadChange(dep, "breakCases", e.target.value)}
-                      />
-                    </td>
-                    <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                      {fmt(workloadData[dep]?.hours)}
+            <div className={styles.workloadTableWrap}>
+              <table className={styles.workloadTable}>
+                <thead>
+                  <tr>
+                    <th>Department</th>
+                    <th>Cases</th>
+                    <th>Break Cases</th>
+                    <th>Hours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ALL_DEPS.map((dep, index) => (
+                    <tr key={dep} className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}>
+                      <td>{dep}</td>
+                      <td>
+                        <input
+                          type="number"
+                          value={workloadData[dep]?.cases ?? ""}
+                          onChange={(e) => handleWorkloadChange(dep, "cases", e.target.value)}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          value={workloadData[dep]?.breakCases ?? ""}
+                          onChange={(e) => handleWorkloadChange(dep, "breakCases", e.target.value)}
+                        />
+                      </td>
+                      <td>
+                        <span className={styles.hoursPill}>{fmt(workloadData[dep]?.hours)}</span>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={`${styles.tableFooterRow} ${styles.rowOdd}`}>
+                    <td>Total</td>
+                    <td>{fmt(totalCases)}</td>
+                    <td>{fmt(totalBreakCases)}</td>
+                    <td>
+                      <span className={styles.hoursPill}>{fmt(totalWorkloadHours)}</span>
                     </td>
                   </tr>
-                ))}
-                <tr className={`${styles.tableRowHover} font-bold bg-gray-100`}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>Total</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    {fmt(Object.values(workloadData).reduce((s, i) => s + (i.cases || 0), 0))}
-                  </td>
-                  <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                    {fmt(Object.values(workloadData).reduce((s, i) => s + (i.breakCases || 0), 0))}
-                  </td>
-                  <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {fmt(Object.values(workloadData).reduce((s, i) => s + (i.hours || 0), 0))}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        {/* Middle: Freight Card */}
-        <div>
-          <h3 className={styles.sectionTitle}>Freight Card</h3>
-          <div className={styles.overflowXAuto}>
-            <table className={`${styles.tableContainer} ${styles.tableFixed}`}>
-              <thead>
-                <tr>
-                  <th className={`${styles.tableHeaderCell} ${styles.textLeft}`}>Freight Card</th>
-                  <th className={`${styles.tableHeaderCell} ${styles.textCenter}`}>Value</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ["FDD", "fdd"],
-                  ["HDVC1", "hdvc1"],
-                  ["HDVC2", "hdvc2"],
-                  ["RDC1", "rdc1"],
-                  ["RDC2", "rdc2"],
-                ].map(([label, key]) => (
-                  <tr className={styles.tableRowHover} key={key}>
-                    <td className={`${styles.tableCell} ${styles.textLeft}`}>{label}</td>
-                    <td className={`${styles.tableCell} ${styles.textCenter}`}>
-                      <input
-                        type="number"
-                        className={`${styles.inputYellow} ${styles.inputField} ${styles.textRight}`}
-                        value={freight[key]}
-                        onChange={(e) =>
-                          setFreight((f) => ({ ...f, [key]: Number(e.target.value) || 0 }))
-                        }
-                      />
+          <div className={styles.summaryColumn}>
+            <div className={styles.freightCard}>
+              <h3>Freight Card</h3>
+              <table className={styles.summaryTable}>
+                <tbody>
+                  {[
+                    ["FDD", "fdd"],
+                    ["HDVC1", "hdvc1"],
+                    ["HDVC2", "hdvc2"],
+                    ["RDC1", "rdc1"],
+                    ["RDC2", "rdc2"],
+                  ].map(([label, key], index) => (
+                    <tr key={key} className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}>
+                      <td>{label}</td>
+                      <td>
+                        <input
+                          type="number"
+                          value={freight[key]}
+                          onChange={(e) =>
+                            setFreight((f) => ({
+                              ...f,
+                              [key]: Number(e.target.value) || 0,
+                            }))
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={`${styles.tableFooterRow} ${styles.rowOdd}`}>
+                    <td>Total</td>
+                    <td>
+                      <span className={styles.hoursPill}>{totalFreight.toFixed(0)}</span>
                     </td>
                   </tr>
-                ))}
-                <tr className={`${styles.tableRowHover} font-bold`}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>Total</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {(
-                      (freight.fdd || 0) +
-                      (freight.hdvc1 || 0) +
-                      (freight.hdvc2 || 0) +
-                      (freight.rdc1 || 0) +
-                      (freight.rdc2 || 0)
-                    ).toFixed(0)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+                </tbody>
+              </table>
+            </div>
 
-        {/* Right: Category Breakdown */}
-        <div>
-          <h3 className={styles.sectionTitle}>Category Breakdown</h3>
-          <div className={styles.overflowXAuto}>
-            <table className={`${styles.tableContainer} ${styles.tableFixed}`}>
-              <thead>
-                <tr>
-                  <th className={`${styles.tableHeaderCell} ${styles.textLeft}`}>Category Breakdown</th>
-                  <th className={`${styles.tableHeaderCell} ${styles.textCenter}`}>Hours</th>
-                  <th className={`${styles.tableHeaderCell} ${styles.textCenter}`}>Suggested Staffing</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>Food and Consumables</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {fmt(categoryBreakdown.FoodAndConsumables.hours)}
-                  </td>
-                  <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {fmt(categoryBreakdown.FoodAndConsumables.suggestedStaffing)}
-                  </td>
-                </tr>
-                <tr className={styles.tableRowHover}>
-                  <td className={`${styles.tableCell} ${styles.textLeft}`}>General Merchandise</td>
-                  <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {fmt(categoryBreakdown.GeneralMerchandise.hours)}
-                  </td>
-                  <td className={`${styles.tableCell} ${styles.textCenter} ${styles.displayBlue}`}>
-                    {fmt(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div className={styles.categoryCard}>
+              <h3>Category Breakdown</h3>
+              <table className={`${styles.summaryTable} ${styles.categoryGrid}`}>
+                <tbody>
+                  <tr className={styles.rowEven}>
+                    <td>Food &amp; Consumables</td>
+                    <td>
+                      <span className={styles.hoursPill}>
+                        {fmt(categoryBreakdown.FoodAndConsumables.hours)}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={styles.hoursPill}>
+                        {fmt(categoryBreakdown.FoodAndConsumables.suggestedStaffing)}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr className={styles.rowOdd}>
+                    <td>General Merchandise</td>
+                    <td>
+                      <span className={styles.hoursPill}>
+                        {fmt(categoryBreakdown.GeneralMerchandise.hours)}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={styles.hoursPill}>
+                        {fmt(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
