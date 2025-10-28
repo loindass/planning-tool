@@ -144,26 +144,44 @@ export default function RosterPage() {
 
   /* Save THIS day’s roster via /api/roster-save (normalized keys) */
   const handleSaveRoster = async () => {
+    const sortedRoster = sortRosterByName(active);
+    const rosterToSave = {
+      id: `roster_${date}`,
+      date,
+      siteId: "NH-01",
+      rows: sortedRoster,
+      roster: sortedRoster,
+      finalTotalHoursSummary,
+      version: 1,
+    };
+
     try {
-      const rosterToSave = sortRosterByName(active);
-      const payload = {
-        id: `roster_${date}`,
-        date,
-        siteId: "NH-01",
-        rows: rosterToSave,
-        finalTotalHoursSummary,
-        version: 1,
-      };
-      const r = await axios.post("/api/roster-save", payload);
-      if (r.status === 200) {
-        toast.success(`Roster saved for ${date}`);
-        setRoster(rosterToSave);
+      console.log("Saving roster payload:", rosterToSave);
+
+      const res = await axios.post("/api/roster-save", rosterToSave, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        timeout: 10000, // prevents hanging requests
+      });
+
+      if (res.status === 200 || res.status === 201) {
+        console.log("✅ Roster saved successfully:", res.data);
+        toast.success("✅ Roster saved successfully!");
+        setRoster(sortedRoster);
       } else {
-        toast.error("Failed to save roster.");
+        console.warn("Unexpected response:", res);
+        toast.error("⚠️ Unexpected response from server.");
       }
-    } catch (e) {
-      console.error(e);
-      toast.error(`Save failed: ${e?.response?.data?.error || e.message}`);
+    } catch (err) {
+      console.error("❌ Save failed:", err.response?.data || err.message);
+      toast.error(
+        `Save failed: ${
+          err.response?.data?.error ||
+          err.response?.statusText ||
+          "Server error (check API /api/roster)."
+        }`
+      );
     }
   };
 
@@ -182,9 +200,10 @@ export default function RosterPage() {
 
       <h2 className={styles.pageHeading}>Daily Roster</h2>
 
-      <div className={styles.mainLayoutGrid}>
-        <div className={styles.rosterTableWrapper}>
-          <table className={styles.rosterTable}>
+      <div className={styles.rosterSummaryContainer}>
+        <div className={styles.rosterTableSection}>
+          <div className={styles.rosterTableWrapper}>
+            <table className={styles.rosterTable}>
             <thead>
               <tr>
                 <th rowSpan="2" className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associates</th>
@@ -318,32 +337,35 @@ export default function RosterPage() {
             </tbody>
           </table>
 
-          <div className={styles.buttonRow}>
-            <button onClick={addAssociate} className={styles.addAssociateButton}>
-              + Add Associate
-            </button>
+            <div className={styles.buttonRow}>
+              <button onClick={addAssociate} className={styles.addAssociateButton}>
+                + Add Associate
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className={styles.summaryBox}>
-          <h3 className={styles.sectionTitle}>Summary</h3>
-          <div className={styles.summaryItem}>
-            <span>Hours Worked by Associate:</span>
-            <span className={styles.summaryValueHoursWorkedByAssociate}>
-              {hoursWorkedByAssociatesSummary.toFixed(2)}
-            </span>
-          </div>
-          <div className={styles.summaryItem}>
-            <span>Associate Extra Hours:</span>
-            <span className={styles.summaryValueExtraHours}>
-              {associateExtraHoursSummary.toFixed(2)}
-            </span>
-          </div>
-          <div className={styles.summaryItem}>
-            <span>Final Total Hours:</span>
-            <span className={styles.summaryValueFinalTotalHours}>
-              {finalTotalHoursSummary.toFixed(2)}
-            </span>
+        <div className={styles.summarySection}>
+          <div className={styles.summaryBox}>
+            <h3 className={styles.sectionTitle}>Summary</h3>
+            <div className={styles.summaryItem}>
+              <span>Hours Worked by Associate:</span>
+              <span className={styles.summaryValueHoursWorkedByAssociate}>
+                {hoursWorkedByAssociatesSummary.toFixed(2)}
+              </span>
+            </div>
+            <div className={styles.summaryItem}>
+              <span>Associate Extra Hours:</span>
+              <span className={styles.summaryValueExtraHours}>
+                {associateExtraHoursSummary.toFixed(2)}
+              </span>
+            </div>
+            <div className={styles.summaryItem}>
+              <span>Final Total Hours:</span>
+              <span className={styles.summaryValueFinalTotalHours}>
+                {finalTotalHoursSummary.toFixed(2)}
+              </span>
+            </div>
           </div>
         </div>
       </div>
