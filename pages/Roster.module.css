@@ -22,12 +22,33 @@
   margin-bottom: 20px;
 }
 
+.rosterSummaryContainer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 20px;
+}
+
+.rosterTableSection {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.summarySection {
+  min-width: 320px;
+  flex-shrink: 0;
+  margin-left: 1in;
+}
+
 /* --- Table Styling --- */
 .rosterTableWrapper {
   overflow-x: auto;
 }
 
 .rosterTable {
+  width: 100%;
   min-width: 1200px;
   border-collapse: collapse;
   border: 1px solid #ccc;
@@ -236,12 +257,17 @@
     grid-template-columns: 1fr;
   }
 
-  .rosterTable {
-    font-size: 0.8rem;
+  .rosterSummaryContainer {
+    flex-direction: column;
+    gap: 16px;
   }
 
-  .summaryBox {
-    margin-top: 16px;
+  .summarySection {
+    margin-left: 0;
+  }
+
+  .rosterTable {
+    font-size: 0.8rem;
   }
 
   .saveButtonTop {
