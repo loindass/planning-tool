@@ -25,8 +25,8 @@
 .rosterSummaryContainer {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 32px;
+  justify-content: flex-start; /* ensures the table and summary sit side by side */
+  gap: 12px; /* reduce spacing between them */
   margin-bottom: 20px;
 }
 
@@ -39,7 +39,7 @@
 .summarySection {
   min-width: 320px;
   flex-shrink: 0;
-  margin-left: 1in;
+  margin-left: 20px;
 }
 
 /* --- Table Styling --- */

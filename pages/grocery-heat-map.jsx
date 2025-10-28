@@ -12,8 +12,8 @@ const AISLE_LAYOUT = [
   { aisles: ['A10', 'A11'] }, { aisles: ['A12', 'A13'] }, { aisles: ['A14', 'A15'] },
   { aisles: ['A16', 'A17'] }, { aisles: ['A18', 'A19'] }, { aisles: ['A20', 'A21'] },
   { aisles: ['A22', 'A23'] }, { aisles: ['A24', 'A25'] },
-  { aisles: ['A26', 'A27', 'A28', 'A29', 'A30'] },          // Liquids block
-  { aisles: ['GR', 'H19', 'Unknown'] },                     // treat as Foods
+  { aisles: ['A26', 'A27', 'A28', 'A29', 'A30'] }, // Liquids block
+  { aisles: ['GR', 'H19', 'Unknown'] } // Foods group
 ];
 
 const getDepartmentForAisle = (aisle) =>
@@ -27,57 +27,48 @@ export default function GroceryHeatMapPage() {
 
   const [date, setDate] = useState(qDate || isoToday());
   const [loading, setLoading] = useState(false);
-
-  const [aisleData, setAisleData] = useState([]);                 // [{ aisle, caseTotal }]
-  const [groupAssignments, setGroupAssignments] = useState({});   // { groupKey: name }
-  const [cphData, setCphData] = useState({});                     // from shift-data.cph
-
+  const [aisleData, setAisleData] = useState([]);
+  const [groupAssignments, setGroupAssignments] = useState({});
+  const [cphData, setCphData] = useState({});
   const [foodsTeam, setFoodsTeam] = useState([]);
   const [liquidsTeam, setLiquidsTeam] = useState([]);
 
-  /* keep ?date= shareable */
   useEffect(() => {
     if (!router.isReady) return;
     router.replace({ pathname: router.pathname, query: { date } }, undefined, { shallow: true });
   }, [date, router]);
 
-  /* load heat-map + assignments + cph (+ silent roster fallback) */
   useEffect(() => {
     (async () => {
       try {
         setLoading(true);
 
-        // 1) Heat map
         const hm = await axios.get('/api/heat-map', { params: { date } });
         const heatDoc = Array.isArray(hm.data) ? hm.data[0] : hm.data;
 
-        // 2) Daily Assignments (any of the shapes you use)
         const asg = await axios.get('/api/shift-assignments', { params: { date } });
         const assignDoc = Array.isArray(asg.data) ? asg.data[0] : asg.data;
 
-        // 3) Shift-data for CPH
         const sd = await axios.get('/api/shift-data', { params: { date } });
         const shiftDoc = sd.data ?? null;
         setCphData(shiftDoc?.cph || {});
 
-        // 4) Roster fallback (names only) — silent
         let rosterNames = [];
         try {
           const rosterRes = await axios.get('/api/roster', { params: { date } });
           const rosterDoc = Array.isArray(rosterRes.data) ? rosterRes.data[0] : rosterRes.data;
-          const rows = Array.isArray(rosterDoc?.rows) ? rosterDoc.rows
-                     : Array.isArray(rosterDoc?.roster) ? rosterDoc.roster
-                     : [];
+          const rows = Array.isArray(rosterDoc?.rows)
+            ? rosterDoc.rows
+            : Array.isArray(rosterDoc?.roster)
+            ? rosterDoc.roster
+            : [];
           rosterNames = uniq(
-            rows
-              .map(r => (r?.name || '').trim())
-              .filter(Boolean)
+            rows.map(r => (r?.name || '').trim()).filter(Boolean)
           ).sort((a, b) => a.localeCompare(b));
         } catch {
-          // ok if roster not found
+          // ignore missing roster
         }
 
-        // ---------- Normalize Daily Assignments ----------
         const normRows = (() => {
           if (Array.isArray(assignDoc?.assignments)) {
             return assignDoc.assignments
@@ -116,11 +107,11 @@ export default function GroceryHeatMapPage() {
           normRows.filter(r => inAny(r, 'liquids')).map(r => r.name)
         ).sort((a, b) => a.localeCompare(b));
 
-        // Fallbacks: if none explicitly assigned to area, fall back to all assignment names, then roster
-        setFoodsTeam(foodsAssigned.length ? foodsAssigned : (allAssignmentNames.length ? allAssignmentNames : rosterNames));
-        setLiquidsTeam(liquidsAssigned.length ? liquidsAssigned : (allAssignmentNames.length ? allAssignmentNames : rosterNames));
+        const groceryTeam = uniq([...foodsAssigned, ...liquidsAssigned]).sort((a, b) => a.localeCompare(b));
 
-        // apply saved heat map or defaults
+        setFoodsTeam(groceryTeam.length ? groceryTeam : (allAssignmentNames.length ? allAssignmentNames : rosterNames));
+        setLiquidsTeam(groceryTeam.length ? groceryTeam : (allAssignmentNames.length ? allAssignmentNames : rosterNames));
+
         setGroupAssignments(heatDoc?.groupAssignments || {});
         const allAisles = AISLE_LAYOUT.flatMap(g => g.aisles);
         const init = allAisles.map(a => {
@@ -131,21 +122,22 @@ export default function GroceryHeatMapPage() {
       } catch (e) {
         console.error(e);
         toast.error('Failed to load Heat Map for that day.');
-        setAisleData([]); setGroupAssignments({});
-        setFoodsTeam([]); setLiquidsTeam([]);
+        setAisleData([]);
+        setGroupAssignments({});
+        setFoodsTeam([]);
+        setLiquidsTeam([]);
       } finally {
         setLoading(false);
       }
     })();
   }, [date]);
 
-  /* helper: pick which team list the group should use */
   const getTeamForGroup = (group) => {
     const dept = getDepartmentForAisle(group.aisles[0]);
-    return dept === 'Liquids' ? liquidsTeam : foodsTeam;
+    if (dept === 'Liquids') return liquidsTeam;
+    return uniq([...foodsTeam, ...liquidsTeam]).sort((a, b) => a.localeCompare(b));
   };
 
-  /* handlers */
   const handleCaseChange = (aisle, value) => {
     setAisleData(cur =>
       cur.map(it => (it.aisle === aisle ? { ...it, caseTotal: parseFloat(value) || 0 } : it))
@@ -174,7 +166,6 @@ export default function GroceryHeatMapPage() {
     }
   };
 
-  /* totals */
   const getGroupTotals = (aisleGroup) => {
     const out = { combinedTotal: 0, totalHours: 0 };
     aisleGroup.forEach(aisleName => {
@@ -196,7 +187,6 @@ export default function GroceryHeatMapPage() {
     <div className={styles.container}>
       <Tabs onSaveHeatMap={handleSaveHeatMap} />
 
-      {/* Date toolbar */}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '12px 0' }}>
         <button onClick={() => setDate(addDays(date, -1))}>◀</button>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -223,8 +213,6 @@ export default function GroceryHeatMapPage() {
               const groupKey = group.aisles[0];
               const team = getTeamForGroup(group);
               const saved = groupAssignments[groupKey] || '';
-
-              // If a saved value exists but isn't in today's filtered team, keep it visible
               const options = saved && !team.includes(saved) ? [saved, ...team] : team;
 
               return group.aisles.map((aisle, idx) => (
