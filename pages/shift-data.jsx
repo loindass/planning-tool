@@ -27,10 +27,14 @@ const GM_DEPS = [
   "Stationary","Crafts","Celebration","Home Decor","Bath & Shower",
   "Bedding","Closet Organization","Auto","Hardware","Motor Oil","Paint",
   "Sporting","Kitchen & Dining","Furniture & Luggage","Toys","L&G",
-  "Seasonal","Apparel",
+  "Seasonal",
 ];
 
-const defaultRateMap = Object.fromEntries(ALL_DEPS.map((d) => [d, 70]));
+const APPAREL_DEPS = ["Apparel"];
+
+const defaultRateMap = Object.fromEntries(
+  ALL_DEPS.map((d) => [d, d === "Apparel" ? 80 : 70])
+);
 const defaultWorkload = Object.fromEntries(
   ALL_DEPS.map((d) => [d, { cases: 0, breakCases: 0, hours: 0 }])
 );
@@ -124,6 +128,7 @@ export default function ShiftDataPage() {
   const [categoryBreakdown, setCategoryBreakdown] = useState({
     FoodAndConsumables: { hours: 0, suggestedStaffing: 0 },
     GeneralMerchandise: { hours: 0, suggestedStaffing: 0 },
+    Apparel: { hours: 0, suggestedStaffing: 0 },
   });
 
   /* ----------------------- Keep ?date= in the URL ----------------------- */
@@ -152,9 +157,22 @@ export default function ShiftDataPage() {
         const d = raw && raw.date ? raw : makeDefaultDoc(date);
 
         if (!cancelled) {
-          setCph(d.cph || { ...defaultRateMap });
-          setBcph(d.bcph || { ...defaultRateMap });
-          setWorkloadData(d.workloadData || JSON.parse(JSON.stringify(defaultWorkload)));
+          const mergedCph = { ...defaultRateMap, ...(d.cph || {}) };
+          const mergedBcph = { ...defaultRateMap, ...(d.bcph || {}) };
+
+          const baseWorkload = JSON.parse(JSON.stringify(defaultWorkload));
+          const savedWorkload = d.workloadData || {};
+          const mergedWorkload = { ...baseWorkload };
+          Object.keys(savedWorkload).forEach((dep) => {
+            mergedWorkload[dep] = {
+              ...(baseWorkload[dep] || { cases: 0, breakCases: 0, hours: 0 }),
+              ...savedWorkload[dep],
+            };
+          });
+
+          setCph(mergedCph);
+          setBcph(mergedBcph);
+          setWorkloadData(mergedWorkload);
           setFreight(d.freight || { fdd: 0, hdvc1: 0, hdvc2: 0, rdc1: 0, rdc2: 0 });
         }
 
@@ -219,10 +237,15 @@ export default function ShiftDataPage() {
 
     const fncHours = FNC_DEPS.reduce((s, d) => s + (next[d]?.hours || 0), 0);
     const gmHours = GM_DEPS.reduce((s, d) => s + (next[d]?.hours || 0), 0);
+    const apparelHours = APPAREL_DEPS.reduce(
+      (s, d) => s + (next[d]?.hours || 0),
+      0
+    );
 
     setCategoryBreakdown({
       FoodAndConsumables: { hours: fncHours, suggestedStaffing: fncHours / 6 },
       GeneralMerchandise: { hours: gmHours, suggestedStaffing: gmHours / 6 },
+      Apparel: { hours: apparelHours, suggestedStaffing: apparelHours / 6 },
     });
   }, [workloadData, cph, bcph, totalAssociateHours]);
 
@@ -608,6 +631,19 @@ export default function ShiftDataPage() {
                     <td>
                       <span className={styles.hoursPill}>
                         {fmt(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr className={styles.rowEven}>
+                    <td>Apparel</td>
+                    <td>
+                      <span className={styles.hoursPill}>
+                        {fmt(categoryBreakdown.Apparel.hours)}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={styles.hoursPill}>
+                        {fmt(categoryBreakdown.Apparel.suggestedStaffing)}
                       </span>
                     </td>
                   </tr>
