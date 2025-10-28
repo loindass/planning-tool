@@ -39,8 +39,10 @@ const defaultWorkload = Object.fromEntries(
   ALL_DEPS.map((d) => [d, { cases: 0, breakCases: 0, hours: 0 }])
 );
 
-const fmt = (n, d = 2) =>
-  typeof n === "number" && !Number.isNaN(n) ? n.toFixed(d) : "";
+const fmt = (n, d = 2) => {
+  const num = Number(n);
+  return Number.isFinite(num) ? num.toFixed(d) : "";
+};
 
 const getDateParts = (isoDate) => {
   if (!isoDate) {
@@ -438,7 +440,9 @@ export default function ShiftDataPage() {
             <div className={styles.freightSummaryCard}>
               <div className={styles.freightSummaryHeader}>
                 <p className={styles.freightSummaryLabel}>Freight overview</p>
-                <span className={styles.freightSummaryTotal}>{totalFreight.toFixed(0)} total</span>
+                <span className={styles.freightSummaryTotal}>
+                  {`${totalFreight.toFixed(0)} total`}
+                </span>
               </div>
               <div className={styles.freightSummaryGrid}>
                 {["fdd", "hdvc1", "hdvc2", "rdc1", "rdc2"].map((key) => (
@@ -537,14 +541,22 @@ export default function ShiftDataPage() {
                       <td>
                         <input
                           type="number"
-                          value={workloadData[dep]?.cases ?? ""}
+                          value={
+                            workloadData[dep]?.cases === 0
+                              ? ""
+                              : (workloadData[dep]?.cases ?? "")
+                          }
                           onChange={(e) => handleWorkloadChange(dep, "cases", e.target.value)}
                         />
                       </td>
                       <td>
                         <input
                           type="number"
-                          value={workloadData[dep]?.breakCases ?? ""}
+                          value={
+                            workloadData[dep]?.breakCases === 0
+                              ? ""
+                              : (workloadData[dep]?.breakCases ?? "")
+                          }
                           onChange={(e) => handleWorkloadChange(dep, "breakCases", e.target.value)}
                         />
                       </td>
@@ -558,7 +570,9 @@ export default function ShiftDataPage() {
                     <td>{fmt(totalCases)}</td>
                     <td>{fmt(totalBreakCases)}</td>
                     <td>
-                      <span className={styles.hoursPill}>{fmt(totalWorkloadHours)}</span>
+                      <span className={styles.hoursPill}>
+                        {fmt(totalWorkloadHours)}
+                      </span>
                     </td>
                   </tr>
                 </tbody>
@@ -583,7 +597,7 @@ export default function ShiftDataPage() {
                       <td>
                         <input
                           type="number"
-                          value={freight[key]}
+                          value={freight[key] === 0 ? "" : freight[key]}
                           onChange={(e) =>
                             setFreight((f) => ({
                               ...f,
