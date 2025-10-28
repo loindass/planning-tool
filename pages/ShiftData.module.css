@@ -1,323 +1,603 @@
-/* pages/ShiftData.module.css */
+.pageRoot {
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+  background: #f3f4f6;
+}
 
-.shiftDataContainer {
-  padding: 16px;
-  background-color: white;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-  border-radius: 4px;
-  position: relative;
+.pageContent {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
 }
 
 .pageHeading {
-  font-size: 20px;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1c64f2;
+  margin: 0;
+}
+
+.visualBanner {
+  background: linear-gradient(135deg, #1c64f2 0%, #2563eb 40%, #4338ca 100%);
+  border-radius: 28px;
+  padding: 32px;
+  color: #f8fafc;
+  box-shadow: 0 25px 45px rgba(30, 64, 175, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.bannerTopRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.bannerTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bannerTitle {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.dateNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.dateNav button {
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
   font-weight: bold;
-  margin-bottom: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.dateNav button:focus-visible {
+  outline: 2px solid #facc15;
+  outline-offset: 2px;
+}
+
+.dateNav button:hover {
+  background: #2563eb;
+}
+
+.dateNav input[type="date"] {
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-weight: 600;
+  text-align: center;
+  color: #1e293b;
+  min-width: 180px;
+  flex: 0 1 220px;
+}
+
+.dateNav input[type="date"]:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.6);
+  outline-offset: 1px;
+}
+
+.bannerLowerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 24px;
+}
+
+.coverageCard {
+  background: rgba(15, 23, 42, 0.22);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+}
+
+.coverageHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.coverageLabel {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.8);
+  margin: 0;
+}
+
+.coverageValue {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #facc15;
+}
+
+.coverageDetail {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.coverageBar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  overflow: hidden;
+}
+
+.coverageFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #2563eb, #a855f7);
+  transition: width 0.3s ease;
+}
+
+.loadingPill {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.18);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hoursGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hourTile {
+  background: rgba(248, 250, 252, 0.95);
+  border-radius: 18px;
+  padding: 20px;
+  color: #0f172a;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hourTileLabel {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  font-weight: 600;
+}
+
+.hourTileValue {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.freightSummaryCard {
+  background: rgba(248, 250, 252, 0.95);
+  border-radius: 20px;
+  padding: 20px 22px;
+  color: #0f172a;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.freightSummaryHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.freightSummaryLabel {
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  font-weight: 600;
+}
+
+.freightSummaryTotal {
+  font-weight: 700;
   color: #1c64f2;
 }
 
-/* --- Color Classes --- */
-.cphEntryContainer {
-  border: 1px solid #d1d5db;
-  padding: 4px;
-  border-radius: 4px;
+.freightSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.cphRowEven { background-color: #ffffff; }
-.cphRowOdd  { background-color: #f9f9f9; }
-
-.inputYellow {
-  background-color: #fef3c7;
-  border: 1px solid #d1d5db;
-  padding: 3px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: right;
-  border-radius: 3px;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
-}
-
-.inputBlue {
-  background-color: #dbeafe;
-  border: 1px solid #d1d5db;
-  padding: 4px;
-  width: 100%;
-}
-
-.displayGreen {
-  background-color: #d1fae5;
-  border: 1px solid #d1d5db;
-  padding: 4px;
-  font-weight: bold;
-}
-
-.displayBlue {
-  background-color: #dbeafe;
-  border: 1px solid #d1d5db;
-  padding: 4px;
-  font-weight: bold;
-}
-
-.displayRed {
-  background-color: #fee2e2;
-  font-weight: bold;
-}
-
-/* --- Layout Classes --- */
-.sectionTitle {
-  display: inline-flex;        /* add this if not already inline-flex */
-  align-items: center;
-  gap: 6px;                    /* small space before the chevron */
-}
-
-.topHeaderSection {
+.freightSummaryItem {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-  padding: 0 16px;
-  flex-wrap: wrap;
-  gap: 16px;
+  padding: 10px 12px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  font-weight: 600;
+  color: #1e293b;
 }
 
-.cphSection {
-  display: flex;
-  gap: 16px;
-  flex-grow: 1;
-  flex-wrap: wrap;
+.freightSummaryKey {
+  text-transform: uppercase;
 }
 
-.cphColumn {
-  width: 48%;
-  min-width: 240px;
+.freightSummaryValue {
+  color: #1c64f2;
 }
 
-.gridCols2Gap2 {
+.collapseSection {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.flexItemsCenterJustifyBetween {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.textRight { text-align: right; }
-
-.w24 { width: 96px; }
-
-.labelSmall { font-size: 0.875rem; }
-
-.buttonRed {
-  padding: 8px 16px;
-  background-color: #ef4444;
-  color: white;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-  border: none;
-  cursor: pointer;
-}
-.buttonRed:hover { background-color: #dc2626; }
-
-.resetButtonBig {
-  padding: 1rem 2rem;
-  font-size: 1.25rem;
-  background-color: #ef4444;
-  color: white;
-  border-radius: 8px;
-  transition: background-color 0.2s;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap;
-  margin-left: 20px;
-  min-width: 180px;
-  align-self: flex-start;
-}
-.resetButtonBig:hover { background-color: #dc2626; }
-
-.buttonGreen {
-  padding: 8px 16px;
-  background-color: #22c55e;
-  color: white;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-  border: none;
-  cursor: pointer;
-}
-.buttonGreen:hover { background-color: #16a34a; }
-
-.selfEnd { align-self: flex-end; }
-
-.mainContentGrid {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  padding: 0 16px;
-  margin-bottom: 24px;
 }
 
-.gridCols3Gap4 {
+.collapseCard {
+  background: white;
+  border-radius: 24px;
+  padding: 12px 18px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.collapseDetails {
+  border-radius: 18px;
+}
+
+.collapseSummary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  padding: 12px 6px;
+}
+
+.collapseSummary::-webkit-details-marker {
+  display: none;
+}
+
+.collapseSummaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collapseEyebrow {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6366f1;
+  font-weight: 600;
+}
+
+.collapseTitle {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  color: #111827;
+}
+
+.collapseIcon {
+  font-size: 1rem;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+
+.collapseBody {
+  padding: 0 6px 18px;
+}
+
+.collapseDetails[open] .collapseIcon {
+  transform: rotate(180deg);
+}
+
+.rateGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-  padding: 0 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.overflowXAuto { overflow-x: auto; }
+.rateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+}
 
-.minWFull { min-width: 100%; }
+.rateRowEven {
+  background: #ffffff;
+}
 
-.tableContainer {
-  background-color: white;
-  border: 1px solid #d1d5db;
+.rateRowOdd {
+  background: #f9fafb;
+}
+
+.rateRow label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.rateRow input {
+  width: 90px;
+  text-align: right;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #facc15;
+  background: #fef3c7;
+  font-weight: 600;
+  color: #92400e;
+  box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.12);
+}
+
+.rateRow input:focus {
+  outline: 2px solid #f59e0b;
+}
+
+.breakdownSection {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.workloadCard {
+  background: white;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.workloadHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.workloadHeader h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #0f172a;
+}
+
+.workloadTableWrap {
   overflow-x: auto;
 }
 
-/* helper for even column widths on mobile if used in JSX */
-.tableFixed {
-  table-layout: fixed;
+.workloadTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+}
+
+.workloadTable th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.workloadTable td {
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  color: #0f172a;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.workloadTable input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #facc15;
+  background: #fef3c7;
+  padding: 8px 10px;
+  text-align: right;
+  font-weight: 600;
+  color: #92400e;
+  box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.12);
+}
+
+.workloadTable input:focus {
+  outline: 2px solid #f59e0b;
+}
+
+.rowEven {
+  background: #ffffff;
+}
+
+.rowOdd {
+  background: #f9fafb;
+}
+
+.rowEven:hover,
+.rowOdd:hover {
+  background: #eef2ff;
+}
+
+.hoursPill {
+  display: inline-flex;
+  justify-content: flex-end;
+  min-width: 80px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: #1c64f2;
+  font-weight: 700;
+}
+
+.tableFooterRow td {
+  font-weight: 700;
+}
+
+.summaryColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.freightCard,
+.categoryCard {
+  background: white;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.freightCard h3,
+.categoryCard h3 {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+
+.summaryTable {
   width: 100%;
   border-collapse: collapse;
 }
 
-.tableHeaderCell {
-  padding: 8px 16px;
-  border-bottom: 1px solid #d1d5db;
-  background-color: #bfdbfe;
+.summaryTable td {
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  color: #0f172a;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.textLeft { text-align: left; }
-.textCenter { text-align: center; }
-
-.tableRowHover { transition: background-color 0.1s ease; }
-.tableRowHover:hover { background-color: #f9fafb; }
-
-.tableCell {
-  padding: 8px 16px;
-  border-bottom: 1px solid #d1d5db;
-}
-
-.flexEnd {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 16px;
-}
-
-.saveButtonTop {
-  padding: 8px 15px;
-  background-color: #28a745;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  font-size: 0.9em;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  position: absolute;
-  top: 26px;
-  right: 25px;
-  z-index: 10;
-}
-.saveButtonTop:hover { background-color: #218838; }
-
-/* ===== Collapsible controls (keep original look) ===== */
-
-.collapseBare {
+.summaryTable input {
   width: 100%;
-  border: 0;
-  background: transparent;
-}
-
-.collapseSummaryH3 {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start; /* chevron sits right after the ) */
-  gap: 0;                      /* no extra space between title and chevron */
-}
-
-.collapseSummaryH3::-webkit-details-marker { display: none; }
-
-.collapseSummaryH3 h3 {
-  margin: 0;                   /* matches your .sectionTitle usage */
-}
-
-.chevron {
-  transition: transform 0.2s ease;
+  border-radius: 10px;
+  border: 1px solid #facc15;
+  background: #fef3c7;
+  padding: 8px 10px;
+  text-align: right;
   font-weight: 600;
-  line-height: 1;
+  color: #92400e;
+  box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.12);
 }
 
-.collapseBare[open] .chevron {
-  transform: rotate(180deg);
+.summaryTable input:focus {
+  outline: 2px solid #f59e0b;
 }
 
-.collapseBodyTight {
-  margin-top: 8px;             /* equals the old space under the h3 */
+.categoryGrid td:nth-child(2),
+.categoryGrid td:nth-child(3) {
+  width: 32%;
 }
 
-/* Shared input geometry used across tables (CPH/BCPH/Freight) */
-.inputField {
-  width: 96px;
-  padding: 6px;
-  box-sizing: border-box;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* ===== Responsive Adjustments ===== */
+@media (max-width: 1200px) {
+  .bannerLowerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-@media (max-width: 1024px) {
-  .mainContentGrid,
-  .gridCols3Gap4 {
+  .freightSummaryCard {
+    grid-column: span 2;
+  }
+
+  .hoursGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .breakdownSection {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .collapseSection {
     grid-template-columns: 1fr;
   }
 
-  .topHeaderSection,
-  .flexItemsCenterJustifyBetween {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .cphColumn { width: 100%; }
-
-  .resetButtonBig {
-    width: 100%;
-    margin: 16px 0 0;
-    align-self: stretch;
-  }
-
-  .saveButtonTop {
-    position: static;
-    width: 100%;
-    margin-top: 16px;
+  .hoursGrid {
+    grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 600px) {
-  .pageHeading { font-size: 1.2rem; }
-  .sectionTitle { font-size: 1rem; }
-
-  .gridCols2Gap2 { grid-template-columns: 1fr; }
-
-  .tableCell,
-  .tableHeaderCell {
-    padding: 6px 8px;
-    font-size: 0.85rem;
+@media (max-width: 720px) {
+  .pageRoot {
+    padding: 24px 16px 32px;
   }
 
-  .buttonGreen,
-  .buttonRed,
-  .resetButtonBig {
-    font-size: 0.9rem;
-    padding: 10px;
+  .visualBanner {
+    padding: 24px;
   }
 
-  .w24 { width: auto; }
-
-  /* Inputs adapt on small screens but keep consistent look */
-  .inputField {
+  .dateNav {
     width: 100%;
-    max-width: 120px;
+    gap: 10px;
+  }
+
+  .dateNav input[type="date"] {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .bannerLowerGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .freightSummaryCard {
+    grid-column: span 1;
+  }
+
+  .workloadTable {
+    min-width: 0;
   }
 }
