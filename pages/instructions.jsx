@@ -12,17 +12,19 @@ export default function Instructions() {
         <header className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>Shift Planning Tool Instructions</h1>
           <p className={styles.pageSubtitle}>
-            Follow these steps to capture workload inputs, align staffing, and communicate the shift story across every tab of the dashboard.
-          </p>
+            Use the steps below to input your workload details, match staffing to demand, and share a complete shift summary through every tab of the dashboard.          </p>
         </header>
 
-        <section className={`sectionCard ${styles.section}`}>
-          <h2 className={styles.sectionTitle}>Purpose of the Shift Planning Tool</h2>
-          <p className={styles.sectionDescription}>
-            The Shift Planning Tool is designed to complement, not replace, existing tools like Sidekick. Its primary purpose is to provide a high-level overview of overnight operations, support effective next-day planning, and serve as a concise post-shift summary. By centralizing key data points and decision inputs, it helps leadership teams quickly assess performance, identify coverage gaps, and communicate critical information with clarity and consistency.
-          </p>
-        </section>
-
+       <div className={styles.purposeBox}>
+  <h3>Purpose of the Shift Planning Tool</h3>
+  <p>
+    The Shift Planning Tool is designed to complement, not replace, existing tools like Sidekick. 
+    Its primary purpose is to provide a high-level overview of overnight operations, support 
+    effective next-day planning, and serve as a concise post-shift summary. By centralizing key 
+    data points and decision inputs, it helps leadership teams quickly assess performance, 
+    identify coverage gaps, and communicate critical information with clarity and consistency.
+  </p>
+</div>
         <section className={`sectionCard ${styles.section}`}>
           <h2 className={styles.sectionTitle}>Step 1: Shift Data Tab</h2>
           <ul className={styles.instructionList}>

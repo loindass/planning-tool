@@ -1,123 +1,118 @@
-/* components/Tabs.module.css */
-
-/* Bar container */
+/* Full-width nav container */
 .nav {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  width: 100%;
   background: #f7fbff;
   border-bottom: 1px solid #e7eef6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: 10px 30px;
+  display: flex;
+  justify-content: center;
 }
 
-/* Optional wrapper (ok if unused) */
+/* Inner container */
 .inner {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
-  gap: 12px;
+  justify-content: space-between; /* spread tabs and buttons apart */
+  width: 100%;
+  max-width: 1600px;
 }
 
-/* -------- Tabs row -------- */
+/* Tabs list */
 .navList {
-  /* Remove bullets + default spacing */
-  list-style: none !important;
+  display: flex;
+  flex: 1;
+  justify-content: space-evenly; /* evenly space all tabs */
+  align-items: center;
+  list-style: none;
   padding: 0;
   margin: 0;
-
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-
-  /* mobile: one line, sideways scroll */
-  overflow-x: auto;
-  white-space: nowrap;
-  flex-wrap: nowrap !important;   /* hard prevent wrapping */
-  min-width: 0;                   /* allow overflow/scroll in Safari flex */
-  flex: 1 1 auto;
-
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;          /* Firefox */
+  gap: 0; /* space-evenly handles distribution */
 }
 
-/* Hide scrollbar (WebKit) */
-.navList::-webkit-scrollbar {
-  display: none;
-}
-
-/* Belt-and-suspenders: ensure no markers anywhere */
-.navList > li::marker { content: "" !important; }
-.navList > li::before { content: none !important; }
-
-/* Each tab item */
+/* Each tab */
 .navItem {
-  list-style: none !important;
-  flex: 0 0 auto;
-  scroll-snap-align: start;
+  flex: 1;
+  text-align: center;
 }
 
 /* Tab link/button */
 .tabButton {
   display: inline-block;
-  padding: 10px 14px;             /* bigger tap target */
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 16px;                /* prevents iOS zoom on tap */
-  line-height: 1.25;
+  text-decoration: none;
   color: #1f2937;
-  background: transparent;
-  border: 1px solid transparent;
-  text-decoration: none !important;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: all .15s ease;
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  transition: all 0.2s ease-in-out;
+  width: 100%;
 }
 
 .tabButton:hover {
-  background: #eef6ff;
-  border-color: #cfe2ff;
-}
-
-.tabButton:focus-visible {
-  outline: 2px solid #93c5fd;
-  outline-offset: 2px;
-  border-radius: 12px;
+  background: #e7f0ff;
+  color: #1c64f2;
 }
 
 .tabButtonActive {
   background: #2563eb;
-  color: #ffffff;
-  border-color: #2563eb;
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
 }
 
-/* -------- Right-side actions (save/reset) -------- */
+/* Save + Reset Buttons */
 .actions {
-  margin-left: auto;
-  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: 24px;
 }
 
 .saveRosterButton {
   background: #2563eb;
   color: #fff;
   border: none;
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 9px 18px;
+  border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.saveRosterButton:hover {
+  background-color: #1e40af;
 }
 
 .resetButton {
-  background: #f3f4f6;
+  background-color: #f3f4f6;
   color: #111827;
-  margin-left: 8px;
   border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
 }
 
-/* -------- Desktop: spread tabs evenly and remove scrolling -------- */
-@media (min-width: 900px) {
+.resetButton:hover {
+  background-color: #e5e7eb;
+}
+
+/* Responsive layout */
+@media (max-width: 1024px) {
+  .inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+
   .navList {
-    justify-content: space-between;
-    overflow-x: visible;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .actions {
+    justify-content: center;
   }
 }

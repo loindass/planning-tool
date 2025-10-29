@@ -82,12 +82,14 @@ span {
 }
 
 .pageContainer {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 95vw; /* fills most of the screen but leaves small edge margins */
   margin: 0 auto;
-  padding: 0 24px 48px;
+  padding: 0 2vw 48px; /* scales side padding dynamically with viewport */
   display: flex;
   flex-direction: column;
   gap: 24px;
+  box-sizing: border-box;
 }
 
 .sectionCard {
@@ -225,4 +227,86 @@ button.danger:hover,
     flex-wrap: wrap;
     gap: 12px;
   }
+}
+
+/* Global nav spacing and layout improvements */
+nav {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bg-light);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  padding: 10px 0;
+}
+
+nav ul {
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1600px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+nav li {
+  flex: 1;
+  text-align: center;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--primary-blue);
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 10px 16px;
+  border-radius: 8px;
+  transition: var(--transition);
+}
+
+nav a:hover {
+  background: var(--primary-light);
+  color: #1e40af;
+}
+
+nav a.active {
+  background-color: var(--primary-blue);
+  color: var(--text-light);
+}
+
+/* Align Save / Reset buttons */
+nav .actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-right: 40px;
+}
+
+@media (max-width: 1024px) {
+  nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  nav .actions {
+    justify-content: center;
+    margin: 10px 0;
+  }
+}
+
+/* Full-width layout overrides for data visualization pages */
+.grocery-heat-map-page .pageContainer,
+.grocery-heat-map-page .heatMapContainer,
+.shift-data-page .pageContainer,
+.shift-data-page .contentWrapper {
+  width: 100%;
+  max-width: 95vw; /* fills most of the screen */
+  margin: 0 auto;
+  padding: 0 2vw 48px;
+  box-sizing: border-box;
 }

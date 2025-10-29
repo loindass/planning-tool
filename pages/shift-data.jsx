@@ -366,7 +366,7 @@ export default function ShiftDataPage() {
       />
 
       <div className={styles.pageContent}>
-        <h1 className={styles.pageHeading}>Shift Data</h1>
+        <h1 className={styles.pageHeading}></h1>
 
         <section className={styles.visualBanner}>
           <div className={styles.bannerTopRow}>

@@ -133,6 +133,34 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* PURPOSE BOX */
+.purposeBox {
+  background: var(--card-bg);
+  border: 2px solid var(--primary-blue);
+  border-radius: 14px;
+  padding: 24px 32px;
+  box-shadow: var(--shadow-sm);
+  color: var(--text-dark);
+  max-width: 1100px; /* wider than before */
+  width: 100%;
+  margin: 0 auto;
+}
+.purposeBox h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: var(--primary-blue);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.purposeBox p {
+  margin: 0;
+  line-height: 1.7;
+  font-size: 0.98rem;
+  color: var(--text-dark);
+}
+
+/* Responsive adjustments */
 @media (max-width: 1024px) {
   .pageHeader {
     padding: 24px;
@@ -160,13 +188,16 @@
   .imageWrapper {
     flex: 1 1 100%;
   }
+
+  .purposeBox {
+    padding: 20px;
+  }
 }
 
 @media (max-width: 480px) {
   .pageHeader {
     padding: 20px;
   }
-}
 
   .pageTitle {
     font-size: 1.5rem;
@@ -174,5 +205,9 @@
 
   .pageSubtitle {
     font-size: 0.95rem;
+  }
+
+  .purposeBox {
+    padding: 18px;
   }
 }
