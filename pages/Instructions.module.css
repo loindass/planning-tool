@@ -1,144 +1,171 @@
-/* pages/Instructions.module.css */
+.pageWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 
-.instructionsContainer {
-  padding: 20px;
-  background-color: #f8f9fa;
-  min-height: calc(100vh - 80px);
-  color: #343a40;
+.pageHeader {
+  background: var(--accent-gradient);
+  border-radius: 18px;
+  padding: 28px;
+  color: var(--text-light);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .pageTitle {
-  font-size: 2.5em;
-  color: #007bff;
-  margin-bottom: 30px;
-  text-align: center;
-  border-bottom: 2px solid #e9ecef;
-  padding-bottom: 10px;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(248, 250, 252, 0.9);
+  max-width: 720px;
 }
 
 .section {
-  background-color: #ffffff;
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
-  padding: 25px;
-  margin-bottom: 25px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .sectionTitle {
-  font-size: 1.8em;
-  color: #28a745;
-  margin-bottom: 15px;
-  border-bottom: 1px dashed #ced4da;
-  padding-bottom: 8px;
+  margin: 0;
+  font-size: 1.45rem;
+  color: var(--primary-blue);
+  font-weight: 600;
 }
 
-.section p {
-  line-height: 1.6;
-  margin-bottom: 15px;
+.sectionDescription {
+  margin: 0;
+  line-height: 1.7;
+  color: var(--text-dark);
 }
 
-.instructionList,
-.troubleshootingList {
-  list-style-type: none;
-  padding-left: 0;
-  margin-left: 0;
+.instructionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.instructionList li,
-.troubleshootingList li {
-  margin-bottom: 10px;
-  padding-left: 25px;
+.instructionList li {
   position: relative;
+  padding-left: 28px;
+  line-height: 1.6;
+  font-size: 0.98rem;
 }
 
-.instructionList li:before {
-  content: "•";
-  color: #007bff;
-  font-weight: bold;
-  display: inline-block;
-  width: 1em;
-  margin-left: -1em;
-}
-
-.troubleshootingList li:before {
-  content: "!";
-  color: #dc3545;
-  font-weight: bold;
-  display: inline-block;
-  width: 1em;
-  margin-left: -1em;
+.instructionList li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(28, 100, 242, 0.18);
 }
 
 .instructionList li strong {
-  color: #0056b3;
+  color: var(--primary-blue);
+  font-weight: 600;
 }
 
-/* Scalable, left-aligned images */
-.imageContainer img {
-  max-width: 40%;
+.nestedList {
+  list-style: none;
+  margin: 12px 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nestedList li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 0.95rem;
+}
+
+.nestedList li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-blue);
+  background: var(--card-bg);
+}
+
+.imageRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.imageWrapper {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.stepImage {
+  width: 100%;
   height: auto;
-  display: block;
-  margin: 0 0 12px 0; /* Aligned left with bottom spacing */
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
 }
 
-.imageCaption {
-  font-size: 0.9em;
-  font-style: italic;
-  color: #6c757d;
-  text-align: center;
-  margin-top: 8px;
+@media (max-width: 1024px) {
+  .pageHeader {
+    padding: 24px;
+  }
+
+  .pageTitle {
+    font-size: 1.75rem;
+  }
 }
 
-/* Responsive adjustments for tablets */
 @media (max-width: 768px) {
-  .pageTitle {
-    font-size: 1.8em;
+  .pageWrapper {
+    gap: 20px;
   }
 
   .section {
-    padding: 15px;
+    gap: 16px;
   }
 
-  .sectionTitle {
-    font-size: 1.4em;
+  .instructionList li {
+    padding-left: 24px;
   }
 
-  .section p {
-    font-size: 0.95em;
-  }
-
-  .imageContainer img {
-    max-width: 60%;
-    margin-left: auto;
-    margin-right: auto;
+  .imageWrapper {
+    flex: 1 1 100%;
   }
 }
 
-/* Responsive adjustments for phones */
 @media (max-width: 480px) {
+  .pageHeader {
+    padding: 20px;
+  }
+
   .pageTitle {
-    font-size: 1.5em;
+    font-size: 1.5rem;
   }
 
-  .sectionTitle {
-    font-size: 1.2em;
-  }
-
-  .section {
-    padding: 10px;
-  }
-
-  .instructionList li,
-  .troubleshootingList li {
-    padding-left: 20px;
-  }
-
-  .imageCaption {
-    font-size: 0.8em;
-  }
-
-  .imageContainer img {
-    max-width: 85%;
+  .pageSubtitle {
+    font-size: 0.95rem;
   }
 }
