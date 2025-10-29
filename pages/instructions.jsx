@@ -12,7 +12,7 @@ export default function Instructions() {
         <header className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>Shift Planning Tool Instructions</h1>
           <p className={styles.pageSubtitle}>
-            Follow these steps to capture workload inputs, align staffing, and communicate the shift story across every tab of the dashboard.
+            Use this guide to record workload inputs, align staffing resources, and standardize shift reporting across all dashboard modules. Each step outlines the data flow process; ensuring consistent input validation, accurate workload forecasting, and clear communication of shift-level metrics throughout the system.
           </p>
         </header>
 
