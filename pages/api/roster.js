@@ -10,7 +10,19 @@ const CONTAINER = process.env.ROSTER_CONTAINER || 'roster_v2';
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') { cors(res, 'GET, OPTIONS'); return res.status(200).end(); }
   if (req.method !== 'GET')     { res.setHeader('Allow', ['GET','OPTIONS']); return res.status(405).json({ error:'Method Not Allowed' }); }
-  if (!ENDPOINT || !KEY)        { return res.status(500).json({ error:'CosmosDB configuration missing.' }); }
+  if (!ENDPOINT || !KEY) {
+    const fallbackDate = normalizeISO(Array.isArray(req.query?.date) ? req.query.date[0] : req.query?.date);
+    cors(res, 'GET');
+    return res.status(200).json({
+      id: `roster_${fallbackDate}`,
+      date: fallbackDate,
+      siteId: 'NH-01',
+      rows: [],
+      finalTotalHoursSummary: 0,
+      version: 1,
+      containerUsed: 'local-dev-mock',
+    });
+  }
 
   const date = normalizeISO(Array.isArray(req.query?.date) ? req.query.date[0] : req.query?.date);
   const id   = `roster_${date}`;
