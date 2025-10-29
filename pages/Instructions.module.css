@@ -1,9 +1,12 @@
-.pageWrapper {
+/* Layout containers */
+.pageWrapper,
+.instructionsContainer {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
+/* Hero header */
 .pageHeader {
   background: var(--accent-gradient);
   border-radius: 18px;
@@ -30,6 +33,7 @@
   max-width: 720px;
 }
 
+/* Section structure */
 .section {
   display: flex;
   flex-direction: column;
@@ -49,6 +53,7 @@
   color: var(--text-dark);
 }
 
+/* Content lists */
 .instructionList {
   list-style: none;
   margin: 0;
@@ -139,7 +144,8 @@
 }
 
 @media (max-width: 768px) {
-  .pageWrapper {
+  .pageWrapper,
+  .instructionsContainer {
     gap: 20px;
   }
 
@@ -160,6 +166,7 @@
   .pageHeader {
     padding: 20px;
   }
+}
 
   .pageTitle {
     font-size: 1.5rem;
