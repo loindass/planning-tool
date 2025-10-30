@@ -294,6 +294,10 @@ export default function RosterPage() {
             <div className={styles.tableSection}>
               <div className={`tableWrapper ${styles.tableWrapper}`}>
                 <table className={`table ${styles.rosterTable}`}>
+                  <caption className={styles.srOnly}>
+                    Daily associate roster with early start, call out, non-stocking, learning curve, and hours worked
+                    details.
+                  </caption>
                   <thead>
                     <tr>
                       <th rowSpan="2" className={`${styles.headerCell} ${styles.nameColumn}`}>
@@ -338,42 +342,49 @@ export default function RosterPage() {
                     ) : (
                       roster.map((assoc, idx) => (
                         <tr key={idx} className={styles.tableRow}>
-                          <td className={`${styles.tableCell} ${styles.nameCell}`}>
+                          <td className={`${styles.tableCell} ${styles.nameCell}`} data-label="Associate">
                             <input
                               className={styles.nameInput}
                               type="text"
                               value={assoc.name}
                               onChange={(e) => handleNameChange(idx, e.target.value)}
                               placeholder="Associate name"
+                              aria-label="Associate name"
                             />
                           </td>
 
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Early In 8:00">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.earlyIn8}
                               onChange={(e) => handleCheckboxChange(idx, "earlyIn8", e.target.checked)}
+                              aria-label="Early in at 8:00"
                             />
                           </td>
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Early In 8:30">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.earlyIn830}
                               onChange={(e) => handleCheckboxChange(idx, "earlyIn830", e.target.checked)}
+                              aria-label="Early in at 8:30"
                             />
                           </td>
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Early In 9:00">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.earlyIn9}
                               onChange={(e) => handleCheckboxChange(idx, "earlyIn9", e.target.checked)}
+                              aria-label="Early in at 9:00"
                             />
                           </td>
 
-                          <td className={`${styles.tableCell} ${styles.calloutCell}`}>
+                          <td
+                            className={`${styles.tableCell} ${styles.calloutCell}`}
+                            data-label="Call Out or Non-Stocking"
+                          >
                             <div className={styles.calloutSplit}>
                               <div className={styles.calloutGroup}>
                                 <span className={styles.calloutTitle}>Call Out</span>
@@ -382,6 +393,7 @@ export default function RosterPage() {
                                   type="checkbox"
                                   checked={!!assoc.callOut}
                                   onChange={(e) => handleCheckboxChange(idx, "callOut", e.target.checked)}
+                                  aria-label="Associate called out"
                                 />
                               </div>
                               <div className={styles.calloutGroup}>
@@ -394,6 +406,7 @@ export default function RosterPage() {
                                       type="checkbox"
                                       checked={!!assoc.nonStockFull}
                                       onChange={(e) => handleCheckboxChange(idx, "nonStockFull", e.target.checked)}
+                                      aria-label="Non-stocking full shift"
                                     />
                                   </label>
                                   <label className={styles.nonStockOption}>
@@ -403,6 +416,7 @@ export default function RosterPage() {
                                       type="checkbox"
                                       checked={!!assoc.nonStockHalf}
                                       onChange={(e) => handleCheckboxChange(idx, "nonStockHalf", e.target.checked)}
+                                      aria-label="Non-stocking half shift"
                                     />
                                   </label>
                                 </div>
@@ -410,48 +424,57 @@ export default function RosterPage() {
                             </div>
                           </td>
 
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Learning Curve LC1">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.lc1}
                               onChange={(e) => handleCheckboxChange(idx, "lc1", e.target.checked)}
+                              aria-label="Learning curve level 1"
                             />
                           </td>
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Learning Curve LC2">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.lc2}
                               onChange={(e) => handleCheckboxChange(idx, "lc2", e.target.checked)}
+                              aria-label="Learning curve level 2"
                             />
                           </td>
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Learning Curve LC3">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.lc3}
                               onChange={(e) => handleCheckboxChange(idx, "lc3", e.target.checked)}
+                              aria-label="Learning curve level 3"
                             />
                           </td>
-                          <td className={styles.tableCell}>
+                          <td className={styles.tableCell} data-label="Learning Curve LC4">
                             <input
                               className={styles.checkboxInput}
                               type="checkbox"
                               checked={!!assoc.lc4}
                               onChange={(e) => handleCheckboxChange(idx, "lc4", e.target.checked)}
+                              aria-label="Learning curve level 4"
                             />
                           </td>
 
-                          <td className={`${styles.tableCell} ${styles.hoursCell}`}>
+                          <td
+                            className={`${styles.tableCell} ${styles.hoursCell}`}
+                            data-label="Hours Worked"
+                            aria-label={`Hours worked for ${assoc.name || 'associate'}`}
+                          >
                             {calcAssocHours(assoc).toFixed(2)}
                           </td>
 
-                          <td className={`${styles.tableCell} ${styles.actionsCell}`}>
+                          <td className={`${styles.tableCell} ${styles.actionsCell}`} data-label="Actions">
                             <button
                               type="button"
                               onClick={() => removeAssociate(idx)}
                               className={`removeButton ${styles.removeButton}`}
+                              aria-label={`Remove ${assoc.name || 'associate'}`}
                             >
                               Remove
                             </button>

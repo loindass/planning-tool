@@ -39,21 +39,15 @@ CONTAINER_ID=ShiftPlanning
 - A valid `.env` file as described above
 - Dependencies installed via `npm install`
 
-### Start the servers
+### Start the unified Next.js app
 
-1. **Start the Express backend server**  
-   In one terminal:
-   ```bash
-   node backend/server.js
-   ```
+The Next.js dev server powers both the UI and API routes. Once dependencies and your `.env` file are in place, run:
 
-2. **Start the Next.js frontend server**  
-   In a second terminal:
-   ```bash 
-   npm run dev
-   ```
+```bash
+npm run dev
+```
 
-> App runs locally on [http://localhost:3000](http://localhost:3000)
+The app will be available on [http://localhost:3000](http://localhost:3000). All `/api/*` routes are served from the same process—no separate Express server is required.
 
 ---
 
@@ -78,9 +72,9 @@ nvm use
 
 ## 🧪 Running Tests
 
-This project uses **Jest** for unit testing.
+This project uses Node's built-in test runner.
 
-To execute all tests:
+Run the full test suite with:
 
 ```bash
 npm test
@@ -96,7 +90,7 @@ To generate an optimized production build of the Next.js app:
 npm run build
 ```
 
-Build artifacts will be created in the `out` directory.
+Build artifacts are written to the `.next` directory. Deployments can point at that folder or use `next start` after building.
 
 ---
 
