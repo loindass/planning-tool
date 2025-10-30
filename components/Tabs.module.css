@@ -1,9 +1,16 @@
 /* Full-width nav container */
+.navWrapper {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(247, 251, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #e7eef6;
+}
+
 .nav {
   width: 100%;
-  background: #f7fbff;
-  border-bottom: 1px solid #e7eef6;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  background: transparent;
   padding: 10px 30px;
   display: flex;
   justify-content: center;
@@ -100,9 +107,10 @@
 }
 
 /* Responsive layout */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .inner {
     flex-direction: column;
+    align-items: stretch;
     gap: 12px;
   }
 
@@ -114,5 +122,69 @@
 
   .actions {
     justify-content: center;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav {
+    padding: 12px 20px;
+  }
+
+  .tabButton {
+    font-size: 0.95rem;
+    padding: 9px 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .navList {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .navList::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .navList::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.5);
+    border-radius: 999px;
+  }
+
+  .navItem {
+    flex: 0 0 auto;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .saveRosterButton,
+  .resetButton {
+    flex: 1 1 0;
+    text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .inner {
+    gap: 16px;
+  }
+
+  .tabButton {
+    font-size: 0.9rem;
+    padding: 8px 10px;
+  }
+
+  .saveRosterButton,
+  .resetButton {
+    padding: 10px 14px;
   }
 }
