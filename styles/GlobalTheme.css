@@ -572,3 +572,46 @@ nav a,
   text-underline-offset: 3px;
 }
 
+/* ===== MOBILE LANDSCAPE FIX (Keep Navbar Side by Side) ===== */
+@media (max-width: 1024px) and (orientation: landscape) {
+  .navbar,
+  .tabBar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .navbar::-webkit-scrollbar,
+  .tabBar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar a,
+  .tabBar a {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+}
+
+/* ===== FIX BOX CLIPPING ON INSTRUCTIONS PAGE ===== */
+.pageContainer,
+.sectionCard,
+.headerBanner {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  box-sizing: border-box;
+}
+
+/* Prevent the page background from cropping inside scroll views */
+html,
+body {
+  height: auto !important;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
