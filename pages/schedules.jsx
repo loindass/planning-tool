@@ -1,11 +1,10 @@
-// pages/schedules.jsx
+// pages/Schedules.jsx
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { Bar } from 'react-chartjs-2';
 import { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
-import Tabs from '../components/Tabs';
 import styles from './Schedules.module.css';
 import { addDays, toISODate } from '../src/utils/date';
 
@@ -18,8 +17,8 @@ const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 
 // Saturday of the week containing dateOrIso
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
-  const day = d.getDay();            // 0..6
-  const back = (day - 6 + 7) % 7;    // to previous Saturday
+  const day = d.getDay(); // 0..6
+  const back = (day - 6 + 7) % 7; // to previous Saturday
   d.setDate(d.getDate() - back);
   return toISODate(d);
 };
@@ -95,7 +94,9 @@ export default function SchedulesPage() {
         if (!cancelled) setWeekRosters({ weekStart: weekBase, days: [] });
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [weekBase]);
 
   const addAssociate = (teamName) => {
@@ -184,14 +185,14 @@ export default function SchedulesPage() {
         id: `roster_${date}`,
         date,
         siteId: 'NH-01',
-        rows,                         // normalized
-        roster: rows,                 // legacy
+        rows,
+        roster: rows,
         finalTotalHoursSummary: rows.length * 6,
         version: 1,
       });
       toast.success(`Roster loaded for ${date}`);
 
-      // Refresh the weekly snapshot so the chart updates immediately
+      // Refresh charts
       const refreshed = await axios.get('/api/roster-range', { params: { weekStart: weekBase } });
       setWeekRosters(refreshed.data || { weekStart: weekBase, days: [] });
 
@@ -215,28 +216,30 @@ export default function SchedulesPage() {
 
   const sorted = useMemo(() => {
     const out = {};
-    TEAMS.forEach(({ id }) => { out[id] = [...teamSchedules[id]]; });
+    TEAMS.forEach(({ id }) => {
+      out[id] = [...teamSchedules[id]];
+    });
     return out;
   }, [teamSchedules]);
 
-  const dayLabels = useMemo(
-    () => DAYS_OF_WEEK.map((d) => d.charAt(0).toUpperCase() + d.slice(1)),
-    []
-  );
+  const dayLabels = useMemo(() => DAYS_OF_WEEK.map((d) => d.charAt(0).toUpperCase() + d.slice(1)), []);
 
   // Build OA chart series from actual rosters if we have them
   const rosterCounts = useMemo(() => {
     const days = Array.isArray(weekRosters.days) ? weekRosters.days : [];
-    return days.map(d => (typeof d?.overnightCount === 'number'
-      ? d.overnightCount
-      : (typeof d?.totalAssociates === 'number' ? d.totalAssociates : 0)
-    ));
+    return days.map((d) =>
+      typeof d?.overnightCount === 'number'
+        ? d.overnightCount
+        : typeof d?.totalAssociates === 'number'
+        ? d.totalAssociates
+        : 0
+    );
   }, [weekRosters]);
 
   const uniqueOANamesFromRosters = useMemo(() => {
     const set = new Set();
-    (weekRosters.days || []).forEach(d => {
-      (d.rows || []).forEach(r => {
+    (weekRosters.days || []).forEach((d) => {
+      (d.rows || []).forEach((r) => {
         const n = (r?.name || '').trim().toLowerCase();
         if (n) set.add(n);
       });
@@ -246,23 +249,38 @@ export default function SchedulesPage() {
 
   return (
     <div className={styles.container}>
-      <Tabs onSaveSchedule={handleSaveTemplate} />
+      {/* ===== Weekly Schedule Header ===== */}
+      <div className={styles.headerCard}>
+        <div className={styles.headerTop}>
+          <h1 className={styles.pageTitle}>Weekly Schedule Templates</h1>
+          <span className={styles.headerMeta}>Week of {weekBase} (Sat–Fri)</span>
+        </div>
 
-      {/* Week toolbar (Saturday-based) */}
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '10px 0 18px' }}>
-        <button onClick={() => setWeekBase(addDays(weekBase, -7))}>◀</button>
-        <input
-          type="date"
-          value={weekBase}
-          onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
-          title="Pick any date; we use that week Sat–Fri"
-        />
-        <button onClick={() => setWeekBase(addDays(weekBase, 7))}>▶</button>
-        <span style={{ opacity: 0.8 }}>Week of {weekBase} (Sat–Fri)</span>
+        <div className={styles.toolbar}>
+          <div className={styles.weekControls}>
+            <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, -7))}>
+              ◀
+            </button>
+            <input
+              type="date"
+              className={styles.datePicker}
+              value={weekBase}
+              onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
+              title="Pick any date; we use that week Sat–Fri"
+            />
+            <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, 7))}>
+              ▶
+            </button>
+          </div>
+
+          <button className={styles.addButton} onClick={handleSaveTemplate}>
+            Save Templates
+          </button>
+        </div>
       </div>
 
+      {/* ===== Team Sections ===== */}
       {TEAMS.map((team) => {
-        // Template counts (checkbox grid)
         const dailyTemplateCounts = DAYS_OF_WEEK.map(
           (day) => teamSchedules[team.id].filter((a) => a.schedule[day]).length
         );
@@ -272,10 +290,7 @@ export default function SchedulesPage() {
         let dataValues = dailyTemplateCounts;
 
         if (isOvernight) {
-          // Prefer actual roster counts if available; fall back to template grid
-          const haveRosterCounts =
-            rosterCounts.length === 7 && rosterCounts.some((n) => n > 0);
-
+          const haveRosterCounts = rosterCounts.length === 7 && rosterCounts.some((n) => n > 0);
           dataValues = haveRosterCounts ? rosterCounts : dailyTemplateCounts;
 
           const totalAssociates = haveRosterCounts
@@ -350,7 +365,7 @@ export default function SchedulesPage() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td className={styles.buttonRow}>
+                    <td>
                       <button
                         onClick={() => addAssociate(team.id)}
                         className={styles.addButton}
@@ -406,8 +421,6 @@ export default function SchedulesPage() {
                 }}
               />
             </div>
-
-            <hr className={styles.sectionSeparator} />
           </div>
         );
       })}
