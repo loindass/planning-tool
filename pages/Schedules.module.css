@@ -1,23 +1,6 @@
 /* pages/Schedules.module.css */
 /* Unified layout + visual refactor for Weekly Schedule page */
 
-:root {
-  --primary-blue: #1c64f2;
-  --primary-light: #dbeafe;
-  --accent-gradient: linear-gradient(135deg, #2563eb, #1e3a8a);
-  --text-dark: #1e293b;
-  --text-light: #f8fafc;
-  --border-color: #e2e8f0;
-  --card-bg: #ffffff;
-  --bg-light: #f9fbff;
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
-  --radius: 12px;
-  --transition: all 0.2s ease-in-out;
-  --font-main: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-/* ===== Root Screen ===== */
 .screen {
   display: flex;
   flex-direction: column;
