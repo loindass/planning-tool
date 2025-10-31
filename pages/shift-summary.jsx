@@ -397,66 +397,78 @@ export default function ShiftSummary() {
   };
 
   return (
-    <div className={styles.shiftSummaryContainer}>
+    <div className={`pageContainer ${styles.shiftSummaryPage}`}>
       <Tabs onSaveShiftSummary={handleSaveShiftSummary} />
 
-      <div className={styles.headerRow}>
-        <h2 className={styles.pageTitle}>Shift Summary</h2>
-        {loading && <span className={styles.loadingBadge}>Loading…</span>}
-      </div>
+      <section className={`sectionCard ${styles.summaryHeader}`}>
+        <div className={styles.pageHeader}>
+          <h2 className={styles.pageTitle}>Shift Summary</h2>
+          {loading && <span className={styles.loadingBadge}>Loading…</span>}
+        </div>
 
-      <div className={styles.dateToolbar}>
-        <button
-          type="button"
-          className={styles.navButton}
-          onClick={() => setDate(addDays(date, -1))}
-        >
-          <span className={styles.navButtonIcon} aria-hidden="true">
-            ◀
-          </span>
-          <span className={styles.navLabel}>Previous Day</span>
-        </button>
+        <div className={styles.dateToolbar}>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, -1))}
+          >
+            <span className={styles.navButtonIcon} aria-hidden="true">
+              ◀
+            </span>
+            <span className={styles.navLabel}>Previous Day</span>
+          </button>
 
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className={styles.dateInput}
-        />
+          <label className={styles.dateField}>
+            <span className={styles.dateLabel}>Summary Date</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className={styles.dateInput}
+            />
+          </label>
 
-        <button
-          type="button"
-          className={styles.navButton}
-          onClick={() => setDate(addDays(date, +1))}
-        >
-          <span className={styles.navLabel}>Next Day</span>
-          <span className={styles.navButtonIcon} aria-hidden="true">
-            ▶
-          </span>
-        </button>
-      </div>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, +1))}
+          >
+            <span className={styles.navLabel}>Next Day</span>
+            <span className={styles.navButtonIcon} aria-hidden="true">
+              ▶
+            </span>
+          </button>
+        </div>
+      </section>
 
       <div className={styles.mainLayoutGrid}>
-        {/* LEFT COLUMN */}
-        <section className={styles.columnLeft}>
-          <div className={styles.metricOverview}>
-            <div className={styles.metricCard}>
-              <span className={styles.metricLabel}>Total Associate Hours</span>
-              <span className={styles.metricValue}>{fmt(shiftDataTotals.totalAssociateHours)}</span>
-            </div>
-            <div className={styles.metricCard}>
-              <span className={styles.metricLabel}>Total Work Load Hours</span>
-              <span className={styles.metricValue}>{fmt(shiftDataTotals.totalWorkLoadHours)}</span>
-            </div>
-            <div className={styles.metricCard}>
-              <span className={styles.metricLabel}>Associate Hours to Work Load</span>
-              <span className={styles.metricValue}>{fmt(shiftDataTotals.gap)}</span>
-            </div>
-          </div>
+        <div className={styles.columnStack}>
+          <section className={`sectionCard ${styles.infoSection}`}>
+            <header className={styles.sectionHeader}>
+              <h3 className={styles.sectionTitle}>Daily Totals</h3>
+              <p className={styles.sectionHint}>Pulled from roster and workload data</p>
+            </header>
 
-          <section className={styles.infoBox}>
+            <div className={styles.metricOverview}>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Total Associate Hours</span>
+                <span className={styles.metricValue}>{fmt(shiftDataTotals.totalAssociateHours)}</span>
+              </div>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Total Workload Hours</span>
+                <span className={styles.metricValue}>{fmt(shiftDataTotals.totalWorkLoadHours)}</span>
+              </div>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Associate Hours to Workload</span>
+                <span className={styles.metricValue}>{fmt(shiftDataTotals.gap)}</span>
+              </div>
+            </div>
+          </section>
+
+          <section className={`sectionCard ${styles.infoSection}`}>
             <header className={styles.sectionHeader}>
               <h3 className={styles.sectionTitle}>Departments Not Worked</h3>
+              <p className={styles.sectionHint}>Select departments and track the workload impact</p>
             </header>
 
             <div className={styles.formRow}>
@@ -465,23 +477,19 @@ export default function ShiftSummary() {
                 value={notWorked}
                 onChange={(e) => setNotWorked(e.target.value)}
               >
-                <option value="">-- Select a Department --</option>
-                {departmentsList.map((dep) => {
-                  const hrs = workloadHoursByDep?.[dep] ?? 0;
-                  return (
-                    <option key={dep} value={dep}>
-                      {dep} {hrs ? `(${fmt(hrs, 2)} hrs)` : ""}
-                    </option>
-                  );
-                })}
+                <option value="">Select department…</option>
+                {departmentsList.map((department) => (
+                  <option key={department} value={department}>
+                    {department}
+                  </option>
+                ))}
               </select>
-
               <button
                 type="button"
+                className={`addButton ${styles.addDepartmentButton}`}
                 onClick={addDepartmentNotWorked}
-                className={styles.addDepartmentButton}
               >
-                Add Department
+                Add
               </button>
             </div>
 
@@ -489,17 +497,18 @@ export default function ShiftSummary() {
               {selectedDepartmentsNotWorked.length === 0 ? (
                 <p className={styles.emptyState}>No departments selected.</p>
               ) : (
-                selectedDepartmentsNotWorked.map((dep, i) => {
-                  const hrs = workloadHoursByDep?.[dep] ?? 0;
+                selectedDepartmentsNotWorked.map((dep) => {
+                  const hours = workloadHoursByDep?.[dep] ?? 0;
                   return (
-                    <div key={`${dep}-${i}`} className={styles.departmentItem}>
-                      <span>
-                        {dep} <span className={styles.departmentHours}>({fmt(hrs, 2)} hrs)</span>
-                      </span>
+                    <div key={dep} className={styles.departmentItem}>
+                      <div>
+                        <strong>{dep}</strong>
+                        <span className={styles.departmentHours}> ({fmt(hours, 2)} hrs)</span>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => removeDepartmentNotWorked(dep)}
                         className={styles.removeDepartmentButton}
+                        onClick={() => removeDepartmentNotWorked(dep)}
                         aria-label={`Remove ${dep}`}
                       >
                         &times;
@@ -515,11 +524,10 @@ export default function ShiftSummary() {
               <span className={styles.totalValue}>{fmt(selectedNotWorkedHours, 2)}</span>
             </div>
           </section>
-        </section>
+        </div>
 
-        {/* RIGHT COLUMN */}
-        <section className={styles.columnRight}>
-          <section className={styles.infoBox}>
+        <div className={styles.columnStack}>
+          <section className={`sectionCard ${styles.infoSection}`}>
             <header className={styles.sectionHeader}>
               <h3 className={styles.sectionTitle}>Roster Metrics</h3>
             </header>
@@ -552,7 +560,7 @@ export default function ShiftSummary() {
             </div>
           </section>
 
-          <section className={styles.infoBox}>
+          <section className={`sectionCard ${styles.infoSection}`}>
             <header className={styles.sectionHeader}>
               <h3 className={styles.sectionTitle}>Shift Notes</h3>
             </header>
@@ -608,19 +616,21 @@ export default function ShiftSummary() {
               </div>
             </div>
           </section>
-        </section>
+        </div>
       </div>
 
       {/* Email action: Outlook app → mailto → Outlook Web */}
-      <div className={styles.buttonContainer}>
-        <a
-          href={outlookAppHref} // initial deep link
-          onClick={handleEmailClick} // orchestrates fallbacks
-          className={styles.emailButton}
-        >
-          Email Summary
-        </a>
-      </div>
+      <section className={`sectionCard ${styles.actionsCard}`}>
+        <div className={styles.buttonContainer}>
+          <a
+            href={outlookAppHref} // initial deep link
+            onClick={handleEmailClick} // orchestrates fallbacks
+            className={styles.emailButton}
+          >
+            Email Summary
+          </a>
+        </div>
+      </section>
     </div>
   );
 }
