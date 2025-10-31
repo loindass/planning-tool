@@ -1,209 +1,385 @@
 /* pages/Schedules.module.css */
+/* Unified layout + visual refactor for Weekly Schedule page */
 
-/* --- General Layout and Container Styles --- */
-.container {
-  padding: 20px;
-  width: 100%;
-  max-width: 95vw; /* auto-scales like other pages */
-  margin: 0 auto;
-  box-sizing: border-box;
+:root {
+  --primary-blue: #1c64f2;
+  --primary-light: #dbeafe;
+  --accent-gradient: linear-gradient(135deg, #2563eb, #1e3a8a);
+  --text-dark: #1e293b;
+  --text-light: #f8fafc;
+  --border-color: #e2e8f0;
+  --card-bg: #ffffff;
+  --bg-light: #f9fbff;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.1);
+  --radius: 12px;
+  --transition: all 0.2s ease-in-out;
+  --font-main: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* Lock button cell */
-.lockButtonCell {
-  text-align: right;
-  vertical-align: middle;
-  padding-right: 10px;
-  white-space: nowrap;
+/* ===== Root Screen ===== */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 32px 24px 64px;
+  background: linear-gradient(180deg, #f4f7ff 0%, #eef3ff 100%);
+  min-height: 100vh;
+  font-family: var(--font-main);
+  color: var(--text-dark);
 }
 
-.lockButton {
-  padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  background-color: #f0f0f0;
-  cursor: pointer;
-  font-size: 0.9em;
-  min-width: 80px;
-  transition: background-color 0.2s ease;
-}
-
-.lockButton:hover {
-  background-color: #e0e0e0;
-}
-
-.lockButton.locked {
-  background-color: #dc3545;
-  color: white;
-  border-color: #c82333;
-}
-
-.lockButton.locked:hover {
-  background-color: #c82333;
-}
-
-/* --- Common / Layout Styles --- */
-.header {
-  text-align: center;
-  margin-bottom: 30px;
+/* ===== Page Header ===== */
+.pageHeader {
+  background: var(--accent-gradient);
+  padding: 32px;
+  border-radius: 28px;
+  color: var(--text-light);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .title {
-  font-size: 2.5em;
-  color: #1c64f2;
-  margin-top: 0;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
 }
 
-.teamSection {
-  background-color: #f9f9f9;
-  border: 1px solid #e0e0e0;
+.headerMeta {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* ===== Toolbar Section ===== */
+.toolbarCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+  padding: 0;
+}
+
+.toolbarContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.weekControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.weekControls input[type="date"] {
+  min-width: 180px;
+  max-width: 220px;
+  padding: 8px 12px;
   border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 30px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+  background: #fefefe;
+  font-size: 1rem;
 }
 
-/* --- Schedule Table Styles --- */
+.navButton {
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--primary-blue);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.navButton:hover {
+  background: rgba(37, 99, 235, 0.22);
+}
+
+/* ===== Table Area ===== */
+.tableArea {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
 .scheduleTable {
   width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 20px;
-  font-size: 0.9em;
-  table-layout: fixed;
+  min-width: 960px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
 }
 
-.scheduleTable th,
+.scheduleTable thead th {
+  position: sticky;
+  top: 0;
+  padding: 14px 10px;
+  background: var(--primary-light);
+  color: var(--text-dark);
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+  z-index: 4;
+}
+
 .scheduleTable td {
-  border: 1px solid #ddd;
-  padding: 10px;
+  padding: 12px 10px;
+  border-top: 1px solid var(--border-color);
   text-align: center;
   vertical-align: middle;
-  word-wrap: break-word;
+  background: var(--card-bg);
 }
 
-.scheduleTable th {
-  background-color: #eaf1f8;
+.scheduleTable tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.scheduleTable tbody tr:hover td {
+  background: #edf2ff;
+}
+
+.stickyColumn {
+  position: sticky;
+  left: 0;
+  background: var(--card-bg);
+  z-index: 5;
   font-weight: 600;
-  color: #1e293b;
-}
-
-.scheduleTable td {
-  background-color: #fff;
-}
-
-.associateColumn {
+  color: var(--text-dark);
+  box-shadow: 6px 0 12px rgba(15, 23, 42, 0.05);
   text-align: left;
-  width: 150px;
+  padding-left: 16px;
+  min-width: 220px;
+}
+
+.stickyAction {
+  position: sticky;
+  right: 0;
+  background: var(--card-bg);
+  z-index: 5;
+  box-shadow: -6px 0 12px rgba(15, 23, 42, 0.05);
+  min-width: 140px;
+  text-align: center;
+}
+
+.dayColumn {
   min-width: 120px;
+  white-space: nowrap;
 }
 
-.actionCell {
-  width: 80px;
-  min-width: 70px;
-}
-
-.removeButton,
-.addButton,
-.loadButton {
+.associateColumn input[type="text"] {
+  width: 100%;
   padding: 6px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85em;
-  border: none;
-  transition: background-color 0.2s ease;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.95rem;
 }
 
-.removeButton:hover {
-  background-color: #ff6347;
-  color: white;
+.scheduleTable input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-blue);
+}
+
+/* ===== Buttons ===== */
+.inlineButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.inlineButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .addButton {
-  background-color: #4caf50;
-  color: white;
+  background: var(--accent-gradient);
+  color: var(--text-light);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
 }
 
 .addButton:hover {
-  background-color: #45a049;
+  filter: brightness(1.05);
+}
+
+.removeButton {
+  background: #dc2626;
+  color: #fff;
+}
+
+.removeButton:hover {
+  background: #b91c1c;
 }
 
 .loadButton {
-  background-color: #007bff;
-  color: white;
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--primary-blue);
+  border-radius: 6px;
+  padding: 6px 10px;
+  transition: var(--transition);
 }
 
 .loadButton:hover {
-  background-color: #0056b3;
+  background: rgba(37, 99, 235, 0.25);
 }
 
-.buttonRow {
-  text-align: left;
-  padding-top: 15px;
-  padding-bottom: 15px;
+.lockButton {
+  background: rgba(16, 185, 129, 0.18);
+  color: #0f766e;
 }
 
-/* --- Chart and Section Styles --- */
-.chartContainer {
-  padding: 20px;
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  margin-top: 20px;
-  height: 300px;
+.lockButton:hover {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+.locked {
+  background: rgba(248, 113, 113, 0.18);
+  color: #b91c1c;
+}
+
+.locked:hover {
+  background: rgba(248, 113, 113, 0.3);
+}
+
+/* ===== Chart Section ===== */
+.chartWrapper {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
 }
 
-.sectionSeparator {
-  border: 0;
-  height: 1px;
-  background-color: #eee;
-  margin: 40px 0;
+.chartHeader h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-dark);
 }
 
-/* --- Responsive Adjustments --- */
-@media (max-width: 1024px) {
-  .container {
-    max-width: 96vw;
-    padding: 16px;
-  }
+.chartHeader p {
+  margin: 4px 0 0;
+  color: rgba(30, 41, 59, 0.65);
+  font-size: 0.92rem;
+}
 
+.chartSurface {
+  height: 320px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+}
+
+/* ===== Responsive Layouts ===== */
+@media (max-width: 1100px) {
   .scheduleTable {
-    font-size: 0.85em;
+    min-width: 780px;
   }
 }
 
-@media (max-width: 768px) {
-  .container {
-    max-width: 98vw;
-    padding: 12px;
+@media (max-width: 900px) {
+  .toolbarContent {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .scheduleTable th,
-  .scheduleTable td {
-    padding: 8px;
-    font-size: 0.8em;
+  .weekControls {
+    width: 100%;
+    justify-content: space-between;
   }
 
-  .addButton,
-  .removeButton,
-  .loadButton {
-    font-size: 0.8em;
-    padding: 5px 8px;
+  .stickyColumn {
+    min-width: 180px;
+  }
+
+  .chartSurface {
+    height: 260px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pageHeader {
+    padding: 22px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .toolbarContent {
+    padding: 20px;
+  }
+
+  .weekControls input[type="date"] {
+    flex: 1;
+  }
+
+  .navButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chartSurface {
+    height: 240px;
   }
 }
 
 @media (max-width: 480px) {
-  .container {
-    max-width: 99vw;
-    padding: 8px;
+  .screen {
+    padding: 20px 0 40px;
+  }
+
+  .pageHeader {
+    border-radius: 20px;
+  }
+
+  .toolbarContent {
+    padding: 18px;
+  }
+
+  .chartSurface {
+    height: 220px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 900px) {
+  .screen {
+    padding: 20px 0 36px;
   }
 
   .scheduleTable {
-    font-size: 0.75em;
+    font-size: 0.9rem;
+  }
+
+  .chartSurface {
+    height: 240px;
   }
 }
