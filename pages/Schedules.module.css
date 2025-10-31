@@ -1,4 +1,5 @@
 /* pages/Schedules.module.css */
+/* Final Refactor: Includes top gradient header + card sections */
 
 .container {
   display: flex;
@@ -11,13 +12,19 @@
   color: #1e293b;
 }
 
-/* ===== Page Header (Tabs bar is imported above) ===== */
-.pageHeader {
+/* ===== Gradient Header Container ===== */
+.headerCard {
   background: linear-gradient(135deg, #2563eb, #1e3a8a);
-  padding: 32px;
-  border-radius: 28px;
   color: #f8fafc;
+  border-radius: 28px;
   box-shadow: 0 25px 45px rgba(30, 64, 175, 0.25);
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.headerTop {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -25,10 +32,59 @@
   gap: 16px;
 }
 
-.title {
+.pageTitle {
   font-size: 2rem;
   font-weight: 700;
   margin: 0;
+}
+
+.headerMeta {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.weekControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navButton {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.2s ease;
+}
+
+.navButton:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.datePicker {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1rem;
 }
 
 /* ===== Team Section Cards ===== */
@@ -44,11 +100,7 @@
   margin-bottom: 40px;
 }
 
-.teamSection:last-of-type {
-  margin-bottom: 60px;
-}
-
-/* ===== Table Wrapper ===== */
+/* ===== Schedule Table ===== */
 .tableWrapper {
   overflow-x: auto;
   border-radius: 16px;
@@ -166,10 +218,14 @@
   max-height: 300px;
 }
 
-/* ===== Responsive Layout ===== */
+/* ===== Responsive ===== */
 @media (max-width: 900px) {
   .container {
     padding: 24px 16px;
+  }
+
+  .headerCard {
+    padding: 24px 20px;
   }
 
   .teamSection {
