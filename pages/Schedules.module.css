@@ -32,9 +32,8 @@
 .pageTitle {
   font-size: 2rem;
   font-weight: 700;
-  color: #ffffff !important; /* ← Force white text */
+  color: #ffffff;
   margin: 0;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); /* adds subtle contrast on blue */
 }
 
 .headerMeta {
@@ -66,16 +65,8 @@
   align-items: center;
 }
 
-.calendarIcon {
-  position: absolute;
-  left: 10px;
-  color: #2563eb;
-  font-size: 1rem;
-  pointer-events: none;
-}
-
 .datePicker {
-  padding: 8px 12px 8px 32px;
+  padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   background: #ffffff;
