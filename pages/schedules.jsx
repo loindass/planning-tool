@@ -19,6 +19,7 @@ import { addDays, toISODate } from "../src/utils/date";
 
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
+// Define the days of the week and their offsets (Saturday–Friday)
 const DAYS_OF_WEEK = [
   "saturday",
   "sunday",
@@ -38,6 +39,7 @@ const DAY_OFFSETS = {
   friday: 6,
 };
 
+// Compute the Saturday that starts a given week
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
   const day = d.getDay();
@@ -48,7 +50,9 @@ const startOfWeekSat = (dateOrIso) => {
 
 export default function SchedulesPage() {
   const router = useRouter();
+
   const [weekBase, setWeekBase] = useState(() => startOfWeekSat(new Date()));
+
   const [teamSchedules, setTeamSchedules] = useState({
     overnightAssociate: [],
     overnightMaintenance: [],
@@ -62,6 +66,7 @@ export default function SchedulesPage() {
     modTeam: true,
     teamLead: true,
   };
+
   const [isLocked, setIsLocked] = useState(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("scheduleLocks");
@@ -82,6 +87,7 @@ export default function SchedulesPage() {
     { id: "teamLead", name: "Team Lead", targetHeadcount: 1 },
   ];
 
+  // Load saved schedule templates
   useEffect(() => {
     (async () => {
       try {
@@ -99,6 +105,7 @@ export default function SchedulesPage() {
     })();
   }, []);
 
+  // Load weekly roster snapshot
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -189,6 +196,7 @@ export default function SchedulesPage() {
     <div className={styles.container}>
       <Tabs />
 
+      {/* Header Card */}
       <div className={styles.headerCard}>
         <div className={styles.headerTop}>
           <h1 className={styles.pageTitle}>Weekly Schedule Template</h1>
@@ -204,12 +212,15 @@ export default function SchedulesPage() {
               ◀
             </button>
 
-            <input
-              type="date"
-              value={weekBase}
-              onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
-              className={styles.datePicker}
-            />
+            <div className={styles.dateWrapper}>
+              <input
+                type="date"
+                value={weekBase}
+                onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
+                className={styles.datePicker}
+              />
+              <span className={styles.calendarIcon}>📅</span>
+            </div>
 
             <button
               className={styles.navButton}
