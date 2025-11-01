@@ -9,7 +9,7 @@
   color: #1e293b;
 }
 
-/* Gradient header */
+/* ===== Gradient Header ===== */
 .headerCard {
   background: linear-gradient(135deg, #3b82f6, #1d4ed8);
   color: #f8fafc;
@@ -84,8 +84,162 @@
   font-size: 1rem;
 }
 
-/* Team section cards */
+/* ===== Team Section Cards ===== */
 .teamSection {
-  background: #fff;
+  background: #ffffff;
   border-radius: 24px;
-  box-shadow: 
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  padding: 28px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 40px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.teamSection:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== Table Styling ===== */
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.scheduleTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.scheduleTable thead th {
+  background: #eaf2ff;
+  color: #1e293b;
+  font-weight: 600;
+  padding: 12px 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.scheduleTable td {
+  border-top: 1px solid #e2e8f0;
+  padding: 10px;
+  vertical-align: middle;
+}
+
+.scheduleTable tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.associateColumn input[type="text"] {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.actionCell,
+.lockButtonCell {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ===== Buttons ===== */
+.addButton,
+.removeButton,
+.loadButton,
+.lockButton {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.addButton {
+  background: linear-gradient(135deg, #2563eb, #1e3a8a);
+  color: #fff;
+}
+
+.addButton:hover {
+  filter: brightness(1.1);
+}
+
+.removeButton {
+  background: #ef4444;
+  color: #fff;
+}
+
+.removeButton:hover {
+  background: #dc2626;
+}
+
+.loadButton {
+  background: rgba(37, 99, 235, 0.15);
+  color: #2563eb;
+}
+
+.loadButton:hover {
+  background: rgba(37, 99, 235, 0.25);
+}
+
+.lockButton {
+  background: rgba(16, 185, 129, 0.18);
+  color: #0f766e;
+}
+
+.locked {
+  background: rgba(248, 113, 113, 0.18);
+  color: #b91c1c;
+}
+
+/* ===== Chart Section ===== */
+.chartContainer {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chartContainer::before {
+  content: "Coverage Preview";
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 1.1rem;
+}
+
+.chartContainer canvas {
+  max-height: 300px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .container {
+    padding: 24px 16px;
+  }
+
+  .headerCard {
+    padding: 24px 20px;
+  }
+
+  .teamSection {
+    padding: 20px;
+  }
+
+  .scheduleTable {
+    font-size: 0.9rem;
+  }
+
+  .chartContainer::before {
+    font-size: 1rem;
+  }
+}
