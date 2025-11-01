@@ -1,128 +1,209 @@
-.pageRoot {
-  min-height: 100vh;
-  background: #f3f4f6;
-  padding: 32px 16px 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+/* pages/Schedules.module.css */
 
-.pageContent {
+/* --- General Layout and Container Styles --- */
+.container {
+  padding: 20px;
   width: 100%;
-  max-width: 800px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
+  max-width: 95vw; /* auto-scales like other pages */
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
-.saveButton {
-  background: var(--primary-blue, #1c64f2);
-  color: #fff;
-  border: none;
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-weight: 600;
+/* Lock button cell */
+.lockButtonCell {
+  text-align: right;
+  vertical-align: middle;
+  padding-right: 10px;
+  white-space: nowrap;
+}
+
+.lockButton {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #f0f0f0;
   cursor: pointer;
-  transition: var(--transition, all 0.2s ease-in-out);
+  font-size: 0.9em;
+  min-width: 80px;
+  transition: background-color 0.2s ease;
 }
 
-.saveButton:hover {
-  background: #2563eb;
+.lockButton:hover {
+  background-color: #e0e0e0;
 }
 
-.scheduleContainer {
-  background: linear-gradient(135deg, #2563eb, #1e3a8a);
-  border-radius: 18px;
-  padding: 28px;
-  width: 100%;
+.lockButton.locked {
+  background-color: #dc3545;
   color: white;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  border-color: #c82333;
 }
 
-.weeklyScheduleTitle {
-  color: #ffffff;
-  font-size: 1.4rem;
-  font-weight: 700;
+.lockButton.locked:hover {
+  background-color: #c82333;
+}
+
+/* --- Common / Layout Styles --- */
+.header {
   text-align: center;
-  margin: 0;
+  margin-bottom: 30px;
 }
 
-.weekDisplay {
-  font-size: 1rem;
+.title {
+  font-size: 2.5em;
+  color: #1c64f2;
+  margin-top: 0;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 6px 14px;
-  border-radius: 10px;
 }
 
-.dateSelector {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 12px;
+.teamSection {
+  background-color: #f9f9f9;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
-.dateSelector button {
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 1.4rem;
-  cursor: pointer;
-  padding: 4px 8px;
-  transition: opacity 0.2s ease-in-out;
+/* --- Schedule Table Styles --- */
+.scheduleTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  font-size: 0.9em;
+  table-layout: fixed;
 }
 
-.dateSelector button:hover {
-  opacity: 0.8;
+.scheduleTable th,
+.scheduleTable td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+  vertical-align: middle;
+  word-wrap: break-word;
 }
 
-.dateBox {
-  background: white;
+.scheduleTable th {
+  background-color: #eaf1f8;
+  font-weight: 600;
   color: #1e293b;
-  font-weight: 600;
-  font-size: 1rem;
-  padding: 10px 16px;
-  border-radius: 8px;
-  min-width: 130px;
-  text-align: center;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
 }
 
-.saveTemplateButton {
-  margin-top: 10px;
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-weight: 600;
+.scheduleTable td {
+  background-color: #fff;
+}
+
+.associateColumn {
+  text-align: left;
+  width: 150px;
+  min-width: 120px;
+}
+
+.actionCell {
+  width: 80px;
+  min-width: 70px;
+}
+
+.removeButton,
+.addButton,
+.loadButton {
+  padding: 6px 10px;
+  border-radius: 4px;
   cursor: pointer;
-  transition: background 0.2s ease-in-out;
+  font-size: 0.85em;
+  border: none;
+  transition: background-color 0.2s ease;
 }
 
-.saveTemplateButton:hover {
-  background: rgba(255, 255, 255, 0.35);
+.removeButton:hover {
+  background-color: #ff6347;
+  color: white;
 }
 
-/* Mobile adjustments */
-@media (max-width: 600px) {
-  .dateSelector {
-    flex-direction: row;
-    gap: 10px;
+.addButton {
+  background-color: #4caf50;
+  color: white;
+}
+
+.addButton:hover {
+  background-color: #45a049;
+}
+
+.loadButton {
+  background-color: #007bff;
+  color: white;
+}
+
+.loadButton:hover {
+  background-color: #0056b3;
+}
+
+.buttonRow {
+  text-align: left;
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+/* --- Chart and Section Styles --- */
+.chartContainer {
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin-top: 20px;
+  height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.sectionSeparator {
+  border: 0;
+  height: 1px;
+  background-color: #eee;
+  margin: 40px 0;
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 1024px) {
+  .container {
+    max-width: 96vw;
+    padding: 16px;
   }
 
-  .dateBox {
-    font-size: 0.9rem;
-    min-width: 110px;
+  .scheduleTable {
+    font-size: 0.85em;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    max-width: 98vw;
+    padding: 12px;
   }
 
-  .weeklyScheduleTitle {
-    font-size: 1.2rem;
+  .scheduleTable th,
+  .scheduleTable td {
+    padding: 8px;
+    font-size: 0.8em;
+  }
+
+  .addButton,
+  .removeButton,
+  .loadButton {
+    font-size: 0.8em;
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    max-width: 99vw;
+    padding: 8px;
+  }
+
+  .scheduleTable {
+    font-size: 0.75em;
   }
 }
