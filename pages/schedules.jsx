@@ -8,6 +8,7 @@ import { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend }
 import Tabs from '../components/Tabs';
 import styles from './Schedules.module.css';
 import { addDays, toISODate } from '../src/utils/date';
+import { FaCalendarAlt } from 'react-icons/fa'; // calendar icon
 
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -31,6 +32,7 @@ export default function SchedulesPage() {
     modTeam: [],
     teamLead: [],
   });
+
   const initialLockState = {
     overnightAssociate: true,
     overnightMaintenance: true,
@@ -44,6 +46,7 @@ export default function SchedulesPage() {
     }
     return initialLockState;
   });
+
   const [weekRosters, setWeekRosters] = useState({ weekStart: weekBase, days: [] });
 
   const TEAMS = [
@@ -82,7 +85,9 @@ export default function SchedulesPage() {
         if (!cancelled) setWeekRosters({ weekStart: weekBase, days: [] });
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [weekBase]);
 
   const addAssociate = (teamName) => {
@@ -194,7 +199,9 @@ export default function SchedulesPage() {
 
   const sorted = useMemo(() => {
     const out = {};
-    TEAMS.forEach(({ id }) => { out[id] = [...teamSchedules[id]]; });
+    TEAMS.forEach(({ id }) => {
+      out[id] = [...teamSchedules[id]];
+    });
     return out;
   }, [teamSchedules]);
 
@@ -236,19 +243,22 @@ export default function SchedulesPage() {
         <div className={styles.toolbar}>
           <div className={styles.weekControls}>
             <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, -7))}>◀</button>
-            <input
-              type="date"
-              className={styles.datePicker}
-              value={weekBase}
-              onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
-            />
+            <div className={styles.dateWrapper}>
+              <FaCalendarAlt className={styles.calendarIcon} />
+              <input
+                type="date"
+                className={styles.datePicker}
+                value={weekBase}
+                onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
+              />
+            </div>
             <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, 7))}>▶</button>
           </div>
           <button className={styles.addButton} onClick={handleSaveTemplate}>Save Templates</button>
         </div>
       </div>
 
-      {/* Team Sections */}
+      {/* Team sections */}
       {TEAMS.map((team) => {
         const dailyTemplateCounts = DAYS_OF_WEEK.map(
           (day) => teamSchedules[team.id].filter((a) => a.schedule[day]).length
@@ -326,63 +336,7 @@ export default function SchedulesPage() {
                     </tr>
                   ))}
                 </tbody>
-                <tfoot>
-                  <tr>
-                    <td>
-                      <button
-                        onClick={() => addAssociate(team.id)}
-                        className={styles.addButton}
-                        disabled={isLocked[team.id]}
-                      >
-                        + Add {team.name}
-                      </button>
-                    </td>
-                    {team.id === 'overnightAssociate'
-                      ? DAYS_OF_WEEK.map((d) => (
-                          <td key={d}>
-                            <button
-                              className={styles.loadButton}
-                              onClick={() => handleLoadRoster(d)}
-                              disabled={isLocked[team.id]}
-                            >
-                              Load Roster
-                            </button>
-                          </td>
-                        ))
-                      : dayLabels.map((lbl) => <td key={lbl} />)}
-                    <td className={styles.lockButtonCell}>
-                      <button
-                        className={`${styles.lockButton} ${isLocked[team.id] ? styles.locked : ''}`}
-                        onClick={() => handleLockToggle(team.id)}
-                      >
-                        {isLocked[team.id] ? 'Locked' : 'Lock'}
-                      </button>
-                    </td>
-                  </tr>
-                </tfoot>
               </table>
-            </div>
-
-            <div className={styles.chartContainer}>
-              <Bar
-                data={{
-                  labels,
-                  datasets: [
-                    {
-                      label: `Scheduled ${team.name} Headcount`,
-                      data: dataValues,
-                      backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                      borderColor: 'rgba(59, 130, 246, 1)',
-                      borderWidth: 1,
-                    },
-                  ],
-                }}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  scales: { y: { beginAtZero: true, suggestedMax } },
-                }}
-              />
             </div>
           </div>
         );
