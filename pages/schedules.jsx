@@ -160,14 +160,20 @@ export default function SchedulesPage() {
   const dateForDay = (day) => addDays(weekBase, DAY_OFFSETS[day]);
 
   const handleLockToggle = (teamName) => {
-    setIsLocked((prev) => {
-      const newState = { ...prev, [teamName]: !prev[teamName] };
-      if (typeof window !== "undefined") {
-        localStorage.setItem("scheduleLocks", JSON.stringify(newState));
-      }
-      toast.info(
-        ${teamName} schedule is now ${newState[teamName] ? "locked" : "unlocked"}.
-      );
+  setIsLocked((prev) => {
+    const newState = { ...prev, [teamName]: !prev[teamName] };
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("scheduleLocks", JSON.stringify(newState));
+    }
+
+    toast.info(
+      `${teamName} schedule is now ${newState[teamName] ? "locked" : "unlocked"}.`
+    );
+
+    return newState;
+  });
+};
       return newState;
     });
   };
