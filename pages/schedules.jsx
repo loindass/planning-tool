@@ -5,39 +5,32 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 import { Bar } from 'react-chartjs-2';
 import { Chart, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import Tabs from '../components/Tabs';
 import styles from './Schedules.module.css';
 import { addDays, toISODate } from '../src/utils/date';
 
 Chart.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-// Saturday -> Friday scheduling
 const DAYS_OF_WEEK = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 const DAY_OFFSETS = { saturday: 0, sunday: 1, monday: 2, tuesday: 3, wednesday: 4, thursday: 5, friday: 6 };
 
-// Saturday of the week containing dateOrIso
 const startOfWeekSat = (dateOrIso) => {
   const d = new Date(dateOrIso);
-  const day = d.getDay(); // 0..6
-  const back = (day - 6 + 7) % 7; // to previous Saturday
+  const day = d.getDay();
+  const back = (day - 6 + 7) % 7;
   d.setDate(d.getDate() - back);
   return toISODate(d);
 };
 
 export default function SchedulesPage() {
   const router = useRouter();
-
-  // Week anchor (Saturday)
   const [weekBase, setWeekBase] = useState(() => startOfWeekSat(new Date()));
-
-  // Template editor data (local “who works which day” grid)
   const [teamSchedules, setTeamSchedules] = useState({
     overnightAssociate: [],
     overnightMaintenance: [],
     modTeam: [],
     teamLead: [],
   });
-
-  // Locking per team
   const initialLockState = {
     overnightAssociate: true,
     overnightMaintenance: true,
@@ -51,11 +44,8 @@ export default function SchedulesPage() {
     }
     return initialLockState;
   });
-
-  // Weekly roster snapshot (what's actually in Cosmos for this week)
   const [weekRosters, setWeekRosters] = useState({ weekStart: weekBase, days: [] });
 
-  // Teams to render (Apparel removed)
   const TEAMS = [
     { id: 'overnightAssociate', name: 'Overnight Associate', targetHeadcount: 5 },
     { id: 'overnightMaintenance', name: 'Overnight Maintenance', targetHeadcount: 2 },
@@ -63,7 +53,6 @@ export default function SchedulesPage() {
     { id: 'teamLead', name: 'Team Lead', targetHeadcount: 1 },
   ];
 
-  // Load saved schedule templates (local app-data)
   useEffect(() => {
     (async () => {
       try {
@@ -81,7 +70,6 @@ export default function SchedulesPage() {
     })();
   }, []);
 
-  // Load weekly roster snapshot to prefill charts
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -94,9 +82,7 @@ export default function SchedulesPage() {
         if (!cancelled) setWeekRosters({ weekStart: weekBase, days: [] });
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [weekBase]);
 
   const addAssociate = (teamName) => {
@@ -150,19 +136,14 @@ export default function SchedulesPage() {
     }
   };
 
-  // Compute real YYYY-MM-DD for a given day in the current week
   const dateForDay = (day) => addDays(weekBase, DAY_OFFSETS[day]);
 
-  // Create/overwrite a day’s roster from the template (Overnight Associate only)
   const handleLoadRoster = async (day) => {
     if (isLocked.overnightAssociate) return toast.info('Cannot load roster while locked.');
-
     const names = teamSchedules.overnightAssociate
       .filter((a) => a.schedule[day] && (a.name || '').trim())
       .map((a) => a.name.trim());
-
     if (!names.length) return toast.info(`No associates on ${day}.`);
-
     const date = dateForDay(day);
     if (!window.confirm(`Create or overwrite roster for ${date} from the ${day} schedule?`)) return;
 
@@ -191,11 +172,8 @@ export default function SchedulesPage() {
         version: 1,
       });
       toast.success(`Roster loaded for ${date}`);
-
-      // Refresh charts
       const refreshed = await axios.get('/api/roster-range', { params: { weekStart: weekBase } });
       setWeekRosters(refreshed.data || { weekStart: weekBase, days: [] });
-
       router.push(`/roster?date=${encodeURIComponent(date)}`);
     } catch (err) {
       console.error(err);
@@ -216,15 +194,12 @@ export default function SchedulesPage() {
 
   const sorted = useMemo(() => {
     const out = {};
-    TEAMS.forEach(({ id }) => {
-      out[id] = [...teamSchedules[id]];
-    });
+    TEAMS.forEach(({ id }) => { out[id] = [...teamSchedules[id]]; });
     return out;
   }, [teamSchedules]);
 
   const dayLabels = useMemo(() => DAYS_OF_WEEK.map((d) => d.charAt(0).toUpperCase() + d.slice(1)), []);
 
-  // Build OA chart series from actual rosters if we have them
   const rosterCounts = useMemo(() => {
     const days = Array.isArray(weekRosters.days) ? weekRosters.days : [];
     return days.map((d) =>
@@ -249,7 +224,9 @@ export default function SchedulesPage() {
 
   return (
     <div className={styles.container}>
-      {/* ===== Weekly Schedule Header ===== */}
+      <Tabs onSaveSchedule={handleSaveTemplate} />
+
+      {/* Header container */}
       <div className={styles.headerCard}>
         <div className={styles.headerTop}>
           <h1 className={styles.pageTitle}>Weekly Schedule Templates</h1>
@@ -258,28 +235,20 @@ export default function SchedulesPage() {
 
         <div className={styles.toolbar}>
           <div className={styles.weekControls}>
-            <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, -7))}>
-              ◀
-            </button>
+            <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, -7))}>◀</button>
             <input
               type="date"
               className={styles.datePicker}
               value={weekBase}
               onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
-              title="Pick any date; we use that week Sat–Fri"
             />
-            <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, 7))}>
-              ▶
-            </button>
+            <button className={styles.navButton} onClick={() => setWeekBase(addDays(weekBase, 7))}>▶</button>
           </div>
-
-          <button className={styles.addButton} onClick={handleSaveTemplate}>
-            Save Templates
-          </button>
+          <button className={styles.addButton} onClick={handleSaveTemplate}>Save Templates</button>
         </div>
       </div>
 
-      {/* ===== Team Sections ===== */}
+      {/* Team Sections */}
       {TEAMS.map((team) => {
         const dailyTemplateCounts = DAYS_OF_WEEK.map(
           (day) => teamSchedules[team.id].filter((a) => a.schedule[day]).length
@@ -292,19 +261,13 @@ export default function SchedulesPage() {
         if (isOvernight) {
           const haveRosterCounts = rosterCounts.length === 7 && rosterCounts.some((n) => n > 0);
           dataValues = haveRosterCounts ? rosterCounts : dailyTemplateCounts;
-
           const totalAssociates = haveRosterCounts
             ? uniqueOANamesFromRosters
             : new Set(
                 teamSchedules.overnightAssociate
-                  .filter(
-                    (a) =>
-                      (a.name || '').trim() &&
-                      DAYS_OF_WEEK.some((d) => a.schedule[d])
-                  )
+                  .filter((a) => (a.name || '').trim() && DAYS_OF_WEEK.some((d) => a.schedule[d]))
                   .map((a) => (a.name || '').trim().toLowerCase())
               ).size;
-
           labels = [...dayLabels, 'Total Associates'];
           dataValues = [...dataValues, totalAssociates];
         }
