@@ -9,10 +9,10 @@
   color: #1e293b;
 }
 
-/* ===== Gradient Header ===== */
+/* ===== Header Card ===== */
 .headerCard {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: #f8fafc;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
   border-radius: 28px;
   box-shadow: 0 25px 45px rgba(30, 64, 175, 0.25);
   padding: 32px 36px;
@@ -32,17 +32,19 @@
 .pageTitle {
   font-size: 2rem;
   font-weight: 700;
+  color: #ffffff;
   margin: 0;
 }
 
 .headerMeta {
-  background: rgba(255, 255, 255, 0.18);
-  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 8px 18px;
   border-radius: 999px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.95);
+  color: #ffffff;
 }
 
+/* ===== Toolbar ===== */
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -57,34 +59,64 @@
   gap: 12px;
 }
 
+.dateWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.calendarIcon {
+  position: absolute;
+  left: 10px;
+  color: #2563eb;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.datePicker {
+  padding: 8px 12px 8px 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 1rem;
+}
+
 .navButton {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
   border-radius: 50%;
-  color: #fff;
+  color: #ffffff;
   width: 40px;
   height: 40px;
   display: grid;
   place-items: center;
-  cursor: pointer;
   font-size: 1.1rem;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .navButton:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Save button in header */
+.addButton {
   background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
 }
 
-.datePicker {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 1rem;
+.addButton:hover {
+  background: rgba(255, 255, 255, 0.4);
 }
 
-/* ===== Team Section Cards ===== */
+/* ===== Team Sections ===== */
 .teamSection {
   background: #ffffff;
   border-radius: 24px;
@@ -108,7 +140,7 @@
   overflow-x: auto;
   border-radius: 16px;
   border: 1px solid #e2e8f0;
-  background: #fff;
+  background: #ffffff;
 }
 
 .scheduleTable {
@@ -164,18 +196,9 @@
   transition: all 0.2s ease-in-out;
 }
 
-.addButton {
-  background: linear-gradient(135deg, #2563eb, #1e3a8a);
-  color: #fff;
-}
-
-.addButton:hover {
-  filter: brightness(1.1);
-}
-
 .removeButton {
   background: #ef4444;
-  color: #fff;
+  color: #ffffff;
 }
 
 .removeButton:hover {
@@ -221,7 +244,7 @@
   max-height: 300px;
 }
 
-/* ===== Responsive ===== */
+/* ===== Responsive Layouts ===== */
 @media (max-width: 900px) {
   .container {
     padding: 24px 16px;
@@ -229,6 +252,16 @@
 
   .headerCard {
     padding: 24px 20px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .weekControls {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .teamSection {
@@ -241,5 +274,24 @@
 
   .chartContainer::before {
     font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pageTitle {
+    font-size: 1.5rem;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .datePicker {
+    font-size: 0.9rem;
   }
 }
