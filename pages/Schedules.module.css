@@ -32,8 +32,9 @@
 .pageTitle {
   font-size: 2rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #ffffff !important; /* ← Force white text */
   margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); /* adds subtle contrast on blue */
 }
 
 .headerMeta {
