@@ -65,7 +65,7 @@ span {
   justify-content: center;
   gap: 18px;
   padding: 15px 0;
-  background-color: #f5f7ff;
+  background-color: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
 }
@@ -212,7 +212,6 @@ button.danger:hover,
   background-color: #b91c1c;
 }
 
-/* ===== Responsive Adjustments ===== */
 @media (max-width: 900px) {
   .appMain {
     padding: 24px 18px 36px;
@@ -297,7 +296,7 @@ button.danger:hover,
   }
 }
 
-/* ===== Navbar Layout ===== */
+/* Global nav spacing and layout improvements */
 nav {
   width: 100%;
   display: flex;
@@ -326,7 +325,6 @@ nav li {
 }
 
 nav a {
-  position: relative;
   text-decoration: none;
   color: var(--primary-blue);
   font-weight: 500;
@@ -336,64 +334,145 @@ nav a {
   transition: var(--transition);
 }
 
-/* ===== Underline Style for Active Page ===== */
-nav a.active,
-.navbar a.active,
-.tabBar a.active {
-  position: relative;
-  color: #1c64f2;
-  font-weight: 600;
-  background: none;
-  box-shadow: none;
-  transform: none;
+nav a:hover {
+  background: var(--primary-light);
+  color: #1e40af;
 }
 
-nav a.active::after,
-.navbar a.active::after,
-.tabBar a.active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
+nav a.active {
+  background-color: var(--primary-blue);
+  color: var(--text-light);
+}
+
+/* Align Save / Reset buttons */
+nav .actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-right: 40px;
+}
+
+@media (max-width: 1024px) {
+  nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  nav .actions {
+    justify-content: center;
+    margin: 10px 0;
+  }
+}
+
+/* Full-width layout overrides for data visualization pages */
+.grocery-heat-map-page .pageContainer,
+.grocery-heat-map-page .heatMapContainer,
+.shift-data-page .pageContainer,
+.shift-data-page .contentWrapper {
   width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, #1c64f2, #2563eb);
-  border-radius: 3px;
-  transition: width 0.3s ease;
+  max-width: 95vw;
+  margin: 0 auto;
+  padding: 0 2vw 48px;
+  box-sizing: border-box;
 }
 
-nav a::after,
-.navbar a::after,
-.tabBar a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #1c64f2, #2563eb);
-  border-radius: 3px;
-  transition: width 0.3s ease;
+/* ===== Mobile Navbar & Schedule Layout Fix v3 ===== */
+.navbar,
+.tabBar {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-nav a:hover::after,
-.navbar a:hover::after,
-.tabBar a:hover::after {
-  width: 100%;
+.navbar::-webkit-scrollbar,
+.tabBar::-webkit-scrollbar {
+  display: none;
 }
 
-nav a:hover,
-.navbar a:hover,
-.tabBar a:hover {
-  color: #2563eb;
+.navbar a,
+.tabBar a {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  text-align: center;
+  white-space: nowrap;
 }
 
-/* ===== Layout Overflow Fix ===== */
+.saveButton,
+.resetButton {
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+
+@media (max-width: 768px) {
+  .navbar,
+  .tabBar {
+    justify-content: flex-start;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .navbar a,
+  .tabBar a {
+    font-size: 0.9rem;
+    padding: 6px 8px;
+  }
+
+  .saveButton,
+  .resetButton {
+    min-width: 130px;
+    margin-left: 8px;
+  }
+
+  .tableWrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table th,
+  .table td {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .pageContainer,
+  .sectionCard {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 10px 24px;
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 0.9rem;
+  }
+
+  h1, h2 {
+    font-size: 1.2rem;
+  }
+
+  .saveButton,
+  .resetButton {
+    font-size: 0.85rem;
+  }
+}
+
+/* ===== Layout Overflow Fix (Prevents Page Leak & Horizontal Scroll) ===== */
 html, body {
   overflow-x: hidden;
   width: 100%;
 }
 
+/* prevent nested containers from exceeding viewport width */
 .appShell,
 .appMain,
 .pageContainer,
@@ -407,6 +486,7 @@ nav,
   box-sizing: border-box;
 }
 
+/* make sure gradient headers and metric blocks don't leak */
 .metricCard,
 .headerBanner,
 .shiftHeader {
@@ -414,204 +494,7 @@ nav,
   overflow-x: hidden;
 }
 
+/* optional safeguard for flex and grid children */
 * {
   min-width: 0;
-}
-
-/* ===== Contrast and Depth Enhancements ===== */
-.appShell {
-  background: linear-gradient(180deg, #f3f6ff 0%, #eaf1ff 100%);
-}
-
-.pageContainer {
-  background: #f9fbff;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(30, 64, 175, 0.08);
-  padding: 32px;
-}
-
-.sectionCard {
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 6px 16px rgba(30, 64, 175, 0.07);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.sectionCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(30, 64, 175, 0.1);
-}
-
-.headerBanner,
-.pageHeader {
-  background: linear-gradient(135deg, #1c64f2, #4338ca);
-  color: var(--text-light);
-  border-radius: 20px;
-  padding: 28px 32px;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
-}
-
-.metricCard {
-  background: var(--accent-gradient);
-  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
-  border: none;
-}
-
-body {
-  background: linear-gradient(180deg, #f4f7ff 0%, #eef3ff 100%);
-}
-
-/* ===== Fix underline clipping for active nav links ===== */
-nav,
-.navbar,
-.tabBar {
-  overflow: visible !important;
-}
-
-nav a,
-.navbar a,
-.tabBar a {
-  position: relative;
-  z-index: 1;
-}
-
-/* ===== ACTIVE PAGE GRADIENT HIGHLIGHT ===== */
-.tabBar a.active,
-.navbar a.active {
-  position: relative;
-  color: #ffffff; /* white text for contrast */
-  font-weight: 600;
-  background: linear-gradient(135deg, #1c64f2 0%, #4338ca 100%);
-  border-radius: 8px;
-  padding: 8px 14px;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-  transition: all 0.2s ease;
-}
-
-/* Keep your nice hover underline effect */
-.tabBar a:hover,
-.navbar a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* Optional subtle glow under active tab */
-.tabBar a.active::after,
-.navbar a.active::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  bottom: 2px;
-  width: 80%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 2px;
-}
-/* ===== ACTIVE TAB VISIBILITY BOOST ===== */
-.tabBar a.active,
-.navbar a.active {
-  background: linear-gradient(135deg, #1c64f2 0%, #2563eb 100%);
-  color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(30, 64, 175, 0.3);
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 8px 14px;
-  transition: all 0.2s ease-in-out;
-}
-
-.tabBar a.active::after,
-.navbar a.active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 2px;
-}
-
-/* Keep your hover underline effect exactly as-is */
-.tabBar a:hover,
-.navbar a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ===== ACTIVE PAGE GRADIENT HIGHLIGHT ===== */
-.tabBar a.active,
-.navbar a.active {
-  position: relative;
-  color: #ffffff !important;
-  font-weight: 600;
-  background: linear-gradient(135deg, #1c64f2 0%, #2563eb 100%);
-  border-radius: 6px;
-  padding: 8px 14px;
-  box-shadow: 0 2px 8px rgba(30, 64, 175, 0.3);
-  transition: all 0.2s ease-in-out;
-}
-
-/* Optional white glow underline */
-.tabBar a.active::after,
-.navbar a.active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 2px;
-}
-
-/* Keep your hover underline animation */
-.tabBar a:hover,
-.navbar a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ===== MOBILE LANDSCAPE FIX (Keep Navbar Side by Side) ===== */
-@media (max-width: 1024px) and (orientation: landscape) {
-  .navbar,
-  .tabBar {
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    white-space: nowrap !important;
-    justify-content: flex-start;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .navbar::-webkit-scrollbar,
-  .tabBar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .navbar a,
-  .tabBar a {
-    flex: 0 0 auto;
-    padding: 10px 12px;
-    font-size: 0.95rem;
-  }
-}
-
-/* ===== FIX BOX CLIPPING ON INSTRUCTIONS PAGE ===== */
-.pageContainer,
-.sectionCard,
-.headerBanner {
-  overflow: visible !important;
-  height: auto !important;
-  max-height: none !important;
-  box-sizing: border-box;
-}
-
-/* Prevent the page background from cropping inside scroll views */
-html,
-body {
-  height: auto !important;
-  min-height: 100vh;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
