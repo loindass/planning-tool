@@ -1,101 +1,88 @@
 /* pages/ShiftSummary.module.css */
 
+/* Root layout */
 .shiftSummaryPage {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-.summaryHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.pageHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.pageTitle {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--primary-blue);
-}
-
-.loadingBadge {
-  background: var(--primary-light);
-  color: var(--primary-blue);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-}
-
-.dateToolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.navButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--card-bg);
-  color: var(--text-dark);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 10px 18px;
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-  transition: var(--transition);
-}
-
-.navButton:hover,
-.navButton:focus-visible {
-  color: var(--primary-blue);
-  border-color: var(--primary-blue);
-  outline: none;
-  transform: translateY(-1px);
-}
-
-.navButtonIcon {
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.navLabel {
-  font-size: 0.9rem;
-}
-
-.dateField {
+/* --- Blue gradient header banner (matches Weekly Schedule) --- */
+.summaryBanner {
+  background: linear-gradient(135deg, #1c64f2, #4338ca);
+  border-radius: 18px;
+  box-shadow: 0 24px 40px rgba(30, 64, 175, 0.22);
+  padding: 24px 28px;
+  color: #fff;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  flex: 1 1 220px;
-  min-width: 180px;
-  max-width: 260px;
 }
 
-.dateLabel {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: rgba(30, 41, 59, 0.8);
+.bannerTitle {
+  margin: 0;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #fff;
 }
 
-.dateInput {
-  width: 100%;
+.bannerSubtitle {
+  margin: 0;
   font-size: 0.95rem;
+  opacity: 0.95;
+  color: #eaf0ff;
 }
 
+/* --- White date navigation bar --- */
+.dateBar {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+
+/* Blue rounded square arrow buttons */
+.navButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #1c64f2;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(28, 100, 242, 0.35);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.navButton:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+/* Centered date field between arrows */
+.dateBar input[type="date"] {
+  font-size: 0.95rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-dark);
+  text-align: center;
+  min-width: 150px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Main layout --- */
 .mainLayoutGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -108,6 +95,7 @@
   gap: 24px;
 }
 
+/* --- Section cards --- */
 .infoSection {
   display: flex;
   flex-direction: column;
@@ -122,7 +110,7 @@
 
 .sectionTitle {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 600;
   color: var(--text-dark);
 }
@@ -133,6 +121,7 @@
   color: rgba(30, 41, 59, 0.7);
 }
 
+/* --- Totals and metrics --- */
 .metricOverview {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -162,6 +151,7 @@
   color: var(--primary-blue);
 }
 
+/* --- Departments not worked --- */
 .formRow {
   display: flex;
   flex-wrap: wrap;
@@ -175,6 +165,16 @@
 
 .addDepartmentButton {
   padding: 10px 18px;
+  background: #1c64f2;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.addDepartmentButton:hover {
+  background: #2563eb;
 }
 
 .departmentsListContainer {
@@ -203,7 +203,6 @@
   border-radius: var(--radius);
   padding: 10px 14px;
   font-size: 0.95rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .departmentHours {
@@ -216,15 +215,12 @@
   color: #ef4444;
   cursor: pointer;
   font-size: 1.1rem;
-  line-height: 1;
   transition: var(--transition);
 }
 
-.removeDepartmentButton:hover,
-.removeDepartmentButton:focus-visible {
+.removeDepartmentButton:hover {
   color: #b91c1c;
   transform: scale(1.08);
-  outline: none;
 }
 
 .totalRow {
@@ -248,6 +244,7 @@
   color: var(--primary-blue);
 }
 
+/* --- Roster Metrics --- */
 .metricsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -262,34 +259,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-.helperText {
-  font-size: 0.85rem;
-  color: rgba(30, 41, 59, 0.7);
-}
-
-.helperList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.helperList ul {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-  color: rgba(30, 41, 59, 0.8);
-}
-
-.helperList ul li {
-  list-style: disc;
-}
-
+/* --- Shift Notes --- */
 .notesGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -312,17 +284,21 @@
   min-height: 120px;
   resize: vertical;
   font-size: 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
 }
 
+/* --- Email Summary --- */
 .actionsCard {
   display: flex;
-  justify-content: flex-end;
-  padding: 20px;
+  justify-content: center;
+  padding: 24px;
 }
 
-.buttonContainer {
+.buttonContainerCentered {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   width: 100%;
 }
 
@@ -331,52 +307,37 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 28px;
-  background: var(--accent-gradient);
-  color: var(--text-light);
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #1c64f2, #4338ca);
+  color: #fff;
   border-radius: 999px;
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.3px;
-  transition: var(--transition);
-  box-shadow: var(--shadow-md);
+  transition: 0.2s ease;
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.25);
 }
 
-.emailButton:hover,
-.emailButton:focus-visible {
+.emailButton:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
-  outline: none;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35);
 }
 
-@media (max-width: 900px) {
-  .metricValue {
-    font-size: 1.3rem;
-  }
-}
-
-@media (max-width: 700px) {
-  .summaryHeader {
-    gap: 16px;
+/* --- Responsive Tweaks --- */
+@media (max-width: 640px) {
+  .dateBar {
+    gap: 10px;
+    padding: 10px 12px;
   }
 
-  .actionsCard {
-    justify-content: center;
+  .navButton {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
   }
 
-  .buttonContainer {
-    justify-content: center;
-  }
-}
-
-@media (max-width: 540px) {
-  .navButton,
-  .dateField {
-    width: 100%;
-  }
-
-  .dateToolbar {
-    align-items: stretch;
+  .dateBar input[type="date"] {
+    min-width: 120px;
   }
 
   .actionsCard {

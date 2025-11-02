@@ -331,16 +331,9 @@ export default function SchedulesPage() {
 
         return (
           <section key={team.id} className={styles.teamCard}>
+            {/* Updated header: removed top lock/unlock button */}
             <div className={styles.cardHeader}>
               <span className={styles.cardTitle}>{team.name}</span>
-              <button
-                className={`${styles.lockBtn} ${
-                  isLocked[team.id] ? styles.locked : styles.unlocked
-                }`}
-                onClick={() => handleLockToggle(team.id)}
-              >
-                {isLocked[team.id] ? "Locked" : "Unlock"}
-              </button>
             </div>
 
             <div className={styles.tableWrapper}>
