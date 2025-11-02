@@ -1,209 +1,203 @@
-/* pages/Schedules.module.css */
-
-/* --- General Layout and Container Styles --- */
-.container {
-  padding: 20px;
+/* pages/schedules.module.css */
+.pageRoot {
   width: 100%;
-  max-width: 95vw; /* auto-scales like other pages */
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 32px 64px;
   box-sizing: border-box;
 }
 
-/* Lock button cell */
-.lockButtonCell {
-  text-align: right;
-  vertical-align: middle;
-  padding-right: 10px;
-  white-space: nowrap;
+.headerBanner {
+  background: linear-gradient(135deg, #1c64f2, #1e3a8a);
+  color: #ffffff;
+  padding: 28px 36px;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(30, 64, 175, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.lockButton {
-  padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  background-color: #f0f0f0;
+.headerTitle {
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+.headerSub {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
+/* Adjust Week Section */
+.adjustWeekCard {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px 24px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.adjustWeekControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.navIconBtn {
+  background: #2563eb;
+  border: none;
+  color: #ffffff;
+  font-size: 1.2rem;
+  padding: 6px 12px;
+  border-radius: 6px;
   cursor: pointer;
-  font-size: 0.9em;
-  min-width: 80px;
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease-in-out;
 }
 
-.lockButton:hover {
-  background-color: #e0e0e0;
+.navIconBtn:hover {
+  background: #1e40af;
 }
 
-.lockButton.locked {
-  background-color: #dc3545;
-  color: white;
-  border-color: #c82333;
-}
-
-.lockButton.locked:hover {
-  background-color: #c82333;
-}
-
-/* --- Common / Layout Styles --- */
-.header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.title {
-  font-size: 2.5em;
-  color: #1c64f2;
-  margin-top: 0;
+.weekBadge {
   font-weight: 600;
+  color: #1e3a8a;
 }
 
-.teamSection {
-  background-color: #f9f9f9;
-  border: 1px solid #e0e0e0;
+/* Team Section */
+.teamCard {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cardTitle {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1c64f2;
+}
+
+/* Buttons */
+.lockBtn {
+  border: none;
   border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 30px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-/* --- Schedule Table Styles --- */
+.locked {
+  background: #dc2626;
+  color: white;
+}
+
+.unlocked {
+  background: #22c55e;
+  color: white;
+}
+
+.addBtn,
+.loadBtn {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.addBtn:hover,
+.loadBtn:hover {
+  background: #1e40af;
+}
+
+.removeBtn {
+  background: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.removeBtn:hover {
+  background: #b91c1c;
+}
+
+/* Table */
+.tableWrapper {
+  overflow-x: auto;
+}
+
 .scheduleTable {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 20px;
-  font-size: 0.9em;
-  table-layout: fixed;
 }
 
 .scheduleTable th,
 .scheduleTable td {
-  border: 1px solid #ddd;
-  padding: 10px;
+  border: 1px solid #e2e8f0;
   text-align: center;
-  vertical-align: middle;
-  word-wrap: break-word;
+  padding: 8px;
 }
 
 .scheduleTable th {
-  background-color: #eaf1f8;
+  background: #eff6ff;
   font-weight: 600;
-  color: #1e293b;
+  color: #1e3a8a;
 }
 
-.scheduleTable td {
-  background-color: #fff;
+/* Chart */
+.chartCard {
+  width: 100%;
+  height: 260px;
+  padding: 10px;
 }
 
-.associateColumn {
-  text-align: left;
-  width: 150px;
-  min-width: 120px;
-}
+/* Responsive */
+@media (max-width: 900px) {
+  .headerTitle {
+    font-size: 1.6rem;
+  }
 
-.actionCell {
-  width: 80px;
-  min-width: 70px;
-}
-
-.removeButton,
-.addButton,
-.loadButton {
-  padding: 6px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85em;
-  border: none;
-  transition: background-color 0.2s ease;
-}
-
-.removeButton:hover {
-  background-color: #ff6347;
-  color: white;
-}
-
-.addButton {
-  background-color: #4caf50;
-  color: white;
-}
-
-.addButton:hover {
-  background-color: #45a049;
-}
-
-.loadButton {
-  background-color: #007bff;
-  color: white;
-}
-
-.loadButton:hover {
-  background-color: #0056b3;
-}
-
-.buttonRow {
-  text-align: left;
-  padding-top: 15px;
-  padding-bottom: 15px;
-}
-
-/* --- Chart and Section Styles --- */
-.chartContainer {
-  padding: 20px;
-  background-color: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  margin-top: 20px;
-  height: 300px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-}
-
-.sectionSeparator {
-  border: 0;
-  height: 1px;
-  background-color: #eee;
-  margin: 40px 0;
-}
-
-/* --- Responsive Adjustments --- */
-@media (max-width: 1024px) {
-  .container {
-    max-width: 96vw;
+  .teamCard {
     padding: 16px;
-  }
-
-  .scheduleTable {
-    font-size: 0.85em;
-  }
-}
-
-@media (max-width: 768px) {
-  .container {
-    max-width: 98vw;
-    padding: 12px;
   }
 
   .scheduleTable th,
   .scheduleTable td {
-    padding: 8px;
-    font-size: 0.8em;
-  }
-
-  .addButton,
-  .removeButton,
-  .loadButton {
-    font-size: 0.8em;
-    padding: 5px 8px;
+    padding: 6px;
   }
 }
 
-@media (max-width: 480px) {
-  .container {
-    max-width: 99vw;
-    padding: 8px;
+@media (max-width: 600px) {
+  .adjustWeekControls {
+    flex-direction: column;
   }
 
-  .scheduleTable {
-    font-size: 0.75em;
+  .navIconBtn {
+    width: 100%;
+  }
+
+  .weekBadge {
+    text-align: center;
   }
 }
