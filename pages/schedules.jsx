@@ -1,4 +1,5 @@
-// pages/schedules.jsx
+"use client"; // ensures client rendering if you’re on Next 13+
+
 import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -48,31 +49,22 @@ const startOfWeekSat = (dateOrIso) => {
 
 export default function SchedulesPage() {
   const router = useRouter();
-  const [weekBase, setWeekBase] = useState(() => startOfWeekSat(new Date()));
+  const [isClient, setIsClient] = useState(false);
+  const [weekBase, setWeekBase] = useState("");
   const [teamSchedules, setTeamSchedules] = useState({
     overnightAssociate: [],
     overnightMaintenance: [],
     modTeam: [],
     teamLead: [],
   });
-
-  const defaultLocks = {
+  const [isLocked, setIsLocked] = useState({
     overnightAssociate: true,
     overnightMaintenance: true,
     modTeam: true,
     teamLead: true,
-  };
-
-  const [isLocked, setIsLocked] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("scheduleLocks");
-      return saved ? JSON.parse(saved) : defaultLocks;
-    }
-    return defaultLocks;
   });
-
   const [weekRosters, setWeekRosters] = useState({
-    weekStart: weekBase,
+    weekStart: "",
     days: [],
   });
 
@@ -83,8 +75,21 @@ export default function SchedulesPage() {
     { id: "teamLead", name: "Team Lead", targetHeadcount: 1 },
   ];
 
-  // Load saved schedule templates
+  // Initialize client-only values
   useEffect(() => {
+    setIsClient(true);
+    setWeekBase(startOfWeekSat(new Date()));
+
+    // Load lock states from localStorage
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("scheduleLocks");
+      if (saved) setIsLocked(JSON.parse(saved));
+    }
+  }, []);
+
+  // Only run effects after client mount
+  useEffect(() => {
+    if (!isClient || !weekBase) return;
     (async () => {
       try {
         const { data } = await axios.get("/api/app-data");
@@ -99,10 +104,10 @@ export default function SchedulesPage() {
         console.warn("Couldn't load schedule templates.");
       }
     })();
-  }, []);
+  }, [isClient, weekBase]);
 
-  // Load weekly roster snapshot
   useEffect(() => {
+    if (!isClient || !weekBase) return;
     let cancelled = false;
     (async () => {
       try {
@@ -111,15 +116,14 @@ export default function SchedulesPage() {
         });
         if (!cancelled)
           setWeekRosters(res.data || { weekStart: weekBase, days: [] });
-      } catch (e) {
-        console.error("Load weekly rosters failed", e);
+      } catch {
         if (!cancelled) toast.error("Could not load weekly rosters.");
-        if (!cancelled) setWeekRosters({ weekStart: weekBase, days: [] });
       }
     })();
     return () => (cancelled = true);
-  }, [weekBase]);
+  }, [isClient, weekBase]);
 
+  // Helpers
   const dateForDay = (day) => addDays(weekBase, DAY_OFFSETS[day]);
 
   const addAssociate = (team) => {
@@ -216,12 +220,12 @@ export default function SchedulesPage() {
       });
       setWeekRosters(refreshed.data || { weekStart: weekBase, days: [] });
       router.push(`/roster?date=${encodeURIComponent(date)}`);
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error(`Failed to load roster for ${date}`);
     }
   };
 
+  // Derived data
   const sorted = useMemo(() => {
     const out = {};
     TEAMS.forEach(({ id }) => (out[id] = [...teamSchedules[id]]));
@@ -254,6 +258,8 @@ export default function SchedulesPage() {
     );
     return set.size;
   }, [weekRosters]);
+
+  if (!isClient || !weekBase) return null;
 
   // Header banner
   const HeaderBar = () => (
