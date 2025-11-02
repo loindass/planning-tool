@@ -397,72 +397,120 @@ export default function ShiftSummary() {
   };
 
   return (
-    <div className={styles.shiftSummaryContainer}>
+    <div className={`pageContainer ${styles.shiftSummaryPage}`}>
       <Tabs onSaveShiftSummary={handleSaveShiftSummary} />
 
-      {/* Date toolbar */}
-      <div style={{ display: "flex", gap: 8, alignItems: "center", margin: "12px 0" }}>
-        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, +1))}>▶</button>
-        {loading && <span style={{ marginLeft: 8 }}>Loading…</span>}
-      </div>
+      <section className={`sectionCard ${styles.summaryHeader}`}>
+        <div className={styles.pageHeader}>
+          <h2 className={styles.pageTitle}>Shift Summary</h2>
+          {loading && <span className={styles.loadingBadge}>Loading…</span>}
+        </div>
 
-      <h2 className={styles.pageTitle}>Shift Summary</h2>
+        <div className={styles.dateToolbar}>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, -1))}
+          >
+            <span className={styles.navButtonIcon} aria-hidden="true">
+              ◀
+            </span>
+            <span className={styles.navLabel}>Previous Day</span>
+          </button>
+
+          <label className={styles.dateField}>
+            <span className={styles.dateLabel}>Summary Date</span>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className={styles.dateInput}
+            />
+          </label>
+
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, +1))}
+          >
+            <span className={styles.navLabel}>Next Day</span>
+            <span className={styles.navButtonIcon} aria-hidden="true">
+              ▶
+            </span>
+          </button>
+        </div>
+      </section>
 
       <div className={styles.mainLayoutGrid}>
-        {/* LEFT COLUMN */}
-        <div className={styles.columnLeft}>
-          <div className={styles.infoBox}>
-            <label className={styles.sectionTitle}>Total Associate Hours</label>
-            <div className={styles.valueDisplay}>{fmt(shiftDataTotals.totalAssociateHours)}</div>
-          </div>
+        <div className={styles.columnStack}>
+          <section className={`sectionCard ${styles.infoSection}`}>
+            <header className={styles.sectionHeader}>
+              <h3 className={styles.sectionTitle}>Daily Totals</h3>
+              <p className={styles.sectionHint}>Pulled from roster and workload data</p>
+            </header>
 
-          <div className={styles.infoBox}>
-            <label className={styles.sectionTitle}>Total Work Load Hours</label>
-            <div className={styles.valueDisplay}>{fmt(shiftDataTotals.totalWorkLoadHours)}</div>
-          </div>
+            <div className={styles.metricOverview}>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Total Associate Hours</span>
+                <span className={styles.metricValue}>{fmt(shiftDataTotals.totalAssociateHours)}</span>
+              </div>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Total Workload Hours</span>
+                <span className={styles.metricValue}>{fmt(shiftDataTotals.totalWorkLoadHours)}</span>
+              </div>
+              <div className={styles.metricCard}>
+                <span className={styles.metricLabel}>Associate Hours to Workload</span>
+                <span className={styles.metricValue}>{fmt(shiftDataTotals.gap)}</span>
+              </div>
+            </div>
+          </section>
 
-          <div className={styles.infoBox}>
-            <label className={styles.sectionTitle}>Associate Hours to Work Load</label>
-            <div className={styles.valueDisplay}>{fmt(shiftDataTotals.gap)}</div>
-          </div>
+          <section className={`sectionCard ${styles.infoSection}`}>
+            <header className={styles.sectionHeader}>
+              <h3 className={styles.sectionTitle}>Departments Not Worked</h3>
+              <p className={styles.sectionHint}>Select departments and track the workload impact</p>
+            </header>
 
-          <div>
-            <label className={styles.sectionTitle}>Departments Not Worked</label>
-
-            <select
-              className={styles.inputField}
-              value={notWorked}
-              onChange={(e) => setNotWorked(e.target.value)}
-            >
-              <option value="">-- Select a Department --</option>
-              {departmentsList.map((dep) => {
-                const hrs = workloadHoursByDep?.[dep] ?? 0;
-                return (
-                  <option key={dep} value={dep}>
-                    {dep} {hrs ? `(${fmt(hrs, 2)} hrs)` : ""}
+            <div className={styles.formRow}>
+              <select
+                className={styles.selectField}
+                value={notWorked}
+                onChange={(e) => setNotWorked(e.target.value)}
+              >
+                <option value="">Select department…</option>
+                {departmentsList.map((department) => (
+                  <option key={department} value={department}>
+                    {department}
                   </option>
-                );
-              })}
-            </select>
-
-            <button onClick={addDepartmentNotWorked} className={styles.addDepartmentButton}>
-              Add Department
-            </button>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={`addButton ${styles.addDepartmentButton}`}
+                onClick={addDepartmentNotWorked}
+              >
+                Add
+              </button>
+            </div>
 
             <div className={styles.departmentsListContainer}>
               {selectedDepartmentsNotWorked.length === 0 ? (
-                <p>No departments selected.</p>
+                <p className={styles.emptyState}>No departments selected.</p>
               ) : (
-                selectedDepartmentsNotWorked.map((dep, i) => {
-                  const hrs = workloadHoursByDep?.[dep] ?? 0;
+                selectedDepartmentsNotWorked.map((dep) => {
+                  const hours = workloadHoursByDep?.[dep] ?? 0;
                   return (
-                    <div key={`${dep}-${i}`} className={styles.departmentItem}>
-                      <span>
-                        {dep} <span style={{ opacity: 0.8 }}>({fmt(hrs, 2)} hrs)</span>
-                      </span>
-                      <button onClick={() => removeDepartmentNotWorked(dep)} className={styles.removeDepartmentButton}>
+                    <div key={dep} className={styles.departmentItem}>
+                      <div>
+                        <strong>{dep}</strong>
+                        <span className={styles.departmentHours}> ({fmt(hours, 2)} hrs)</span>
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.removeDepartmentButton}
+                        onClick={() => removeDepartmentNotWorked(dep)}
+                        aria-label={`Remove ${dep}`}
+                      >
                         &times;
                       </button>
                     </div>
@@ -471,29 +519,32 @@ export default function ShiftSummary() {
               )}
             </div>
 
-            <div className={styles.infoBox} style={{ marginTop: 8 }}>
-              <label className={styles.sectionTitle}>Total Hours Not Worked</label>
-              <div className={styles.valueDisplay}>{fmt(selectedNotWorkedHours, 2)}</div>
+            <div className={styles.totalRow}>
+              <span className={styles.totalLabel}>Total Hours Not Worked</span>
+              <span className={styles.totalValue}>{fmt(selectedNotWorkedHours, 2)}</span>
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* RIGHT COLUMN */}
-        <div className={styles.columnRight}>
-          <div className={styles.infoBox}>
+        <div className={styles.columnStack}>
+          <section className={`sectionCard ${styles.infoSection}`}>
+            <header className={styles.sectionHeader}>
+              <h3 className={styles.sectionTitle}>Roster Metrics</h3>
+            </header>
+
             <div className={styles.metricsGrid}>
-              <div>
-                <label className={styles.sectionTitle}>Call Out %</label>
-                <div className={styles.valueDisplay}>{fmt(callOutPercent, 2)}%</div>
+              <div className={styles.metricBlock}>
+                <span className={styles.metricLabel}>Call Out %</span>
+                <span className={styles.metricValue}>{fmt(callOutPercent, 2)}%</span>
                 {totalAssociates > 0 && (
-                  <div className={styles.helperText}>
+                  <span className={styles.helperText}>
                     ({callOutCount}/{totalAssociates})
-                  </div>
+                  </span>
                 )}
                 {callOutNames.length > 0 && (
                   <div className={styles.helperList}>
-                    <strong>Call Outs:</strong>
-                    <ul style={{ marginTop: 4, paddingLeft: 18 }}>
+                    <span className={styles.helperText}>Call Outs:</span>
+                    <ul>
                       {callOutNames.map((n, i) => (
                         <li key={i}>{n}</li>
                       ))}
@@ -502,46 +553,61 @@ export default function ShiftSummary() {
                 )}
               </div>
 
-              <div>
-                <label className={styles.sectionTitle}>Total Volume (Freight)</label>
-                <div className={styles.valueDisplay}>{fmt(freightTotal, 0)}</div>
+              <div className={styles.metricBlock}>
+                <span className={styles.metricLabel}>Total Volume (Freight)</span>
+                <span className={styles.metricValue}>{fmt(freightTotal, 0)}</span>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className={styles.infoBox}>
-            <label className={styles.sectionTitle}>Shift Notes</label>
-            <div className={styles.notesContentBox}>
-              <div>
-                <label className={styles.noteLabel}>Wins:</label>
+          <section className={`sectionCard ${styles.infoSection}`}>
+            <header className={styles.sectionHeader}>
+              <h3 className={styles.sectionTitle}>Shift Notes</h3>
+            </header>
+
+            <div className={styles.notesGrid}>
+              <div className={styles.noteGroup}>
+                <label className={styles.noteLabel} htmlFor="note-wins">
+                  Wins
+                </label>
                 <textarea
+                  id="note-wins"
                   className={styles.textareaField}
-                  rows={2}
+                  rows={3}
                   value={notes.wins}
                   onChange={(e) => handleNoteChange("wins", e.target.value)}
                 />
               </div>
-              <div>
-                <label className={styles.noteLabel}>Opportunities:</label>
+              <div className={styles.noteGroup}>
+                <label className={styles.noteLabel} htmlFor="note-opportunities">
+                  Opportunities
+                </label>
                 <textarea
+                  id="note-opportunities"
                   className={styles.textareaField}
-                  rows={2}
+                  rows={3}
                   value={notes.opportunities}
                   onChange={(e) => handleNoteChange("opportunities", e.target.value)}
                 />
               </div>
-              <div>
-                <label className={styles.noteLabel}>Barriers:</label>
+              <div className={styles.noteGroup}>
+                <label className={styles.noteLabel} htmlFor="note-barriers">
+                  Barriers
+                </label>
                 <textarea
+                  id="note-barriers"
                   className={styles.textareaField}
-                  rows={2}
+                  rows={3}
                   value={notes.barriers}
                   onChange={(e) => handleNoteChange("barriers", e.target.value)}
                 />
               </div>
-              <div>
-                <label className={styles.noteLabel}>Notes:</label>
+              <div className={styles.noteGroup}>
+                <label className={styles.noteLabel} htmlFor="note-other">
+                  Notes
+                </label>
                 <textarea
+                  id="note-other"
                   className={styles.textareaField}
                   rows={4}
                   value={notes.otherNotes}
@@ -549,20 +615,22 @@ export default function ShiftSummary() {
                 />
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 
       {/* Email action: Outlook app → mailto → Outlook Web */}
-      <div className={styles.buttonContainer} style={{ gap: 8 }}>
-        <a
-          href={outlookAppHref}          // initial deep link
-          onClick={handleEmailClick}     // orchestrates fallbacks
-          className={styles.emailButton}
-        >
-          Email Summary
-        </a>
-      </div>
+      <section className={`sectionCard ${styles.actionsCard}`}>
+        <div className={styles.buttonContainer}>
+          <a
+            href={outlookAppHref} // initial deep link
+            onClick={handleEmailClick} // orchestrates fallbacks
+            className={styles.emailButton}
+          >
+            Email Summary
+          </a>
+        </div>
+      </section>
     </div>
   );
 }
