@@ -193,73 +193,99 @@ export default function ZoningPage() {
   const goDay = (n) => setDate(addDays(date, n));
 
   return (
-    <div className={styles.page}>
+    <div className={`pageContainer ${styles.zoningPage}`}>
       <Tabs onSaveZoning={handleSave} />
 
-      {/* Date strip ABOVE the title */}
+      <section className={styles.bannerSection}>
+        <div className={styles.bannerContent}>
+          <h1 className={styles.bannerTitle}>Zoning Map</h1>
+          <p className={styles.bannerSubtitle}>Assign team members to store zones</p>
+        </div>
+      </section>
+
       <div className={styles.dateBar}>
-        <button className={styles.navBtn} onClick={() => goDay(-1)} aria-label="Previous Day">◀</button>
+        <button className={styles.navButton} onClick={() => goDay(-1)} aria-label="Previous Day">
+          <span aria-hidden="true">&#8249;</span>
+        </button>
         <input
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
           className={styles.dateInput}
         />
-        <button className={styles.navBtn} onClick={() => goDay(+1)} aria-label="Next Day">▶</button>
+        <button className={styles.navButton} onClick={() => goDay(+1)} aria-label="Next Day">
+          <span aria-hidden="true">&#8250;</span>
+        </button>
       </div>
 
-      <h1>Zoning Map</h1>
-
       {/* Top controls */}
-      <section className={styles.controls}>
-        <div className={styles.row}>
-          <label>
-            Minutes available
+      <section className={`${styles.sectionCard} ${styles.controlsSection}`}>
+        <div className={styles.inputsGrid}>
+          <div className={styles.inputCard}>
+            <label className={styles.inputLabel} htmlFor="minutesAvailable">Minutes Available</label>
             <input
+              id="minutesAvailable"
               type="number"
               min={0}
               value={minutesAvailable}
               onChange={e => setMinutesAvailable(Number(e.target.value))}
+              className={styles.numberInput}
             />
-          </label>
+          </div>
 
-          <label>
-            Minutes per aisle
+          <div className={styles.inputCard}>
+            <label className={styles.inputLabel} htmlFor="minutesPerAisle">Minutes Per Aisle</label>
             <input
+              id="minutesPerAisle"
               type="number"
               min={0}
               value={minutesPerAisle}
               onChange={e => setMinutesPerAisle(Number(e.target.value))}
+              className={styles.numberInput}
             />
-          </label>
+          </div>
 
-          <label>
-            Associates available
+          <div className={styles.inputCard}>
+            <label className={styles.inputLabel} htmlFor="crewAvailable">Associates Available</label>
             <input
+              id="crewAvailable"
               type="number"
               min={0}
               value={crewAvailable}
               onChange={e => setCrewAvailable(Number(e.target.value))}
+              className={styles.numberInput}
             />
-          </label>
+          </div>
+        </div>
 
-          <div className={styles.summaryPills}>
-            <span>Aisles: <b>{totals.units}</b></span>
-            <span>Suggested: <b>{totals.suggested}</b></span>
-            <span>Assigned: <b>{totals.assigned}</b></span>
-            <span>
-              Remaining Associates:{" "}
-              <b className={totals.assigned > crewAvailable ? styles.warn : ""}>
-                {crewAvailable - totals.assigned}
-              </b>
-            </span>
+        <div className={styles.metricsRow}>
+          <div className={`${styles.metricCard} ${styles.metricPrimary}`}>
+            <span className={styles.metricLabel}>Total Aisles</span>
+            <span className={styles.metricValue}>{totals.units}</span>
+          </div>
+          <div className={`${styles.metricCard} ${styles.metricPrimary}`}>
+            <span className={styles.metricLabel}>Suggested Associates</span>
+            <span className={styles.metricValue}>{totals.suggested}</span>
+          </div>
+          <div className={`${styles.metricCard} ${styles.metricNeutral}`}>
+            <span className={styles.metricLabel}>Assigned Associates</span>
+            <span className={styles.metricValue}>{totals.assigned}</span>
+          </div>
+          <div
+            className={`${styles.metricCard} ${crewAvailable - totals.assigned < 0 ? styles.metricWarning : styles.metricSuccess}`}
+          >
+            <span className={styles.metricLabel}>Remaining Associates</span>
+            <span className={styles.metricValue}>{crewAvailable - totals.assigned}</span>
           </div>
         </div>
       </section>
 
       {/* Map */}
-      <section className={styles.mapCard}>
-        <div className={styles.mapHeader}>Store Map</div>
+      <section className={`${styles.sectionCard} ${styles.mapSection}`}>
+        <div className={styles.mapHeader}>
+          <h2>Store Map</h2>
+          <p>Visualize coverage and assignments across every zone.</p>
+        </div>
 
         <div className={styles.canvasWrap}>
           <div className={styles.canvas}>
@@ -275,7 +301,7 @@ export default function ZoningPage() {
 
                 <div className={styles.zoneBody}>
                   <label className={styles.aisleRow}>
-                    <span>Aisle:</span>
+                    <span>Aisles</span>
                     <input
                       className={styles.aisleInput}
                       type="number"
@@ -301,7 +327,7 @@ export default function ZoningPage() {
                   ))}
 
                   <div className={styles.suggestText}>
-                    Suggested: <b>{z.suggested}</b>
+                    Suggested Coverage: <b>{z.suggested}</b>
                   </div>
                 </div>
               </div>
@@ -311,24 +337,36 @@ export default function ZoningPage() {
       </section>
 
       {/* Collapsible table (Assigned & Gap auto from dropdowns) */}
-      <section className={styles.tableCard} aria-label="Zoning Table">
-        <div className={styles.cardHeader}>
+      <section className={`${styles.sectionCard} ${styles.tableSection}`} aria-label="Zoning Table">
+        <div className={styles.tableHeader}>
+          <div>
+            <h2>Zoning Details</h2>
+            <p>Review aisles, suggested staffing, and gaps for each area.</p>
+          </div>
           <button
             type="button"
             className={styles.collapseBtn}
             aria-expanded={showTable}
             onClick={() => setShowTable(s => !s)}
           >
-            {showTable ? "Hide Table ▲" : "Show Table ▼"}
+            {showTable ? "Hide Table" : "Show Table"}
           </button>
+        </div>
 
-          <div className={styles.pillsRight}>
-            <span>Aisles: <b>{totals.units}</b></span>
-            <span>Suggested: <b>{totals.suggested}</b></span>
-            <span>Assigned: <b>{totals.assigned}</b></span>
-            <span className={totals.assigned > crewAvailable ? styles.warn : ""}>
-              Remaining Associates: <b>{crewAvailable - totals.assigned}</b>
-            </span>
+        <div className={styles.tableMetrics}>
+          <div className={`${styles.metricPill} ${styles.metricPillPrimary}`}>
+            Aisles <span>{totals.units}</span>
+          </div>
+          <div className={`${styles.metricPill} ${styles.metricPillPrimary}`}>
+            Suggested <span>{totals.suggested}</span>
+          </div>
+          <div className={`${styles.metricPill} ${styles.metricPillNeutral}`}>
+            Assigned <span>{totals.assigned}</span>
+          </div>
+          <div
+            className={`${styles.metricPill} ${crewAvailable - totals.assigned < 0 ? styles.metricPillWarning : styles.metricPillSuccess}`}
+          >
+            Remaining <span>{crewAvailable - totals.assigned}</span>
           </div>
         </div>
 
@@ -337,11 +375,11 @@ export default function ZoningPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Zone</th>
-                  <th>Aisles</th>
-                  <th>Suggested</th>
-                  <th>Assigned</th>
-                  <th>Gap</th>
+                  <th scope="col">Zone</th>
+                  <th scope="col">Aisles</th>
+                  <th scope="col">Suggested</th>
+                  <th scope="col">Assigned</th>
+                  <th scope="col">Gap</th>
                 </tr>
               </thead>
               <tbody>
@@ -378,6 +416,10 @@ export default function ZoningPage() {
           </div>
         )}
       </section>
+
+      <button type="button" className={styles.fab} onClick={handleSave}>
+        Save Zoning Map
+      </button>
     </div>
   );
 }
