@@ -183,31 +183,84 @@ export default function GroceryHeatMapPage() {
     hours: AISLE_LAYOUT.reduce((s, g) => s + getGroupTotals(g.aisles).totalHours, 0),
   };
 
+  const averageCasesPerHour = finalTotals.hours > 0 ? finalTotals.cases / finalTotals.hours : 0;
+  const formatNumber = (value, fractionDigits = 0) => {
+    if (!Number.isFinite(value)) return '0';
+    return value.toLocaleString(undefined, {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    });
+  };
+
   return (
-    <div className={styles.container}>
+    <div className={`pageContainer ${styles.heatMapPage}`}>
       <Tabs onSaveHeatMap={handleSaveHeatMap} />
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '12px 0' }}>
-        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, 1))}>▶</button>
-        {loading && <span>Loading…</span>}
-      </div>
+      <section className={styles.banner}>
+        <h2 className={styles.bannerTitle}>Grocery Heat Map</h2>
+        <p className={styles.bannerSubtitle}>
+          Track workload distribution and aisle productivity by department.
+        </p>
+      </section>
 
-      <h1 className={styles.title}>Grocery Heat Map</h1>
+      <section className={styles.dateBar}>
+        <button className={styles.navButton} onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">
+          ◀
+        </button>
+        <div className={styles.dateField}>
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className={styles.dateInput}
+          />
+          {loading && <span className={styles.loadingHint}>Loading…</span>}
+        </div>
+        <button className={styles.navButton} onClick={() => setDate(addDays(date, 1))} aria-label="Next day">
+          ▶
+        </button>
+      </section>
 
-      <div className={styles.tableWrapper}>
-        <table className={styles.heatMapTable}>
-          <thead>
-            <tr>
-              <th>Aisle</th>
-              <th>Case Totals</th>
-              <th>Combined Totals</th>
-              <th>Total Hours</th>
-              <th>Assignment</th>
-            </tr>
-          </thead>
-          <tbody>
+      <section className={`sectionCard ${styles.metricsSection}`}>
+        <header className={styles.sectionHeader}>
+          <h3 className={styles.sectionTitle}>Department Snapshot</h3>
+          <p className={styles.sectionHint}>Aggregate workload metrics for today&apos;s grocery teams.</p>
+        </header>
+        <div className={styles.metricOverview}>
+          <div className={styles.metricCard}>
+            <span className={styles.metricLabel}>Total Case Count</span>
+            <span className={styles.metricValue}>{formatNumber(finalTotals.cases, 0)}</span>
+          </div>
+          <div className={styles.metricCard}>
+            <span className={styles.metricLabel}>Total Hours</span>
+            <span className={styles.metricValue}>{formatNumber(finalTotals.hours, 2)}</span>
+          </div>
+          <div className={styles.metricCard}>
+            <span className={styles.metricLabel}>Average Cases per Hour</span>
+            <span className={styles.metricValue}>{formatNumber(averageCasesPerHour, 2)}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className={`sectionCard ${styles.heatMapSection}`}>
+        <header className={styles.sectionHeaderBar}>
+          <div>
+            <h3 className={styles.sectionBarTitle}>Heat Map Overview</h3>
+            <p className={styles.sectionBarSubtitle}>Input totals by aisle and assign team coverage.</p>
+          </div>
+        </header>
+        <div className={styles.tableScroll}>
+          <table className={styles.heatMapTable}>
+            <thead>
+              <tr>
+                <th className={styles.headerCell}>Aisle</th>
+                <th className={styles.headerCell}>Case Totals</th>
+                <th className={styles.headerCell}>Combined Totals</th>
+                <th className={styles.headerCell}>Total Hours</th>
+                <th className={styles.headerCell}>Assignment</th>
+              </tr>
+            </thead>
+            <tbody>
             {AISLE_LAYOUT.map((group) => {
               const groupTotals = getGroupTotals(group.aisles);
               const groupKey = group.aisles[0];
@@ -223,21 +276,23 @@ export default function GroceryHeatMapPage() {
                       type="number"
                       value={aisleData.find(a => a.aisle === aisle)?.caseTotal || ''}
                       onChange={(e) => handleCaseChange(aisle, e.target.value)}
+                      className={styles.caseInput}
                     />
                   </td>
 
                   {idx === 0 && (
                     <>
                       <td rowSpan={group.aisles.length} className={`${styles.outputCell} ${styles.combinedTotalsCell}`}>
-                        {groupTotals.combinedTotal}
+                        {formatNumber(groupTotals.combinedTotal, 0)}
                       </td>
                       <td rowSpan={group.aisles.length} className={`${styles.outputCell} ${styles.totalHoursCell}`}>
-                        {groupTotals.totalHours.toFixed(2)}
+                        {formatNumber(groupTotals.totalHours, 2)}
                       </td>
                       <td rowSpan={group.aisles.length} className={styles.assignmentCell}>
                         <select
                           value={saved}
                           onChange={(e) => handleGroupAssignmentChange(groupKey, e.target.value)}
+                          className={styles.assignmentSelect}
                         >
                           <option value="">-- Select --</option>
                           {options.map(name => (
@@ -252,15 +307,23 @@ export default function GroceryHeatMapPage() {
             })}
 
             <tr className={styles.totalsRow}>
-              <td>Totals</td>
-              <td className={styles.caseTotalsCell}>{finalTotals.cases}</td>
-              <td className={styles.combinedTotalsCell}>{finalTotals.cases}</td>
-              <td className={styles.totalHoursCell}>{finalTotals.hours.toFixed(2)}</td>
+              <td className={styles.totalsLabel}>Totals</td>
+              <td className={styles.caseTotalsCell}>{formatNumber(finalTotals.cases, 0)}</td>
+              <td className={styles.combinedTotalsCell}>{formatNumber(finalTotals.cases, 0)}</td>
+              <td className={styles.totalHoursCell}>{formatNumber(finalTotals.hours, 2)}</td>
               <td className={styles.assignmentCell}></td>
             </tr>
           </tbody>
         </table>
-      </div>
+        </div>
+        <div className={styles.actionsRow}>
+          <button className="saveButton" onClick={handleSaveHeatMap}>Save Heat Map</button>
+        </div>
+      </section>
+
+      <button className={`${styles.fabSaveButton} saveButton`} onClick={handleSaveHeatMap}>
+        Save Heat Map
+      </button>
     </div>
   );
 }
