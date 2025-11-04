@@ -230,73 +230,74 @@ export default function RosterPage() {
 
   /* Render */
   return (
-    <div className="pageContainer">
+    <div className={`pageContainer ${styles.rosterPage}`}>
       <Tabs onSaveRoster={handleSaveRoster} />
 
-      <div className={styles.pageContent}>
-        <section className={`sectionCard ${styles.headerCard}`}>
-          <div className={styles.headerRow}>
+      <div className={styles.pageBody}>
+        <section className={styles.bannerSection}>
+          <div className={styles.bannerContent}>
             <div>
-              <h1 className={styles.pageTitle}>Daily Roster</h1>
-              <p className={styles.pageSubtitle}>
-                Manage headcount, early in adjustments, and learning curve coverage for the selected shift.
+              <h1 className={styles.bannerTitle}>Daily Roster</h1>
+              <p className={styles.bannerSubtitle}>
+                Manage headcount, early-in adjustments, and learning curve coverage for the selected shift.
               </p>
             </div>
             {loading && <span className={styles.loadingPill}>Loading roster…</span>}
           </div>
+        </section>
 
-          <div className={styles.dateToolbar}>
-            <button
-              type="button"
-              className={styles.dateButton}
-              onClick={() => setDate(addDays(date, -1))}
-              disabled={!date}
-            >
-              ◀ Previous Day
-            </button>
-            <label className={styles.dateInputWrapper}>
-              <span className={styles.dateLabel}>Roster Date</span>
-              <input
-                className={styles.dateInput}
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className={styles.dateButton}
-              onClick={() => setDate(addDays(date, 1))}
-              disabled={!date}
-            >
-              Next Day ▶
-            </button>
+        <section className={styles.dateBar}>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, -1))}
+            disabled={!date}
+            aria-label="View previous day"
+          >
+            ◀
+          </button>
+          <label className={styles.datePicker}>
+            <span className={styles.dateLabel}>Roster Date</span>
+            <input
+              className={styles.dateInput}
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, 1))}
+            disabled={!date}
+            aria-label="View next day"
+          >
+            ▶
+          </button>
+        </section>
+
+        <section className={styles.metricsSection}>
+          <div className={styles.metricCard}>
+            <span className={styles.metricLabel}>Total Associates Ready</span>
+            <span className={styles.metricValue}>{totalCount}</span>
+          </div>
+          <div className={styles.metricCard}>
+            <span className={styles.metricLabel}>Hours Worked (Base)</span>
+            <span className={styles.metricValue}>{hoursWorkedByAssociatesSummary.toFixed(2)}</span>
+          </div>
+          <div className={styles.metricCard}>
+            <span className={styles.metricLabel}>Extra / Learning Curve Hours</span>
+            <span className={styles.metricValue}>{associateExtraHoursSummary.toFixed(2)}</span>
           </div>
         </section>
 
-        <div className={styles.metricsRow}>
-          <div className={`metricCard ${styles.metricCard}`}>
-            <span className={styles.metricLabel}>Total associates ready</span>
-            <span className={styles.metricValue}>{totalCount}</span>
-          </div>
-          <div className={`metricCard ${styles.metricCard}`}>
-            <span className={styles.metricLabel}>Hours worked (base)</span>
-            <span className={styles.metricValue}>{hoursWorkedByAssociatesSummary.toFixed(2)}</span>
-          </div>
-          <div className={`metricCard ${styles.metricCard}`}>
-            <span className={styles.metricLabel}>Extra / learning curve hours</span>
-            <span className={styles.metricValue}>{associateExtraHoursSummary.toFixed(2)}</span>
-          </div>
-        </div>
-
-        <section className={`sectionCard ${styles.rosterCard}`}>
-          <div className={styles.rosterSummaryContainer}>
+        <section className={`sectionCard ${styles.rosterSection}`}>
+          <div className={styles.rosterLayout}>
             <div className={styles.tableSection}>
-              <div className={`tableWrapper ${styles.tableWrapper}`}>
-                <table className={`table ${styles.rosterTable}`}>
+              <div className={styles.tableWrapper}>
+                <table className={styles.rosterTable}>
                   <caption className={styles.srOnly}>
-                    Daily associate roster with early start, call out, non-stocking, learning curve, and hours worked
-                    details.
+                    Daily associate roster with early start, call out, non-stocking, learning curve, and hours worked details.
                   </caption>
                   <thead>
                     <tr>
@@ -335,7 +336,9 @@ export default function RosterPage() {
                       <tr>
                         <td className={styles.emptyStateCell} colSpan={11}>
                           <p className={styles.emptyState}>
-                            {loading ? 'Loading roster…' : 'No associates found for this date. Use “+ Add Associate” to start a roster.'}
+                            {loading
+                              ? "Loading roster…"
+                              : "No associates found for this date. Use '+ Add Associate' to start a roster."}
                           </p>
                         </td>
                       </tr>
@@ -473,8 +476,8 @@ export default function RosterPage() {
                             <button
                               type="button"
                               onClick={() => removeAssociate(idx)}
-                              className={`removeButton ${styles.removeButton}`}
-                              aria-label={`Remove ${assoc.name || 'associate'}`}
+                              className={styles.removeButton}
+                              aria-label={`Remove ${assoc.name || "associate"}`}
                             >
                               Remove
                             </button>
@@ -487,11 +490,7 @@ export default function RosterPage() {
               </div>
 
               <div className={styles.buttonRow}>
-                <button
-                  type="button"
-                  onClick={addAssociate}
-                  className={`addButton ${styles.addButton}`}
-                >
+                <button type="button" onClick={addAssociate} className={styles.addButton}>
                   + Add Associate
                 </button>
               </div>
@@ -517,13 +516,17 @@ export default function RosterPage() {
           </div>
         </section>
 
-        <section className={`sectionCard ${styles.footerCard}`}>
+        <section className={styles.footerCard}>
           <div className={styles.footerContent}>
             <span>Total Associates Ready</span>
             <span className={styles.footerValue}>{totalCount}</span>
           </div>
         </section>
       </div>
+
+      <button type="button" className={styles.saveFab} onClick={handleSaveRoster}>
+        Save Roster
+      </button>
     </div>
   );
 }
