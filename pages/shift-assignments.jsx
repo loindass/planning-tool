@@ -1,5 +1,5 @@
 // pages/shift-assignments.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
@@ -209,89 +209,189 @@ export default function ShiftAssignmentsPage() {
     }
   };
 
-  /* Render */
+  const totals = useMemo(() => {
+    const totalAssociates = assignments.length;
+    const assignedAreaSet = new Set();
+    let unassignedAssociates = 0;
+
+    assignments.forEach((assoc) => {
+      const { primary, secondary, tertiary } = assoc;
+      const hasPrimary = (primary || '').trim() !== '';
+      if (!hasPrimary) unassignedAssociates += 1;
+
+      [primary, secondary, tertiary].forEach((value) => {
+        const clean = (value || '').trim();
+        if (clean) assignedAreaSet.add(clean);
+      });
+    });
+
+    return {
+      totalAssociates,
+      assignedAreas: assignedAreaSet.size,
+      unassignedAssociates,
+    };
+  }, [assignments]);
+
+  const areaTotals = useMemo(() => {
+    const totalsAccumulator = areaBreakdown.reduce(
+      (acc, row) => {
+        acc.hours += row.hours;
+        acc.suggested += row.suggestedStaffing;
+        return acc;
+      },
+      { hours: 0, suggested: 0 }
+    );
+
+    return {
+      hours: totalsAccumulator.hours,
+      suggested: totalsAccumulator.suggested,
+    };
+  }, [areaBreakdown]);
+
+  const goToPreviousDay = () => setDate(addDays(date, -1));
+  const goToNextDay = () => setDate(addDays(date, 1));
+
   return (
-    <div className={styles.assignmentsContainer}>
+    <div className={`pageContainer ${styles.shiftAssignmentsPage}`}>
       <Tabs onSaveAssignments={handleSaveAssignments} />
 
-      {/* Date toolbar */}
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '12px 0' }}>
-        <button onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, 1))}>▶</button>
-        {loading && <span>Loading…</span>}
+      <section className={styles.summaryBanner}>
+        <h1 className={styles.bannerTitle}>Daily Assignments</h1>
+        <p className={styles.bannerSubtitle}>Assign associates to departments and review workload distribution.</p>
+      </section>
+
+      <div className={styles.dateBar}>
+        <button className={styles.navButton} type="button" onClick={goToPreviousDay} aria-label="Previous day">
+          ◀
+        </button>
+        <input
+          className={styles.dateInput}
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <button className={styles.navButton} type="button" onClick={goToNextDay} aria-label="Next day">
+          ▶
+        </button>
+        {loading && <span className={styles.loadingPill}>Loading…</span>}
       </div>
 
-      <h2 className={styles.pageHeading}>Daily Assignments</h2>
+      <div className={styles.metricOverview}>
+        <div className={`metricCard ${styles.metricCard}`}>
+          <span className={styles.metricLabel}>Total Associates</span>
+          <span className={styles.metricValue}>{totals.totalAssociates}</span>
+        </div>
+        <div className={`metricCard ${styles.metricCard}`}>
+          <span className={styles.metricLabel}>Assigned Areas</span>
+          <span className={styles.metricValue}>{totals.assignedAreas}</span>
+        </div>
+        <div className={`metricCard ${styles.metricCard}`}>
+          <span className={styles.metricLabel}>Unassigned Associates</span>
+          <span className={styles.metricValue}>{totals.unassignedAssociates}</span>
+        </div>
+      </div>
 
       <div className={styles.mainLayoutGrid}>
-        {/* Left: assignments table */}
-        <div className={styles.tableWrapper}>
-          <table className={styles.assignmentsTable}>
-            <thead>
-              <tr>
-                <th className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Associate</th>
-                <th className={styles.tableHeaderCell}>Assignment 1</th>
-                <th className={styles.tableHeaderCell}>Assignment 2</th>
-                <th className={styles.tableHeaderCell}>Assignment 3</th>
-              </tr>
-            </thead>
-            <tbody>
-              {assignments.map(assoc => (
-                <tr key={assoc.associateName} className={styles.tableRow}>
-                  <td className={`${styles.tableCell} ${styles.nameCell}`}>{assoc.associateName}</td>
-                  {['primary', 'secondary', 'tertiary'].map(field => (
-                    <td key={field} className={styles.tableCell}>
-                      <select
-                        value={assoc[field]}
-                        onChange={e => handleAssignmentChange(assoc.associateName, field, e.target.value)}
-                      >
-                        <option value="">-- Select --</option>
-                        {ASSIGNABLE_AREAS.map(area => (
-                          <option key={area} value={area}>{area}</option>
-                        ))}
-                      </select>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              {assignments.length === 0 && (
-                <tr><td colSpan={4} className={styles.tableCell}>No associates on the roster for this date.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <section className={`sectionCard ${styles.sectionCard}`}>
+          <header className={styles.sectionHeader}>
+            <div>
+              <h2 className={styles.sectionTitle}>Daily Assignments Table</h2>
+              <p className={styles.sectionHint}>Map each associate to their coverage areas for the shift.</p>
+            </div>
+            <button className={styles.saveButton} type="button" onClick={handleSaveAssignments}>
+              Save Assignments
+            </button>
+          </header>
 
-        {/* Right: Area breakdown (from workload) */}
-        <div className={styles.tableWrapper}>
-          <table className={styles.areaBreakdownTable}>
-            <thead>
-              <tr>
-                <th className={`${styles.tableHeaderCell} ${styles.associateCol}`}>Area Breakdown</th>
-                <th className={`${styles.tableHeaderCell} ${styles.hoursCol}`}>Hours</th>
-                <th className={`${styles.tableHeaderCell} ${styles.hoursCol}`}>Suggested Staffing</th>
-              </tr>
-            </thead>
-            <tbody>
-              {areaBreakdown.map(({ area, hours, suggestedStaffing }) => (
-                <tr key={area} className={styles.tableRow}>
-                  <td className={`${styles.tableCell} ${styles.nameCell}`}>{area}</td>
-                  <td className={`${styles.tableCell} ${styles.outputCell}`}>{hours.toFixed(2)}</td>
-                  <td className={`${styles.tableCell} ${styles.outputCell}`}>{suggestedStaffing.toFixed(2)}</td>
+          <div className={styles.tableWrapper}>
+            <table className={styles.assignmentsTable}>
+              <thead>
+                <tr>
+                  <th scope="col" className={`${styles.tableHeaderCell} ${styles.nameColumn}`}>
+                    Associate
+                  </th>
+                  <th scope="col" className={styles.tableHeaderCell}>Assignment 1</th>
+                  <th scope="col" className={styles.tableHeaderCell}>Assignment 2</th>
+                  <th scope="col" className={styles.tableHeaderCell}>Assignment 3</th>
                 </tr>
-              ))}
-              <tr className={styles.totalRow}>
-                <td className={`${styles.tableCell} ${styles.nameCell}`}>Total</td>
-                <td className={`${styles.tableCell} ${styles.outputCell}`}>
-                  {areaBreakdown.reduce((s, r) => s + r.hours, 0).toFixed(2)}
-                </td>
-                <td className={`${styles.tableCell} ${styles.outputCell}`}>
-                  {areaBreakdown.reduce((s, r) => s + r.suggestedStaffing, 0).toFixed(2)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {assignments.map((assoc) => (
+                  <tr key={assoc.associateName} className={styles.tableRow}>
+                    <td className={`${styles.tableCell} ${styles.nameCell}`}>{assoc.associateName}</td>
+                    {["primary", "secondary", "tertiary"].map((field) => (
+                      <td key={field} className={styles.tableCell}>
+                        <select
+                          value={assoc[field]}
+                          onChange={(e) => handleAssignmentChange(assoc.associateName, field, e.target.value)}
+                        >
+                          <option value="">Select area…</option>
+                          {ASSIGNABLE_AREAS.map((area) => (
+                            <option key={area} value={area}>
+                              {area}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {assignments.length === 0 && (
+            <div className={styles.emptyStateBox}>
+              <p>No associates on the roster for this date.</p>
+            </div>
+          )}
+        </section>
+
+        <section className={`sectionCard ${styles.sectionCard}`}>
+          <div className={styles.breakdownHeader}>
+            <h2 className={styles.breakdownTitle}>Area Breakdown</h2>
+            <div className={styles.breakdownTotals}>
+              <div className={styles.breakdownMetric}>
+                <span className={styles.breakdownLabel}>Total Hours</span>
+                <span className={styles.breakdownValue}>{areaTotals.hours.toFixed(2)}</span>
+              </div>
+              <div className={styles.breakdownMetric}>
+                <span className={styles.breakdownLabel}>Suggested Staffing</span>
+                <span className={styles.breakdownValue}>{areaTotals.suggested.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.tableWrapper}>
+            <table className={styles.areaBreakdownTable}>
+              <thead>
+                <tr>
+                  <th scope="col" className={`${styles.tableHeaderCell} ${styles.nameColumn}`}>
+                    Area
+                  </th>
+                  <th scope="col" className={styles.tableHeaderCell}>Hours</th>
+                  <th scope="col" className={styles.tableHeaderCell}>Suggested Staffing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {areaBreakdown.map(({ area, hours, suggestedStaffing }) => (
+                  <tr key={area} className={styles.tableRow}>
+                    <td className={`${styles.tableCell} ${styles.nameCell}`}>{area}</td>
+                    <td className={`${styles.tableCell} ${styles.numericCell}`}>{hours.toFixed(2)}</td>
+                    <td className={`${styles.tableCell} ${styles.numericCell}`}>{suggestedStaffing.toFixed(2)}</td>
+                  </tr>
+                ))}
+                {areaBreakdown.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className={`${styles.tableCell} ${styles.emptyRowCell}`}>
+                      Workload data not available for this date.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </div>
   );
