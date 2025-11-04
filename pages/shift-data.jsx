@@ -358,6 +358,48 @@ export default function ShiftDataPage() {
     [freight]
   );
 
+  const [sectionsOpen, setSectionsOpen] = useState({
+    workload: true,
+    freight: true,
+    categories: true,
+  });
+
+  const toggleSection = (section) =>
+    setSectionsOpen((prev) => ({ ...prev, [section]: !prev[section] }));
+
+  const metricCards = [
+    {
+      key: "coverage",
+      label: "Coverage to Workload",
+      value: `${Math.round(coveragePct)}%`,
+      detail: `${fmt(totalAssociateHours)}h scheduled • ${fmt(totalWorkLoadHours)}h needed`,
+    },
+    {
+      key: "assoc",
+      label: "Associate Hours",
+      value: fmt(totalAssociateHours),
+      detail: "Scheduled hours",
+    },
+    {
+      key: "workload",
+      label: "Workload Hours",
+      value: fmt(totalWorkLoadHours),
+      detail: "Hours required",
+    },
+    {
+      key: "gap",
+      label: "Gap",
+      value: fmt(associateHoursToWorkLoad),
+      detail: "Associate - workload",
+    },
+    {
+      key: "freight",
+      label: "Total Freight",
+      value: totalFreight.toFixed(0),
+      detail: "Combined volume",
+    },
+  ];
+
   return (
     <div className={styles.pageRoot}>
       <Tabs
@@ -366,306 +408,343 @@ export default function ShiftDataPage() {
       />
 
       <div className={styles.pageContent}>
-        <h1 className={styles.pageHeading}></h1>
+        <header className={styles.bannerSection}>
+          <div className={styles.bannerTextGroup}>
+            <h1 className={styles.bannerTitle}>Shift Data</h1>
+            <p className={styles.bannerSubtitle}>
+              Analyze workload, freight, and efficiency metrics for the selected shift.
+            </p>
+          </div>
+          <div className={styles.bannerDateGroup}>
+            <span className={styles.bannerDay}>{dateParts.dayName || ""}</span>
+            <span className={styles.bannerDate}>{dateParts.longDate || date}</span>
+          </div>
+        </header>
 
-        <section className={styles.visualBanner}>
-          <div className={styles.bannerTopRow}>
-            <div className={styles.bannerTitleBlock}>
-              <h2 className={styles.bannerTitle}>
-                {dateParts.dayName && `${dateParts.dayName}, `}
-                {dateParts.longDate || date}
-              </h2>
-            </div>
-
+        <div className={styles.dateBar}>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, -1))}
+            aria-label="Previous day"
+          >
+            ◀
+          </button>
+          <div className={styles.datePickerGroup}>
+            <span className={styles.datePickerLabel}>{dateParts.shortDate || date}</span>
             <label className={styles.srOnly} htmlFor="shift-date-picker">
               Select date
             </label>
-            <div className={styles.dateNav}>
-              <button
-                type="button"
-                onClick={() => setDate(addDays(date, -1))}
-                aria-label="Previous day"
-              >
-                ◀
-              </button>
-              <input
-                id="shift-date-picker"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-              <button
-                type="button"
-                onClick={() => setDate(addDays(date, 1))}
-                aria-label="Next day"
-              >
-                ▶
-              </button>
-            </div>
+            <input
+              id="shift-date-picker"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </div>
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => setDate(addDays(date, 1))}
+            aria-label="Next day"
+          >
+            ▶
+          </button>
+        </div>
 
-          <div className={styles.bannerLowerGrid}>
-            <div className={styles.coverageCard}>
-              <div className={styles.coverageHeader}>
-                <p className={styles.coverageLabel}>Coverage to workload</p>
-                <span className={styles.coverageValue}>{Math.round(coveragePct)}%</span>
-              </div>
-              <p className={styles.coverageDetail}>
-                {fmt(totalAssociateHours)}h scheduled • {fmt(totalWorkLoadHours)}h needed
-              </p>
-              <div className={styles.coverageBar}>
-                <div
-                  className={styles.coverageFill}
-                  style={{ width: `${Math.min(100, coveragePct)}%` }}
-                />
-              </div>
-              {loading && <span className={styles.loadingPill}>Loading…</span>}
-            </div>
-
-            <div className={styles.hoursGrid}>
-              <div className={styles.hourTile}>
-                <p className={styles.hourTileLabel}>Associate hours</p>
-                <p className={styles.hourTileValue}>{fmt(totalAssociateHours)}</p>
-              </div>
-              <div className={styles.hourTile}>
-                <p className={styles.hourTileLabel}>Workload hours</p>
-                <p className={styles.hourTileValue}>{fmt(totalWorkLoadHours)}</p>
-              </div>
-              <div className={styles.hourTile}>
-                <p className={styles.hourTileLabel}>Gap</p>
-                <p className={styles.hourTileValue}>{fmt(associateHoursToWorkLoad)}</p>
-              </div>
-            </div>
-
-            <div className={styles.freightSummaryCard}>
-              <div className={styles.freightSummaryHeader}>
-                <p className={styles.freightSummaryLabel}>Freight overview</p>
-                <span className={styles.freightSummaryTotal}>
-                  {`${totalFreight.toFixed(0)} total`}
-                </span>
-              </div>
-              <div className={styles.freightSummaryGrid}>
-                {["fdd", "hdvc1", "hdvc2", "rdc1", "rdc2"].map((key) => (
-                  <div key={key} className={styles.freightSummaryItem}>
-                    <span className={styles.freightSummaryKey}>{key.toUpperCase()}</span>
-                    <span className={styles.freightSummaryValue}>{fmt(freight[key], 0)}</span>
+        <section className={styles.metricsSection}>
+          <div className={styles.metricsGrid}>
+            {metricCards.map((metric) => (
+              <div
+                key={metric.key}
+                className={`${styles.metricCard} ${
+                  metric.key === "coverage" ? styles.metricCardWide : ""
+                }`}
+              >
+                <span className={styles.metricLabel}>{metric.label}</span>
+                <span className={styles.metricValue}>{metric.value}</span>
+                {metric.detail && (
+                  <span className={styles.metricDetail}>{metric.detail}</span>
+                )}
+                {metric.key === "coverage" && (
+                  <div className={styles.coverageBar}>
+                    <div
+                      className={styles.coverageFill}
+                      style={{ width: `${Math.min(100, coveragePct)}%` }}
+                    />
                   </div>
-                ))}
+                )}
+                {metric.key === "coverage" && loading && (
+                  <span className={styles.loadingPill}>Loading…</span>
+                )}
               </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.rateSection}>
+          <div className={styles.sectionCard}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.sectionEyebrow}>CPH</span>
+              <h3 className={styles.sectionTitle}>Cases Per Hour</h3>
+            </div>
+            <div className={styles.rateGrid}>
+              {ALL_DEPS.map((dep, index) => (
+                <div
+                  key={`cph-${dep}`}
+                  className={`${styles.rateRow} ${
+                    index % 2 === 0 ? styles.rateRowEven : styles.rateRowOdd
+                  }`}
+                >
+                  <label htmlFor={`cph-${dep}`}>{dep}</label>
+                  <input
+                    id={`cph-${dep}`}
+                    type="number"
+                    value={cph[dep] ?? ""}
+                    onChange={(e) => handleCphChange(dep, e.target.value)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.sectionCard}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.sectionEyebrow}>BCPH</span>
+              <h3 className={styles.sectionTitle}>Breakpack Cases Per Hour</h3>
+            </div>
+            <div className={styles.rateGrid}>
+              {ALL_DEPS.map((dep, index) => (
+                <div
+                  key={`bcph-${dep}`}
+                  className={`${styles.rateRow} ${
+                    index % 2 === 0 ? styles.rateRowEven : styles.rateRowOdd
+                  }`}
+                >
+                  <label htmlFor={`bcph-${dep}`}>{dep}</label>
+                  <input
+                    id={`bcph-${dep}`}
+                    type="number"
+                    value={bcph[dep] ?? ""}
+                    onChange={(e) => handleBcphChange(dep, e.target.value)}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className={styles.collapseSection}>
-          <div className={styles.collapseCard}>
-            <details className={styles.collapseDetails}>
-              <summary className={styles.collapseSummary}>
-                <div className={styles.collapseSummaryText}>
-                  <span className={styles.collapseEyebrow}>CPH</span>
-                  <h3 className={styles.collapseTitle}>Cases Per Hour</h3>
-                </div>
-                <span className={styles.collapseIcon} aria-hidden="true">▾</span>
-              </summary>
-              <div className={styles.collapseBody}>
-                <div className={styles.rateGrid}>
-                  {ALL_DEPS.map((dep, index) => (
-                    <div
-                      key={`cph-${dep}`}
-                      className={`${styles.rateRow} ${index % 2 === 0 ? styles.rateRowEven : styles.rateRowOdd}`}
-                    >
-                      <label htmlFor={`cph-${dep}`}>{dep}</label>
-                      <input
-                        id={`cph-${dep}`}
-                        type="number"
-                        value={cph[dep] ?? ""}
-                        onChange={(e) => handleCphChange(dep, e.target.value)}
-                      />
-                    </div>
-                  ))}
+        <div className={styles.sectionLayout}>
+          <div className={styles.sectionColumn}>
+            <div className={styles.collapsibleSection}>
+              <button
+                type="button"
+                className={styles.collapsibleHeader}
+                onClick={() => toggleSection("workload")}
+                aria-expanded={sectionsOpen.workload}
+              >
+                <span>Workload Breakdown</span>
+                <span className={styles.chevron} aria-hidden="true">
+                  {sectionsOpen.workload ? "▼" : "▶"}
+                </span>
+              </button>
+              <div
+                className={`${styles.collapsibleContent} ${
+                  sectionsOpen.workload ? styles.open : ""
+                }`}
+              >
+                <div className={styles.sectionCard}>
+                  <div className={styles.tableWrapper}>
+                    <table className={styles.workloadTable}>
+                      <thead>
+                        <tr>
+                          <th>Department</th>
+                          <th>Cases</th>
+                          <th>Breakpack Cases</th>
+                          <th>Hours</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ALL_DEPS.map((dep, index) => (
+                          <tr
+                            key={dep}
+                            className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}
+                          >
+                            <td>{dep}</td>
+                            <td>
+                              <input
+                                type="number"
+                                value={
+                                  workloadData[dep]?.cases === 0
+                                    ? ""
+                                    : (workloadData[dep]?.cases ?? "")
+                                }
+                                onChange={(e) =>
+                                  handleWorkloadChange(dep, "cases", e.target.value)
+                                }
+                              />
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                value={
+                                  workloadData[dep]?.breakCases === 0
+                                    ? ""
+                                    : (workloadData[dep]?.breakCases ?? "")
+                                }
+                                onChange={(e) =>
+                                  handleWorkloadChange(dep, "breakCases", e.target.value)
+                                }
+                              />
+                            </td>
+                            <td>
+                              <span className={styles.hoursPill}>
+                                {fmt(workloadData[dep]?.hours)}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                        <tr className={`${styles.tableFooterRow} ${styles.rowOdd}`}>
+                          <td>Total</td>
+                          <td>{fmt(totalCases)}</td>
+                          <td>{fmt(totalBreakCases)}</td>
+                          <td>
+                            <span className={styles.hoursPill}>{fmt(totalWorkloadHours)}</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
-            </details>
+            </div>
           </div>
 
-          <div className={styles.collapseCard}>
-            <details className={styles.collapseDetails}>
-              <summary className={styles.collapseSummary}>
-                <div className={styles.collapseSummaryText}>
-                  <span className={styles.collapseEyebrow}>BCPH</span>
-                  <h3 className={styles.collapseTitle}>Breakpack Cases Per Hour</h3>
-                </div>
-                <span className={styles.collapseIcon} aria-hidden="true">▾</span>
-              </summary>
-              <div className={styles.collapseBody}>
-                <div className={styles.rateGrid}>
-                  {ALL_DEPS.map((dep, index) => (
-                    <div
-                      key={`bcph-${dep}`}
-                      className={`${styles.rateRow} ${index % 2 === 0 ? styles.rateRowEven : styles.rateRowOdd}`}
-                    >
-                      <label htmlFor={`bcph-${dep}`}>{dep}</label>
-                      <input
-                        id={`bcph-${dep}`}
-                        type="number"
-                        value={bcph[dep] ?? ""}
-                        onChange={(e) => handleBcphChange(dep, e.target.value)}
-                      />
-                    </div>
-                  ))}
+          <div className={styles.sectionColumn}>
+            <div className={styles.collapsibleSection}>
+              <button
+                type="button"
+                className={styles.collapsibleHeader}
+                onClick={() => toggleSection("freight")}
+                aria-expanded={sectionsOpen.freight}
+              >
+                <span>Freight Card</span>
+                <span className={styles.chevron} aria-hidden="true">
+                  {sectionsOpen.freight ? "▼" : "▶"}
+                </span>
+              </button>
+              <div
+                className={`${styles.collapsibleContent} ${
+                  sectionsOpen.freight ? styles.open : ""
+                }`}
+              >
+                <div className={`${styles.sectionCard} ${styles.summaryCard}`}>
+                  <table className={styles.summaryTable}>
+                    <tbody>
+                      {[
+                        ["FDD", "fdd"],
+                        ["HDVC1", "hdvc1"],
+                        ["HDVC2", "hdvc2"],
+                        ["RDC1", "rdc1"],
+                        ["RDC2", "rdc2"],
+                      ].map(([label, key], index) => (
+                        <tr
+                          key={key}
+                          className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}
+                        >
+                          <td>{label}</td>
+                          <td>
+                            <input
+                              type="number"
+                              value={freight[key] === 0 ? "" : freight[key]}
+                              onChange={(e) =>
+                                setFreight((f) => ({
+                                  ...f,
+                                  [key]: Number(e.target.value) || 0,
+                                }))
+                              }
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                      <tr className={`${styles.tableFooterRow} ${styles.rowOdd}`}>
+                        <td>Total</td>
+                        <td>
+                          <span className={styles.hoursPill}>{totalFreight.toFixed(0)}</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            </details>
-          </div>
-        </section>
-
-        <section className={styles.breakdownSection}>
-          <div className={styles.workloadCard}>
-            <header className={styles.workloadHeader}>
-              <h3>Workload Breakdown</h3>
-            </header>
-
-            <div className={styles.workloadTableWrap}>
-              <table className={styles.workloadTable}>
-                <thead>
-                  <tr>
-                    <th>Department</th>
-                    <th>Cases</th>
-                    <th>Break Cases</th>
-                    <th>Hours</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ALL_DEPS.map((dep, index) => (
-                    <tr key={dep} className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}>
-                      <td>{dep}</td>
-                      <td>
-                        <input
-                          type="number"
-                          value={
-                            workloadData[dep]?.cases === 0
-                              ? ""
-                              : (workloadData[dep]?.cases ?? "")
-                          }
-                          onChange={(e) => handleWorkloadChange(dep, "cases", e.target.value)}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          value={
-                            workloadData[dep]?.breakCases === 0
-                              ? ""
-                              : (workloadData[dep]?.breakCases ?? "")
-                          }
-                          onChange={(e) => handleWorkloadChange(dep, "breakCases", e.target.value)}
-                        />
-                      </td>
-                      <td>
-                        <span className={styles.hoursPill}>{fmt(workloadData[dep]?.hours)}</span>
-                      </td>
-                    </tr>
-                  ))}
-                  <tr className={`${styles.tableFooterRow} ${styles.rowOdd}`}>
-                    <td>Total</td>
-                    <td>{fmt(totalCases)}</td>
-                    <td>{fmt(totalBreakCases)}</td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(totalWorkloadHours)}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className={styles.summaryColumn}>
-            <div className={styles.freightCard}>
-              <h3>Freight Card</h3>
-              <table className={styles.summaryTable}>
-                <tbody>
-                  {[
-                    ["FDD", "fdd"],
-                    ["HDVC1", "hdvc1"],
-                    ["HDVC2", "hdvc2"],
-                    ["RDC1", "rdc1"],
-                    ["RDC2", "rdc2"],
-                  ].map(([label, key], index) => (
-                    <tr key={key} className={index % 2 === 0 ? styles.rowEven : styles.rowOdd}>
-                      <td>{label}</td>
-                      <td>
-                        <input
-                          type="number"
-                          value={freight[key] === 0 ? "" : freight[key]}
-                          onChange={(e) =>
-                            setFreight((f) => ({
-                              ...f,
-                              [key]: Number(e.target.value) || 0,
-                            }))
-                          }
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                  <tr className={`${styles.tableFooterRow} ${styles.rowOdd}`}>
-                    <td>Total</td>
-                    <td>
-                      <span className={styles.hoursPill}>{totalFreight.toFixed(0)}</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
             </div>
 
-            <div className={styles.categoryCard}>
-              <h3>Category Breakdown</h3>
-              <table className={`${styles.summaryTable} ${styles.categoryGrid}`}>
-                <tbody>
-                  <tr className={styles.rowEven}>
-                    <td>Food &amp; Consumables</td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(categoryBreakdown.FoodAndConsumables.hours)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(categoryBreakdown.FoodAndConsumables.suggestedStaffing)}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className={styles.rowOdd}>
-                    <td>General Merchandise</td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(categoryBreakdown.GeneralMerchandise.hours)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className={styles.rowEven}>
-                    <td>Apparel</td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(categoryBreakdown.Apparel.hours)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={styles.hoursPill}>
-                        {fmt(categoryBreakdown.Apparel.suggestedStaffing)}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className={styles.collapsibleSection}>
+              <button
+                type="button"
+                className={styles.collapsibleHeader}
+                onClick={() => toggleSection("categories")}
+                aria-expanded={sectionsOpen.categories}
+              >
+                <span>Category Breakdown</span>
+                <span className={styles.chevron} aria-hidden="true">
+                  {sectionsOpen.categories ? "▼" : "▶"}
+                </span>
+              </button>
+              <div
+                className={`${styles.collapsibleContent} ${
+                  sectionsOpen.categories ? styles.open : ""
+                }`}
+              >
+                <div className={`${styles.sectionCard} ${styles.summaryCard}`}>
+                  <table className={`${styles.summaryTable} ${styles.categoryGrid}`}>
+                    <tbody>
+                      <tr className={styles.rowEven}>
+                        <td>Food &amp; Consumables</td>
+                        <td>
+                          <span className={styles.hoursPill}>
+                            {fmt(categoryBreakdown.FoodAndConsumables.hours)}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={styles.hoursPill}>
+                            {fmt(categoryBreakdown.FoodAndConsumables.suggestedStaffing)}
+                          </span>
+                        </td>
+                      </tr>
+                      <tr className={styles.rowOdd}>
+                        <td>General Merchandise</td>
+                        <td>
+                          <span className={styles.hoursPill}>
+                            {fmt(categoryBreakdown.GeneralMerchandise.hours)}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={styles.hoursPill}>
+                            {fmt(categoryBreakdown.GeneralMerchandise.suggestedStaffing)}
+                          </span>
+                        </td>
+                      </tr>
+                      <tr className={styles.rowEven}>
+                        <td>Apparel</td>
+                        <td>
+                          <span className={styles.hoursPill}>
+                            {fmt(categoryBreakdown.Apparel.hours)}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={styles.hoursPill}>
+                            {fmt(categoryBreakdown.Apparel.suggestedStaffing)}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 .pageRoot {
   min-height: 100vh;
-  padding: 32px 24px 48px;
-  background: #f3f4f6;
+  padding: 32px 20px 48px;
+  background: #f1f5f9;
 }
 
 .pageContent {
@@ -12,145 +12,180 @@
   gap: 32px;
 }
 
-.pageHeading {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #1c64f2;
-  margin: 0;
-}
-
-.visualBanner {
-  background: linear-gradient(135deg, #1c64f2 0%, #2563eb 40%, #4338ca 100%);
-  border-radius: 28px;
-  padding: 32px;
+.bannerSection {
+  background: linear-gradient(135deg, #1c64f2, #4338ca);
   color: #f8fafc;
-  box-shadow: 0 25px 45px rgba(30, 64, 175, 0.25);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(28, 100, 242, 0.25);
+  padding: 28px 32px;
   display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.bannerTopRow {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
   flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.bannerTitleBlock {
+.bannerTextGroup {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-width: 580px;
 }
 
 .bannerTitle {
   margin: 0;
-  font-size: 1.9rem;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.bannerSubtitle {
+  margin: 0;
+  font-size: 0.98rem;
+  color: rgba(248, 250, 252, 0.88);
+}
+
+.bannerDateGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.bannerDay {
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(248, 250, 252, 0.76);
+}
+
+.bannerDate {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.dateBar {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 18px 34px rgba(148, 163, 184, 0.28);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1c64f2, #2563eb);
+  color: #fff;
+  font-size: 1.1rem;
   font-weight: 700;
-  color: #ffffff;
-}
-
-.dateNav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  padding: 8px 12px;
-}
-
-.dateNav button {
-  background: #1e40af;
-  color: white;
   border: none;
-  border-radius: 6px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  font-weight: bold;
   cursor: pointer;
-  transition: background-color 0.2s;
+  box-shadow: 0 12px 20px rgba(28, 100, 242, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.dateNav button:focus-visible {
-  outline: 2px solid #facc15;
+.navButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 24px rgba(28, 100, 242, 0.35);
+}
+
+.navButton:focus-visible {
+  outline: 3px solid rgba(148, 197, 255, 0.9);
+  outline-offset: 3px;
+}
+
+.datePickerGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.datePickerLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.datePickerGroup input[type="date"] {
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.2);
+  min-width: 180px;
+}
+
+.datePickerGroup input[type="date"]:focus {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
   outline-offset: 2px;
 }
 
-.dateNav button:hover {
-  background: #2563eb;
+.metricsSection {
+  display: flex;
+  flex-direction: column;
 }
 
-.dateNav input[type="date"] {
-  background: white;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-weight: 600;
-  text-align: center;
-  color: #1e293b;
-  min-width: 180px;
-  flex: 0 1 220px;
-}
-
-.dateNav input[type="date"]:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.6);
-  outline-offset: 1px;
-}
-
-.bannerLowerGrid {
+.metricsGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 24px;
 }
 
-.coverageCard {
-  background: rgba(15, 23, 42, 0.22);
-  border-radius: 20px;
-  padding: 24px;
+.metricCard {
+  background: linear-gradient(145deg, rgba(224, 235, 255, 0.95), rgba(205, 221, 252, 0.95));
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 18px 34px rgba(148, 163, 184, 0.28);
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  border: 1px solid rgba(226, 232, 240, 0.2);
+  gap: 8px;
+  color: #0f172a;
 }
 
-.coverageHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.metricCardWide {
+  grid-column: span 2;
 }
 
-.coverageLabel {
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+.metricLabel {
+  font-size: 0.75rem;
   text-transform: uppercase;
-  color: rgba(226, 232, 240, 0.8);
-  margin: 0;
-}
-
-.coverageValue {
-  font-size: 2rem;
+  letter-spacing: 0.08em;
   font-weight: 700;
-  color: #facc15;
+  color: rgba(30, 41, 59, 0.6);
 }
 
-.coverageDetail {
-  margin: 0;
-  font-size: 0.95rem;
-  color: rgba(226, 232, 240, 0.85);
+.metricValue {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #1c64f2;
+}
+
+.metricDetail {
+  font-size: 0.9rem;
+  color: rgba(30, 41, 59, 0.7);
 }
 
 .coverageBar {
   width: 100%;
-  height: 12px;
+  height: 10px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(148, 163, 184, 0.35);
   overflow: hidden;
 }
 
@@ -165,369 +200,234 @@
   align-self: flex-start;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(248, 250, 252, 0.18);
-  font-size: 0.8rem;
+  background: rgba(30, 64, 175, 0.12);
+  font-size: 0.75rem;
   font-weight: 600;
-}
-
-.hoursGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.hourTile {
-  background: rgba(248, 250, 252, 0.95);
-  border-radius: 18px;
-  padding: 20px;
-  color: #0f172a;
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.hourTileLabel {
-  margin: 0;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #475569;
-  font-weight: 600;
-}
-
-.hourTileValue {
-  margin: 0;
-  font-size: 1.8rem;
-  font-weight: 700;
   color: #1e3a8a;
 }
 
-.freightSummaryCard {
-  background: rgba(248, 250, 252, 0.95);
-  border-radius: 20px;
-  padding: 20px 22px;
-  color: #0f172a;
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.freightSummaryHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.freightSummaryLabel {
-  margin: 0;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #475569;
-  font-weight: 600;
-}
-
-.freightSummaryTotal {
-  font-weight: 700;
-  color: #1c64f2;
-}
-
-.freightSummaryGrid {
+.rateSection {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
 }
 
-.freightSummaryItem {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 12px;
-  background: #f1f5f9;
-  border-radius: 12px;
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.freightSummaryKey {
-  text-transform: uppercase;
-}
-
-.freightSummaryValue {
-  color: #1c64f2;
-}
-
-.collapseSection {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.collapseCard {
-  background: white;
-  border-radius: 24px;
-  padding: 12px 18px;
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-}
-
-.collapseDetails {
-  border-radius: 18px;
-}
-
-.collapseSummary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  cursor: pointer;
-  padding: 12px 6px;
-}
-
-.collapseSummary::-webkit-details-marker {
-  display: none;
-}
-
-.collapseSummaryText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.collapseEyebrow {
-  display: block;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6366f1;
-  font-weight: 600;
-}
-
-.collapseTitle {
-  margin: 4px 0 0;
-  font-size: 1.25rem;
-  color: #111827;
-}
-
-.collapseIcon {
-  font-size: 1rem;
-  color: #94a3b8;
-  transition: transform 0.2s ease;
-}
-
-.collapseBody {
-  padding: 0 6px 18px;
-}
-
-.collapseDetails[open] .collapseIcon {
-  transform: rotate(180deg);
-}
-
-.rateGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.rateRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-}
-
-.rateRowEven {
+.sectionCard {
   background: #ffffff;
-}
-
-.rateRowOdd {
-  background: #f9fafb;
-}
-
-.rateRow label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.rateRow input {
-  width: 90px;
-  text-align: right;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid #facc15;
-  background: #fef3c7;
-  font-weight: 600;
-  color: #92400e;
-  box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.12);
-}
-
-.rateRow input:focus {
-  outline: 2px solid #f59e0b;
-}
-
-.breakdownSection {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 24px;
-}
-
-.workloadCard {
-  background: white;
-  border-radius: 24px;
+  border-radius: 18px;
+  box-shadow: 0 18px 34px rgba(148, 163, 184, 0.28);
+  border: 1px solid rgba(148, 163, 184, 0.25);
   padding: 24px;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
-  border: 1px solid rgba(226, 232, 240, 0.9);
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.workloadHeader {
+.summaryCard {
+  gap: 14px;
+}
+
+.sectionHeader {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #e2e8f0;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.workloadHeader h3 {
-  margin: 0;
-  font-size: 1.25rem;
-  color: #0f172a;
-}
-
-.workloadTableWrap {
-  overflow-x: auto;
-}
-
-.workloadTable {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 520px;
-}
-
-.workloadTable th {
-  text-align: left;
-  padding: 12px 14px;
-  font-size: 0.85rem;
+.sectionEyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1c64f2;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #475569;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
 }
 
-.workloadTable td {
-  padding: 10px 14px;
-  font-size: 0.95rem;
+.sectionTitle {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
   color: #0f172a;
-  border-bottom: 1px solid #e2e8f0;
 }
 
-.workloadTable input {
-  width: 100%;
+.rateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.rateRow {
+  background: rgba(241, 245, 249, 0.8);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.rateRowEven {
+  background: rgba(226, 232, 240, 0.9);
+}
+
+.rateRowOdd {
+  background: rgba(241, 245, 249, 0.9);
+}
+
+.rateRow label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.rateRow input {
+  flex: 0 0 90px;
   border-radius: 10px;
-  border: 1px solid #facc15;
-  background: #fef3c7;
+  border: 1px solid rgba(148, 163, 184, 0.45);
   padding: 8px 10px;
   text-align: right;
   font-weight: 600;
-  color: #92400e;
-  box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.12);
+  color: #1f2937;
+  box-shadow: inset 0 1px 2px rgba(148, 163, 184, 0.3);
 }
 
-.workloadTable input:focus {
-  outline: 2px solid #f59e0b;
+.rateRow input:focus {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 1px;
 }
 
-.rowEven {
-  background: #ffffff;
+.sectionLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 28px;
 }
 
-.rowOdd {
-  background: #f9fafb;
-}
-
-.rowEven:hover,
-.rowOdd:hover {
-  background: #eef2ff;
-}
-
-.hoursPill {
-  display: inline-flex;
-  justify-content: flex-end;
-  min-width: 80px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: #dbeafe;
-  color: #1c64f2;
-  font-weight: 700;
-}
-
-.tableFooterRow td {
-  font-weight: 700;
-}
-
-.summaryColumn {
+.sectionColumn {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-.freightCard,
-.categoryCard {
-  background: white;
-  border-radius: 24px;
-  padding: 24px;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+.collapsibleSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.freightCard h3,
-.categoryCard h3 {
-  margin: 0 0 16px;
-  font-size: 1.2rem;
-  color: #0f172a;
+.collapsibleHeader {
+  background: linear-gradient(135deg, #e0ebff, #cdddfc);
+  border-radius: 14px;
+  border: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #1c64f2;
+  cursor: pointer;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 14px 24px rgba(148, 163, 184, 0.2);
 }
 
+.collapsibleHeader:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 30px rgba(148, 163, 184, 0.25);
+}
+
+.collapsibleHeader:focus-visible {
+  outline: 3px solid rgba(28, 100, 242, 0.45);
+  outline-offset: 3px;
+}
+
+.chevron {
+  font-size: 1.1rem;
+}
+
+.collapsibleContent {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.35s ease;
+}
+
+.collapsibleContent.open {
+  max-height: 1600px;
+  opacity: 1;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.workloadTable,
 .summaryTable {
   width: 100%;
   border-collapse: collapse;
-}
-
-.summaryTable td {
-  padding: 10px 12px;
   font-size: 0.95rem;
   color: #0f172a;
-  border-bottom: 1px solid #e2e8f0;
 }
 
+.workloadTable thead th {
+  text-align: left;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.7);
+  padding-bottom: 10px;
+}
+
+.workloadTable td,
+.workloadTable th,
+.summaryTable td,
+.summaryTable th {
+  padding: 10px 12px;
+}
+
+.workloadTable input,
 .summaryTable input {
   width: 100%;
   border-radius: 10px;
-  border: 1px solid #facc15;
-  background: #fef3c7;
+  border: 1px solid rgba(148, 163, 184, 0.45);
   padding: 8px 10px;
   text-align: right;
   font-weight: 600;
-  color: #92400e;
-  box-shadow: inset 0 1px 2px rgba(180, 83, 9, 0.12);
+  color: #1f2937;
+  box-shadow: inset 0 1px 2px rgba(148, 163, 184, 0.25);
 }
 
+.workloadTable input:focus,
 .summaryTable input:focus {
-  outline: 2px solid #f59e0b;
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 1px;
 }
 
-.categoryGrid td:nth-child(2),
-.categoryGrid td:nth-child(3) {
-  width: 32%;
+.rowEven {
+  background: rgba(241, 245, 249, 0.65);
+}
+
+.rowOdd {
+  background: rgba(226, 232, 240, 0.65);
+}
+
+.tableFooterRow td {
+  font-weight: 700;
+  color: #1c64f2;
+}
+
+.hoursPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(28, 100, 242, 0.12);
+  color: #1c64f2;
+  font-weight: 700;
+  min-width: 70px;
+  text-align: center;
+}
+
+.categoryGrid td {
+  width: 33%;
 }
 
 .srOnly {
@@ -542,62 +442,40 @@
   border: 0;
 }
 
-@media (max-width: 1200px) {
-  .bannerLowerGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .freightSummaryCard {
-    grid-column: span 2;
-  }
-
-  .hoursGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .breakdownSection {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 960px) {
-  .collapseSection {
+@media (max-width: 1024px) {
+  .sectionLayout {
     grid-template-columns: 1fr;
   }
 
-  .hoursGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 720px) {
-  .pageRoot {
-    padding: 24px 16px 32px;
-  }
-
-  .visualBanner {
-    padding: 24px;
-  }
-
-  .dateNav {
-    width: 100%;
-    gap: 10px;
-  }
-
-  .dateNav input[type="date"] {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .bannerLowerGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .freightSummaryCard {
+  .metricCardWide {
     grid-column: span 1;
   }
 
-  .workloadTable {
-    min-width: 0;
+  .bannerDateGroup {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  .pageRoot {
+    padding: 24px 16px 36px;
+  }
+
+  .metricsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .dateBar {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .datePickerGroup {
+    min-width: 100%;
+  }
+
+  .rateGrid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 }
