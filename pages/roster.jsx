@@ -209,8 +209,8 @@ export default function RosterPage() {
       });
 
       if (res.status === 200 || res.status === 201) {
-        console.log("✅ Roster saved successfully:", res.data);
-        toast.success("✅ Roster saved successfully!");
+        console.log("Roster saved successfully:", res.data);
+        toast.success("Roster saved successfully!");
         setRoster(hydrateRoster(sortedRoster));
       } else {
         console.warn("Unexpected response:", res);
@@ -257,7 +257,7 @@ export default function RosterPage() {
             ◀
           </button>
           <label className={styles.datePicker}>
-            <span className={styles.dateLabel}>Roster Date</span>
+            <span className={styles.dateLabel}></span>
             <input
               className={styles.dateInput}
               type="date"
@@ -278,15 +278,15 @@ export default function RosterPage() {
 
         <section className={styles.metricsSection}>
           <div className={styles.metricCard}>
-            <span className={styles.metricLabel}>Total Associates Ready</span>
+            <span className={styles.metricLabel}>Total Associates</span>
             <span className={styles.metricValue}>{totalCount}</span>
           </div>
           <div className={styles.metricCard}>
-            <span className={styles.metricLabel}>Hours Worked (Base)</span>
+            <span className={styles.metricLabel}>Hours (Base)</span>
             <span className={styles.metricValue}>{hoursWorkedByAssociatesSummary.toFixed(2)}</span>
           </div>
           <div className={styles.metricCard}>
-            <span className={styles.metricLabel}>Extra / Learning Curve Hours</span>
+            <span className={styles.metricLabel}>-/+ Extra Hours</span>
             <span className={styles.metricValue}>{associateExtraHoursSummary.toFixed(2)}</span>
           </div>
         </section>
@@ -400,7 +400,7 @@ export default function RosterPage() {
                                 />
                               </div>
                               <div className={styles.calloutGroup}>
-                                <span className={styles.calloutTitle}>Non-Stocking</span>
+                                <span className={styles.calloutTitle}>Non-Stocking Hours</span>
                                 <div className={styles.nonStockOptions}>
                                   <label className={styles.nonStockOption}>
                                     <span>Full</span>
@@ -518,7 +518,7 @@ export default function RosterPage() {
 
         <section className={styles.footerCard}>
           <div className={styles.footerContent}>
-            <span>Total Associates Ready</span>
+            <span>Total Associates</span>
             <span className={styles.footerValue}>{totalCount}</span>
           </div>
         </section>
