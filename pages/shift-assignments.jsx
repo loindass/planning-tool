@@ -264,12 +264,17 @@ export default function ShiftAssignmentsPage() {
         <button className={styles.navButton} type="button" onClick={goToPreviousDay} aria-label="Previous day">
           ◀
         </button>
-        <input
-          className={styles.dateInput}
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
+        <div className={styles.datePickerGroup}>
+          <label className={styles.srOnly} htmlFor="assignments-date-picker">
+            Select date
+          </label>
+          <input
+            id="assignments-date-picker"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </div>
         <button className={styles.navButton} type="button" onClick={goToNextDay} aria-label="Next day">
           ▶
         </button>
