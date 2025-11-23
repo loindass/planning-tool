@@ -256,15 +256,17 @@ export default function RosterPage() {
           >
             ◀
           </button>
-          <label className={styles.datePicker}>
-            <span className={styles.dateLabel}></span>
+          <div className={styles.datePickerGroup}>
+            <label className={styles.srOnly} htmlFor="roster-date-picker">
+              Select date
+            </label>
             <input
-              className={styles.dateInput}
+              id="roster-date-picker"
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
-          </label>
+          </div>
           <button
             type="button"
             className={styles.navButton}
@@ -524,9 +526,6 @@ export default function RosterPage() {
         </section>
       </div>
 
-      <button type="button" className={styles.saveFab} onClick={handleSaveRoster}>
-        Save Roster
-      </button>
     </div>
   );
 }
