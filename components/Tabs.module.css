@@ -188,3 +188,43 @@
     padding: 10px 14px;
   }
 }
+
+@media (max-width: 440px) {
+  .nav {
+    padding: 10px 14px;
+  }
+
+  .navList {
+    gap: 6px;
+  }
+
+  .tabButton {
+    font-size: 0.85rem;
+    padding: 7px 8px;
+  }
+
+  .saveRosterButton,
+  .resetButton {
+    padding: 10px 12px;
+    font-size: 0.93rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav {
+    padding: 10px 10px;
+  }
+
+  .navList {
+    gap: 4px;
+  }
+
+  .tabButton {
+    font-size: 0.83rem;
+    padding: 6px 8px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+}

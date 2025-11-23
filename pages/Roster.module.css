@@ -671,3 +671,65 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 540px) {
+  .dateBar {
+    gap: 12px;
+    padding: 12px 16px;
+    width: 100%;
+    top: 64px;
+  }
+
+  .navButton {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+
+  .datePicker {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .dateInput {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .dateBar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .datePicker {
+    padding: 10px 12px;
+  }
+
+  .metricsSection {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .dateBar {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .navButton {
+    width: 30px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+
+  .datePicker {
+    padding: 10px 10px;
+  }
+
+  .tableRow {
+    gap: 12px;
+  }
+}

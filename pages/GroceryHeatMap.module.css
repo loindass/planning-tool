@@ -178,7 +178,7 @@
 
 .heatMapTable {
   width: 100%;
-  min-width: 720px;
+  min-width: 680px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.9rem;
@@ -334,7 +334,7 @@
 
 @media (max-width: 1024px) {
   .heatMapTable {
-    min-width: 640px;
+    min-width: 620px;
   }
 }
 
@@ -383,13 +383,67 @@
   }
 
   .heatMapTable {
-    min-width: 560px;
+    min-width: 520px;
     font-size: 0.85rem;
   }
 
   .caseInput,
   .assignmentSelect {
     font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .dateBar {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .navButton {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+
+  .dateField {
+    width: 100%;
+  }
+
+  .dateInput {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .loadingHint {
+    width: 100%;
+    text-align: center;
+  }
+
+  .heatMapTable {
+    min-width: 480px;
+  }
+
+  .caseTotalsCell {
+    width: 120px;
+  }
+
+  .combinedTotalsCell {
+    min-width: 130px;
+  }
+
+  .totalHoursCell {
+    min-width: 120px;
+  }
+
+  .assignmentCell {
+    min-width: 170px;
+  }
+
+  .fabSaveButton {
+    width: calc(100% - 48px);
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
   }
 }
 
@@ -402,9 +456,89 @@
     font-size: 0.9rem;
   }
 
+  .heatMapTable {
+    min-width: 440px;
+  }
+
+  .aisleCell,
+  .caseTotalsCell,
+  .outputCell,
+  .assignmentCell {
+    padding: 10px 12px;
+  }
+
   .fabSaveButton {
-    width: calc(100% - 40px);
-    right: 20px;
-    left: 20px;
+    width: calc(100% - 36px);
+    right: 18px;
+    left: 18px;
+    bottom: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .heatMapTable {
+    min-width: 400px;
+    font-size: 0.82rem;
+  }
+
+  .sectionHeaderBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sectionBarSubtitle {
+    margin-top: 2px;
+  }
+
+  .caseTotalsCell,
+  .combinedTotalsCell,
+  .totalHoursCell,
+  .assignmentCell {
+    min-width: auto;
+  }
+
+  .assignmentCell {
+    width: 140px;
+  }
+
+  .fabSaveButton {
+    width: calc(100% - 32px);
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .heatMapTable {
+    min-width: 360px;
+    font-size: 0.8rem;
+  }
+
+  .aisleCell,
+  .caseTotalsCell,
+  .outputCell,
+  .assignmentCell {
+    padding: 9px 10px;
+  }
+
+  .caseTotalsCell {
+    width: 110px;
+  }
+
+  .combinedTotalsCell,
+  .totalHoursCell {
+    min-width: auto;
+  }
+
+  .assignmentCell {
+    width: 120px;
+  }
+
+  .fabSaveButton {
+    width: calc(100% - 28px);
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
   }
 }
