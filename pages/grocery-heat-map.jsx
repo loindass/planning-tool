@@ -216,7 +216,6 @@ export default function GroceryHeatMapPage() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className={styles.dateInput}
           />
           {loading && <span className={styles.loadingHint}>Loading…</span>}
         </div>

@@ -40,6 +40,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 .navButton {
@@ -50,13 +51,24 @@
   height: 38px;
   border-radius: 12px;
   background: linear-gradient(135deg, #1c64f2, #2563eb);
-  color: var(--text-light);
+  color: #fff;
   font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  padding: 0;
   box-shadow: 0 12px 20px rgba(28, 100, 242, 0.3);
   border: none;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.navButton > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  color: inherit;
 }
 
 .navButton:hover {
@@ -75,7 +87,8 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  min-width: 200px;
+  min-width: 220px;
+  width: 100%;
 }
 
 .srOnly {
@@ -90,20 +103,21 @@
   border: 0;
 }
 
-.dateInput {
-  font-size: 0.95rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: var(--text-dark);
+.datePickerGroup input[type="date"] {
   background: #ffffff;
-  text-align: center;
-  min-width: 180px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  padding: 10px 14px;
+  font-size: 0.95rem;
   font-weight: 600;
+  color: #1f2937;
+  text-align: center;
   box-shadow: 0 8px 18px rgba(148, 163, 184, 0.2);
+  min-width: 180px;
+  width: min(260px, 100%);
 }
 
-.dateInput:focus {
+.datePickerGroup input[type="date"]:focus {
   outline: 3px solid rgba(37, 99, 235, 0.35);
   outline-offset: 2px;
 }
@@ -369,7 +383,6 @@
 
 @media (max-width: 640px) {
   .dateBar {
-    flex-wrap: wrap;
     gap: 12px;
     padding: 14px 16px;
   }
@@ -381,10 +394,6 @@
 
   .datePickerGroup {
     min-width: 100%;
-  }
-
-  .dateInput {
-    min-width: 0;
     width: 100%;
   }
 
@@ -396,6 +405,24 @@
   .caseInput,
   .assignmentSelect {
     font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dateBar {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px;
+  }
+
+  .datePickerGroup {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .datePickerGroup input[type="date"] {
+    min-width: 0;
+    width: 100%;
   }
 }
 
@@ -414,11 +441,6 @@
   .datePickerGroup {
     width: 100%;
     align-items: stretch;
-  }
-
-  .dateInput {
-    width: 100%;
-    min-width: 0;
   }
 
   .loadingHint {

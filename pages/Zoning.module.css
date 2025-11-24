@@ -43,7 +43,7 @@
   align-items: center;
   justify-content: center;
   gap: 18px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .datePickerGroup {
@@ -52,6 +52,7 @@
   align-items: center;
   gap: 6px;
   min-width: 220px;
+  width: 100%;
 }
 
 .srOnly {
@@ -77,6 +78,9 @@
   color: #fff;
   font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  padding: 0;
   box-shadow: 0 12px 20px rgba(28, 100, 242, 0.3);
   border: none;
   cursor: pointer;
@@ -94,22 +98,29 @@
   outline-offset: 3px;
 }
 
-.dateInput {
-  font-size: 1rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 10px 14px;
-  color: var(--text-dark);
-  min-width: 180px;
-  text-align: center;
-  font-weight: 600;
-  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.2);
-  background: #ffffff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3e%3crect x='3.5' y='5' width='17' height='15' rx='2.5'/%3e%3cline x1='8' y1='3.5' x2='8' y2='6.5'/%3e%3cline x1='16' y1='3.5' x2='16' y2='6.5'/%3e%3cline x1='3.5' y1='10' x2='20.5' y2='10'/%3e%3c/svg%3e") no-repeat right 12px center;
-  padding-right: 44px;
-  appearance: none;
+.navButton > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  color: inherit;
 }
 
-.dateInput:focus {
+.datePickerGroup input[type="date"] {
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.2);
+  min-width: 180px;
+  width: min(260px, 100%);
+}
+
+.datePickerGroup input[type="date"]:focus {
   outline: 3px solid rgba(37, 99, 235, 0.35);
   outline-offset: 2px;
 }
@@ -617,6 +628,7 @@
 
   .dateBar {
     flex-direction: column;
+    align-items: center;
   }
 
   .navButton {
@@ -627,10 +639,12 @@
   .datePickerGroup {
     min-width: 100%;
     width: 100%;
+    align-items: stretch;
+    gap: 8px;
   }
 
-  .dateInput {
-    min-width: auto;
+  .datePickerGroup input[type="date"] {
+    min-width: 0;
     width: 100%;
   }
 
@@ -659,11 +673,27 @@
 
   .zoneBody {
     font-size: 0.72rem;
+    gap: 8px;
   }
 
   .canvas {
     min-width: 1040px;
     height: 780px;
+  }
+
+  .aisleRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .aisleInput {
+    width: 100%;
+    max-width: none;
+  }
+
+  .personSelect {
+    min-height: 38px;
   }
 }
 
