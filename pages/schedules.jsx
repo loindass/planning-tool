@@ -281,11 +281,17 @@ export default function SchedulesPage() {
         >
           ◀
         </button>
-        <input
-          type="date"
-          value={weekBase}
-          onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
-        />
+        <div className={styles.datePickerGroup}>
+          <label className={styles.srOnly} htmlFor="week-base-picker">Select week</label>
+          <input
+            id="week-base-picker"
+            className={styles.dateInput}
+            type="date"
+            value={weekBase}
+            onChange={(e) => setWeekBase(startOfWeekSat(e.target.value))}
+          />
+          <span className={styles.weekBadge}>Week of {weekBase} (Sat–Fri)</span>
+        </div>
         <button
           className={styles.navIconBtn}
           aria-label="Next week"
@@ -293,7 +299,6 @@ export default function SchedulesPage() {
         >
           ▶
         </button>
-        <span className={styles.weekBadge}>Week of {weekBase} (Sat–Fri)</span>
       </div>
     </div>
   );

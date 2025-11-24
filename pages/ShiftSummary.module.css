@@ -36,15 +36,16 @@
 
 /* --- White date navigation bar --- */
 .dateBar {
-  background: #fff;
+  background: #ffffff;
   border-radius: 14px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-  padding: 14px 20px;
+  box-shadow: 0 18px 34px rgba(148, 163, 184, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 14px 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 /* Blue rounded square arrow buttons */
@@ -52,34 +53,59 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #1c64f2;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1c64f2, #2563eb);
   color: #fff;
   font-size: 1.1rem;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(28, 100, 242, 0.35);
+  box-shadow: 0 12px 20px rgba(28, 100, 242, 0.28);
   border: none;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .navButton:hover {
-  background: #2563eb;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 24px rgba(28, 100, 242, 0.35);
 }
 
-/* Centered date field between arrows */
-.dateBar input[type="date"] {
+.datePickerGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.dateInput {
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  padding: 10px 14px;
   font-size: 0.95rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: var(--text-dark);
+  font-weight: 600;
+  color: #1f2937;
   text-align: center;
-  min-width: 150px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.2);
+  min-width: 180px;
+}
+
+.dateInput:focus {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 /* --- Main layout --- */
@@ -331,13 +357,18 @@
   }
 
   .navButton {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     font-size: 1rem;
   }
 
-  .dateBar input[type="date"] {
-    min-width: 120px;
+  .datePickerGroup {
+    width: 100%;
+  }
+
+  .dateInput {
+    min-width: 0;
+    width: 100%;
   }
 
   .actionsCard {
