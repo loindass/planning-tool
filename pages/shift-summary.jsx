@@ -293,10 +293,16 @@ export default function ShiftSummary() {
       {/* Date Nav */}
       <section className={styles.dateBar}>
         <button className={styles.navButton} onClick={() => setDate(addDays(date, -1))}>◀</button>
-        <label className={styles.dateInlineField}>
-          <span className={styles.dateInlineLabel}></span>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={styles.dateInlineInput}/>
-        </label>
+        <div className={styles.datePickerGroup}>
+          <label className={styles.srOnly} htmlFor="shift-summary-date-picker">Select date</label>
+          <input
+            id="shift-summary-date-picker"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className={styles.dateInput}
+          />
+        </div>
         <button className={styles.navButton} onClick={() => setDate(addDays(date, +1))}>▶</button>
       </section>
 
