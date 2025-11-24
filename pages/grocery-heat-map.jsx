@@ -207,8 +207,12 @@ export default function GroceryHeatMapPage() {
         <button className={styles.navButton} onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">
           ◀
         </button>
-        <div className={styles.dateField}>
+        <div className={styles.datePickerGroup}>
+          <label className={styles.srOnly} htmlFor="heatmap-date-picker">
+            Select date
+          </label>
           <input
+            id="heatmap-date-picker"
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
@@ -316,14 +320,7 @@ export default function GroceryHeatMapPage() {
           </tbody>
         </table>
         </div>
-        <div className={styles.actionsRow}>
-          <button className="saveButton" onClick={handleSaveHeatMap}>Save Heat Map</button>
-        </div>
       </section>
-
-      <button className={`${styles.fabSaveButton} saveButton`} onClick={handleSaveHeatMap}>
-        Save Heat Map
-      </button>
     </div>
   );
 }

@@ -204,17 +204,33 @@ export default function ZoningPage() {
       </section>
 
       <div className={styles.dateBar}>
-        <button className={styles.navButton} onClick={() => goDay(-1)} aria-label="Previous Day">
-          <span aria-hidden="true">&#8249;</span>
+        <button
+          type="button"
+          className={styles.navButton}
+          onClick={() => goDay(-1)}
+          aria-label="Previous Day"
+        >
+          <span aria-hidden="true">◀</span>
         </button>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className={styles.dateInput}
-        />
-        <button className={styles.navButton} onClick={() => goDay(+1)} aria-label="Next Day">
-          <span aria-hidden="true">&#8250;</span>
+        <div className={styles.datePickerGroup}>
+          <label className={styles.srOnly} htmlFor="zoning-date-picker">
+            Select date
+          </label>
+          <input
+            id="zoning-date-picker"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className={styles.dateInput}
+          />
+        </div>
+        <button
+          type="button"
+          className={styles.navButton}
+          onClick={() => goDay(+1)}
+          aria-label="Next Day"
+        >
+          <span aria-hidden="true">▶</span>
         </button>
       </div>
 
@@ -370,9 +386,9 @@ export default function ZoningPage() {
           </div>
         </div>
 
-        {showTable && (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
+      {showTable && (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
               <thead>
                 <tr>
                   <th scope="col">Zone</th>
@@ -416,10 +432,6 @@ export default function ZoningPage() {
           </div>
         )}
       </section>
-
-      <button type="button" className={styles.fab} onClick={handleSave}>
-        Save Zoning Map
-      </button>
     </div>
   );
 }
