@@ -221,7 +221,6 @@ export default function ZoningPage() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className={styles.dateInput}
           />
         </div>
         <button
