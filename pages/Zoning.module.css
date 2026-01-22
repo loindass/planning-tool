@@ -32,97 +32,63 @@
   color: #eaf0ff;
 }
 
-
+/* Date bar (match Grocery Heat Map compact centered cluster) */
 .dateBar {
-  background: #ffffff;
+  background: #fff;
   border-radius: 14px;
-  box-shadow: 0 18px 34px rgba(148, 163, 184, 0.28);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
   padding: 14px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.datePickerGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 220px;
-  width: 100%;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  gap: 16px;
+  flex-wrap: nowrap;
 }
 
 .navButton {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #1c64f2, #2563eb);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #1c64f2;
   color: #fff;
   font-size: 1.1rem;
   font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  padding: 0;
-  box-shadow: 0 12px 20px rgba(28, 100, 242, 0.3);
+  box-shadow: 0 6px 16px rgba(28, 100, 242, 0.35);
   border: none;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
 
 .navButton:hover {
   background: #2563eb;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 24px rgba(28, 100, 242, 0.35);
+  transform: translateY(-1px);
 }
 
-.navButton:focus-visible {
-  outline: 3px solid rgba(148, 197, 255, 0.9);
-  outline-offset: 3px;
-}
-
-.navButton > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.dateInput {
   width: 100%;
-  color: inherit;
-}
+  max-width: 160px;
+  flex: 0 0 auto;
 
-.datePickerGroup input[type="date"] {
-  background: #ffffff;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.5);
-  padding: 10px 14px;
   font-size: 0.95rem;
-  font-weight: 600;
-  color: #1f2937;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--text-dark);
+  background: #fff;
   text-align: center;
-  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.2);
-  min-width: 180px;
-  width: min(260px, 100%);
+
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  appearance: none;
+  -webkit-appearance: none;
 }
 
-.datePickerGroup input[type="date"]:focus {
-  outline: 3px solid rgba(37, 99, 235, 0.35);
-  outline-offset: 2px;
+.dateInput:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
 .sectionCard {
@@ -269,14 +235,12 @@
   padding: 24px;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  min-height: 380px;
 }
 
 .canvas {
   position: relative;
   width: 100%;
   max-width: 1400px;
-  min-width: 1100px;
   aspect-ratio: 1152 / 768;
   border-radius: 18px;
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -334,30 +298,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-}
 
-.aisleRow span {
-  white-space: nowrap;
-  font-weight: 600;
-  color: rgba(15, 23, 42, 0.75);
+  gap: 18px;                 /* MORE breathing room */
 }
 
 .aisleInput {
-  width: 64px;
+  width: 48px;              /* smaller box */
+  height: 28px;
   text-align: center;
+
   border: 1px solid rgba(148, 163, 184, 0.4);
-  border-radius: 10px;
-  padding: 6px 8px;
-  font-size: 0.85rem;
+  border-radius: 8px;
+
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
   background: rgba(248, 250, 255, 0.9);
   color: var(--text-dark);
-}
 
-.aisleInput:focus {
-  outline: none;
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 .personSelect {
@@ -537,15 +497,33 @@
   font-weight: 700;
 }
 
+.fab {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: #1c64f2;
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 18px 30px rgba(28, 100, 242, 0.3);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 20;
+}
+
+.fab:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 22px 38px rgba(37, 99, 235, 0.32);
+}
+
+/* Responsive */
+
 @media (max-width: 1024px) {
   .bannerSection {
     border-radius: 18px;
-  }
-
-  .dateBar {
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 18px;
   }
 
   .metricsRow {
@@ -554,6 +532,12 @@
 
   .mapHeader {
     padding: 22px 24px 18px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .fab {
+    display: none;
   }
 }
 
@@ -569,10 +553,6 @@
 
   .bannerTitle {
     font-size: 1.6rem;
-  }
-
-  .dateBar {
-    border-radius: 14px;
   }
 
   .inputsGrid {
@@ -611,6 +591,11 @@
   .aisleInput {
     font-size: 0.78rem;
   }
+
+  .fab {
+    right: 20px;
+    bottom: 20px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -626,27 +611,28 @@
     font-size: 0.88rem;
   }
 
+
+  @media (max-width: 640px) {
   .dateBar {
-    flex-direction: column;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
   }
 
   .navButton {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
   }
 
-  .datePickerGroup {
-    min-width: 100%;
-    width: 100%;
-    align-items: stretch;
-    gap: 8px;
+  .dateInputWrap {
+    width: 140px;
+    flex: 0 0 140px;
   }
 
-  .datePickerGroup input[type="date"] {
-    min-width: 0;
-    width: 100%;
+  .dateInput {
+    max-width: 140px;
   }
+}
 
   .inputsGrid {
     grid-template-columns: 1fr;
@@ -663,100 +649,27 @@
   .table {
     min-width: 720px;
   }
-
 }
 
 @media (max-width: 540px) {
+  .canvas {
+    width: 1500px;
+    height: 980px;
+  }
+
   .zoneHeader {
     font-size: 0.75rem;
   }
 
   .zoneBody {
     font-size: 0.72rem;
-    gap: 8px;
-  }
-
-  .canvas {
-    min-width: 1040px;
-    height: 780px;
-  }
-
-  .aisleRow {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .aisleInput {
-    width: 100%;
-    max-width: none;
-  }
-
-  .personSelect {
-    min-height: 38px;
   }
 }
 
-@media (max-width: 480px) {
-  .dateBar {
-    gap: 10px;
-    padding: 12px 14px;
-  }
-
-  .canvasWrap {
-    padding: 10px 0;
-  }
-
-  .canvas {
-    min-width: 980px;
-    height: 760px;
-  }
-
-  .zoneBody {
-    gap: 8px;
-  }
-
-  .aisleRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .aisleRow span {
-    flex: 1 1 auto;
-  }
-
-  .aisleInput {
-    width: 100%;
-    max-width: none;
-  }
-
-  .personSelect {
-    min-height: 38px;
-  }
+.dateInputWrap {
+  width: 160px;
+  flex: 0 0 160px;
+  display: flex;
+  justify-content: center;
 }
-
-@media (max-width: 360px) {
-  .dateBar {
-    padding: 12px 12px;
-  }
-
-  .canvasWrap {
-    padding: 8px 0;
-  }
-
-  .canvas {
-    min-width: 920px;
-    height: 720px;
-  }
-
-  .zoneBody {
-    gap: 6px;
-  }
-
-  .personSelect {
-    font-size: 0.78rem;
-  }
-}
-
 
